@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-06",
+  "description": "Hardware Arena pairwise blind-battle votes & Elo ratings.",
+  "votes": [],
+  "elo_deltas": {},
+  "vote_counts": {}
+}

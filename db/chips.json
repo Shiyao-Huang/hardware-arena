@@ -1,0 +1,3150 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-06",
+  "notes": "Curated 55 edge AI SoCs & desktop accelerators. Effective sustained memory bandwidths reflect realistic read bandwidth (~55-75% of peak unless bw_measured=true).",
+  "chips": [
+    {
+      "id": "rk3562",
+      "name": "Rockchip RK3562",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A53",
+          "cores": 4,
+          "ghz": 2.016
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "DDR4/LPDDR4",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 8.5,
+      "mem_bw_eff_gbs": 5.147,
+      "bw_measured": true,
+      "ram_gb_default": 2.0,
+      "ram_gb_options": [
+        1,
+        2,
+        4
+      ],
+      "npu_tops_int8": 1.0,
+      "npu_tops_int4": 1.0,
+      "gpu_tflops_fp16": 0.06,
+      "accel_bw_eff_gbs": 5.147,
+      "tdp_w": 3.0,
+      "notes": "Anchored by live RK3562 board measurement (5.147 GB/s 4-core DDR4 read, 408.4 MB RSS). .",
+      "price_usd": 5.0,
+      "source": "public_vendor_spec",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "FCCSP/FCBGA (discrete 32-bit SoC)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "32-bit DDR3/3L/4/LPDDR3/4/4X"
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "22nm 成熟量产现货，开发板交期约 7 工作日，生态与核心板丰富。"
+      }
+    },
+    {
+      "id": "rk3566",
+      "name": "Rockchip RK3566",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X-3200",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 12.8,
+      "mem_bw_eff_gbs": 7.6,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        2,
+        4,
+        8
+      ],
+      "npu_tops_int8": 0.8,
+      "npu_tops_int4": 0.8,
+      "gpu_tflops_fp16": 0.08,
+      "accel_bw_eff_gbs": 7.6,
+      "tdp_w": 4.0,
+      "price_usd": 7.5,
+      "source": "public_vendor_spec",
+      "notes": "4xA55 performance comparable to RK3562 ($5) at higher BOM.",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "FCCSP/FCBGA (discrete 32-bit SoC)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "32-bit DDR3/3L/4/LPDDR3/4/4X"
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "22nm 成熟量产现货，海量核心板与工控主板可选，性价比略逊 RK3562。"
+      }
+    },
+    {
+      "id": "rk3568",
+      "name": "Rockchip RK3568",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X-3200",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 12.8,
+      "mem_bw_eff_gbs": 8.0,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        2,
+        4,
+        8
+      ],
+      "npu_tops_int8": 1.0,
+      "npu_tops_int4": 1.0,
+      "gpu_tflops_fp16": 0.08,
+      "accel_bw_eff_gbs": 8.0,
+      "tdp_w": 5.0,
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "FCBGA (discrete 32-bit SoC)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "32-bit DDR3/3L/4/LPDDR3/4/4X with ECC"
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "22nm 工业级成熟现货，大量现成 SOM 核心板可直接缩短上市周期。"
+      }
+    },
+    {
+      "id": "rk3576",
+      "name": "Rockchip RK3576",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A72",
+          "cores": 4,
+          "ghz": 2.2
+        },
+        {
+          "arch": "Cortex-A53",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X/LPDDR5",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 21.3,
+      "mem_bw_eff_gbs": 14.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8,
+        16
+      ],
+      "npu_tops_int8": 6.0,
+      "npu_tops_int4": 12.0,
+      "gpu_tflops_fp16": 0.15,
+      "accel_bw_eff_gbs": 15.0,
+      "tdp_w": 7.0,
+      "notes": "Mid-range 8nm Rockchip; 6 TOPS NPU supports INT4/INT8/FP16/BF16. .",
+      "price_usd": 17.0,
+      "source": "public_vendor_spec",
+      "packaging": {
+        "data_grade": "roadmap_and_meeting",
+        "package_type": "FCCSP/FCBGA (discrete 32-bit SoC)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "32-bit LPDDR4/4X/LPDDR5/5X",
+        "board_form_factors": [
+          "SOM / Mainboard / Host SoC for RK1860"
+        ]
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "8nm 中端主力已量产，已有多家生态核心板，交期稳定。"
+      }
+    },
+    {
+      "id": "rk3588",
+      "name": "Rockchip RK3588 / RK3588S",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 4,
+          "ghz": 2.4
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X/LPDDR5",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 34.1,
+      "mem_bw_eff_gbs": 24.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "npu_tops_int8": 6.0,
+      "npu_tops_int4": 12.0,
+      "gpu_tflops_fp16": 0.45,
+      "accel_bw_eff_gbs": 25.0,
+      "tdp_w": 12.0,
+      "notes": "64-bit quad-channel 16-bit bus; flagship Rockchip edge AI SoC. .",
+      "price_usd": 50.0,
+      "source": "public_vendor_spec",
+      "packaging": {
+        "data_grade": "datasheet",
+        "package_type": "FCBGA",
+        "package_code": "FCBGA1088L",
+        "ball_count": 1088,
+        "dimensions_mm": {
+          "length": 23.0,
+          "width": 23.0,
+          "height_nom": 1.885,
+          "height_max": 2.043
+        },
+        "ball_pitch_mm": 0.65,
+        "memory_architecture": "discrete_external",
+        "external_dram": "4ch x 16-bit (64-bit) LPDDR4/LPDDR4X/LPDDR5/LPDDR5X, up to 2 ranks/ch, up to 32GB",
+        "board_form_factors": [
+          "EVB (RK_EVB10_RK3588_V10)",
+          "SOM/Coreboard",
+          "SBC"
+        ],
+        "recommended_pcb_layers": "10L (JEDEC thermal test PCB 10L 114x101mm; typical 8-10L HDI)",
+        "theta_ja_c_w": 8.7,
+        "theta_jc_c_w": 0.12
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "8nm 旗舰成熟现货（RK3588/3588S 双版本），核心板生态最完善，LPDDR5 物料需提前锁货。"
+      }
+    },
+    {
+      "id": "rk3399",
+      "name": "Rockchip RK3399",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 28,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A72",
+          "cores": 2,
+          "ghz": 1.8
+        },
+        {
+          "arch": "Cortex-A53",
+          "cores": 4,
+          "ghz": 1.4
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4-3200",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 25.6,
+      "mem_bw_eff_gbs": 12.0,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        2,
+        4
+      ],
+      "npu_tops_int8": 0.0,
+      "npu_tops_int4": 0.0,
+      "gpu_tflops_fp16": 0.1,
+      "accel_bw_eff_gbs": 12.0,
+      "tdp_w": 6.0,
+      "official_url": "https://www.rock-chips.com/a/en/products/RK33_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "28nm 经典老平台现货充足，不建议新项目主选（建议切换 RK3576/3588）。"
+      }
+    },
+    {
+      "id": "rv1106",
+      "name": "Rockchip RV1106",
+      "vendor": "Rockchip",
+      "category": "mcu_ipc",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A7",
+          "cores": 1,
+          "ghz": 1.2
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "DDR3L-1600",
+      "mem_bus_bits": 16,
+      "mem_bw_peak_gbs": 3.2,
+      "mem_bw_eff_gbs": 1.6,
+      "bw_measured": false,
+      "ram_gb_default": 0.25,
+      "ram_gb_options": [
+        0.128,
+        0.25
+      ],
+      "npu_tops_int8": 0.5,
+      "npu_tops_int4": 1.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 1.6,
+      "tdp_w": 1.0,
+      "notes": "Tiny IPC chip; 128-256 MB RAM cannot fit 0.3B+ LLMs.",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "SiP (System-in-Package with Embedded DDR)",
+        "memory_architecture": "sip_embedded_ddr",
+        "in_package_dram": "SiP 1Gb (128MB) / 2Gb (256MB) DDR (RV1106B also offers 512Mb)",
+        "external_dram": "None (zero external DRAM chips)",
+        "board_form_factors": [
+          "Ultra-compact 2-4L mainboard / IPC camera board"
+        ],
+        "recommended_pcb_layers": "2-4L low-cost PCB (no external DDR routing)"
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RV11_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "22nm IPC 爆款现货，内置内存版交期短，适合极低成本视觉/语音节点。"
+      }
+    },
+    {
+      "id": "allwinner_a527",
+      "name": "Allwinner A527 / T527",
+      "vendor": "Allwinner",
+      "category": "edge_soc",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A55",
+          "cores": 8,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 12.8,
+      "mem_bw_eff_gbs": 6.5,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        2,
+        4
+      ],
+      "npu_tops_int8": 2.0,
+      "npu_tops_int4": 2.0,
+      "gpu_tflops_fp16": 0.08,
+      "accel_bw_eff_gbs": 6.5,
+      "tdp_w": 4.5,
+      "price_usd": 8.0,
+      "source": "public_vendor_spec",
+      "notes": "vendor recommends MR536 $5 or T736 $12 instead).",
+      "official_url": "https://open.allwinnertech.com/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "22nm 工业级量产，出货量较小，原厂更推荐 MR536 或 T736。"
+      }
+    },
+    {
+      "id": "allwinner_a733",
+      "name": "Allwinner A733",
+      "vendor": "Allwinner",
+      "category": "edge_soc",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 2,
+          "ghz": 2.0
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 6,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5-4800",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 19.2,
+      "mem_bw_eff_gbs": 12.7,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8
+      ],
+      "npu_tops_int8": 3.0,
+      "npu_tops_int4": 3.0,
+      "gpu_tflops_fp16": 0.18,
+      "accel_bw_eff_gbs": 12.7,
+      "tdp_w": 6.0,
+      "official_url": "https://open.allwinnertech.com/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q3",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "12nm 消费级新品（LPDDR5，与 T736 同架构系），生态核心板陆续导入中。"
+      }
+    },
+    {
+      "id": "amlogic_s928x",
+      "name": "Amlogic S928X",
+      "vendor": "Amlogic",
+      "category": "edge_soc",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 1,
+          "ghz": 2.0
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X-4266",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 17.1,
+      "mem_bw_eff_gbs": 11.5,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        4,
+        8
+      ],
+      "npu_tops_int8": 3.2,
+      "npu_tops_int4": 3.2,
+      "gpu_tflops_fp16": 0.15,
+      "accel_bw_eff_gbs": 11.5,
+      "tdp_w": 6.0,
+      "official_url": "https://www.amlogic.com/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q3",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "12nm 媒体/边缘 SoC，偏大屏与机顶盒渠道，小批量工控核心板需确认库存。"
+      }
+    },
+    {
+      "id": "bcm2711_pi4",
+      "name": "Broadcom BCM2711 (Raspberry Pi 4)",
+      "vendor": "Broadcom",
+      "category": "sbc",
+      "process_nm": 28,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A72",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4-3200",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 12.8,
+      "mem_bw_eff_gbs": 6.0,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        2,
+        4,
+        8
+      ],
+      "npu_tops_int8": 0.0,
+      "npu_tops_int4": 0.0,
+      "gpu_tflops_fp16": 0.05,
+      "accel_bw_eff_gbs": 6.0,
+      "tdp_w": 6.0,
+      "official_url": "https://www.raspberrypi.com/documentation/computers/processors.html#bcm2711",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 3,
+        "som_available": true,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "树莓派 CM4 核心板全球现货充足，小批量试产极快。"
+      }
+    },
+    {
+      "id": "bcm2712_pi5",
+      "name": "Broadcom BCM2712 (Raspberry Pi 5)",
+      "vendor": "Broadcom",
+      "category": "sbc",
+      "process_nm": 16,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 4,
+          "ghz": 2.4
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X-4267",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 17.1,
+      "mem_bw_eff_gbs": 11.8,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8,
+        16
+      ],
+      "npu_tops_int8": 0.0,
+      "npu_tops_int4": 0.0,
+      "gpu_tflops_fp16": 0.15,
+      "accel_bw_eff_gbs": 11.8,
+      "tdp_w": 10.0,
+      "official_url": "https://www.raspberrypi.com/documentation/computers/processors.html#bcm2712",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "树莓派 5 / CM5 核心板已量产，生态完备，适合快速原型与中小批量。"
+      }
+    },
+    {
+      "id": "rdk_x5",
+      "name": "D-Robotics RDK X5 (Sunrise 5)",
+      "vendor": "D-Robotics",
+      "category": "edge_ai_box",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A55",
+          "cores": 8,
+          "ghz": 1.5
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4-4266",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 17.1,
+      "mem_bw_eff_gbs": 11.0,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        2,
+        4,
+        8
+      ],
+      "npu_tops_int8": 10.0,
+      "npu_tops_int4": 0.0,
+      "gpu_tflops_fp16": 0.05,
+      "accel_bw_eff_gbs": 13.0,
+      "tdp_w": 7.0,
+      "price_usd": 15.0,
+      "source": "public_vendor_spec",
+      "notes": "10 TOPS NPU supports INT8/INT16 only (NO INT4) and vision/VLM/ASR/TTS only (NO LLM decode); CPU runs Qwen2.5-1.5B at ~5 tok/s.",
+      "packaging": {
+        "data_grade": "module_spec",
+        "package_type": "SOM Module (Sunrise 5 SoC + LPDDR4 + eMMC + optional Wi-Fi6)",
+        "package_code": "RDK X5 Module (RDKX5MDxxxxxx)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "On-module 2GB / 4GB / 8GB LPDDR4 + 0/16/32/64GB eMMC",
+        "board_form_factors": [
+          "SOM Module (55mm x 40mm, 4x M2.5 mounting holes)",
+          "Carrier Board (40-pin + dual 4L MIPI-CSI + GbE + CAN + PoE)"
+        ]
+      },
+      "official_url": "https://developer.d-robotics.cc/rdkx5",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "地瓜主力消费级量产现货（蓝伯科代理，年出货近 200 万颗），提供标准 MD 核心板。"
+      }
+    },
+    {
+      "id": "ax650n",
+      "name": "Axera AX650N",
+      "vendor": "Axera",
+      "category": "edge_ai_box",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A55",
+          "cores": 8,
+          "ghz": 1.7
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X-4266",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 34.1,
+      "mem_bw_eff_gbs": 22.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8
+      ],
+      "npu_tops_int8": 18.0,
+      "npu_tops_int4": 72.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 29.0,
+      "tdp_w": 10.0,
+      "notes": "Strong INT4 NPU (72 TOPS); popular for quantized edge LLMs.",
+      "official_url": "https://www.axera-tech.com/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "12nm 边缘 AI 盒子成熟量产，多款第三方 SOM 与 PCIe 加速卡现货。"
+      }
+    },
+    {
+      "id": "bm1684x",
+      "name": "Sophgo BM1684X",
+      "vendor": "Sophgo",
+      "category": "edge_ai_box",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A53",
+          "cores": 8,
+          "ghz": 2.3
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 75.0,
+      "mem_bw_eff_gbs": 16.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        8,
+        16
+      ],
+      "npu_tops_int8": 32.0,
+      "npu_tops_int4": 32.0,
+      "gpu_tflops_fp16": 16.0,
+      "accel_bw_eff_gbs": 56.0,
+      "tdp_w": 25.0,
+      "notes": "TPU has ~75 GB/s peak (~56 GB/s effective); CPU A53 is mainly host control.",
+      "official_url": "https://www.sophgo.com/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 20000,
+        "yield_risk": "low",
+        "supply_note": "算能成熟量产智算模组（SM7 核心板现货），适合边缘智算盒快速交付。"
+      }
+    },
+    {
+      "id": "ascend_310b",
+      "name": "Huawei Ascend 310B (Atlas 200I A2)",
+      "vendor": "Huawei",
+      "category": "edge_ai_box",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.6
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 50.0,
+      "mem_bw_eff_gbs": 18.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8,
+        12
+      ],
+      "npu_tops_int8": 20.0,
+      "npu_tops_int4": 20.0,
+      "gpu_tflops_fp16": 10.0,
+      "accel_bw_eff_gbs": 36.0,
+      "tdp_w": 15.0,
+      "official_url": "https://www.hiascend.com/hardware/product",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "华为 Atlas 200I A2 模组量产供货，需走授权渠道，交期约 6-8 周。"
+      }
+    },
+    {
+      "id": "qcs6490",
+      "name": "Qualcomm QCS6490",
+      "vendor": "Qualcomm",
+      "category": "edge_soc",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78",
+          "cores": 4,
+          "ghz": 2.4
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.9
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5-6400",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 25.6,
+      "mem_bw_eff_gbs": 19.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        6,
+        8,
+        12
+      ],
+      "npu_tops_int8": 12.0,
+      "npu_tops_int4": 24.0,
+      "gpu_tflops_fp16": 0.9,
+      "accel_bw_eff_gbs": 21.0,
+      "tdp_w": 8.0,
+      "official_url": "https://www.qualcomm.com/products/internet-of-things/industrial/industrial-automation/qcs6490",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "高通长生命周期 IoT 平台（供货至 2028+），移远/美格等大量现成模组可选。"
+      }
+    },
+    {
+      "id": "qcs8550",
+      "name": "Qualcomm QCS8550 (Snapdragon 8 Gen 2 IoT)",
+      "vendor": "Qualcomm",
+      "category": "edge_soc",
+      "process_nm": 4,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-X3",
+          "cores": 1,
+          "ghz": 3.2
+        },
+        {
+          "arch": "Cortex-A715",
+          "cores": 4,
+          "ghz": 2.8
+        },
+        {
+          "arch": "Cortex-A510",
+          "cores": 3,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5X-8400",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 67.2,
+      "mem_bw_eff_gbs": 46.0,
+      "bw_measured": false,
+      "ram_gb_default": 12.0,
+      "ram_gb_options": [
+        8,
+        12,
+        16
+      ],
+      "npu_tops_int8": 48.0,
+      "npu_tops_int4": 96.0,
+      "gpu_tflops_fp16": 3.6,
+      "accel_bw_eff_gbs": 54.0,
+      "tdp_w": 12.0,
+      "official_url": "https://www.qualcomm.com/products/internet-of-things/industrial/industrial-automation/qcs8550",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "4nm 高端 IoT 成熟量产，多家头部模组厂提供 SOM，大批量直供门槛较高。"
+      }
+    },
+    {
+      "id": "snapdragon_8_gen3",
+      "name": "Qualcomm Snapdragon 8 Gen 3",
+      "vendor": "Qualcomm",
+      "category": "mobile_soc",
+      "process_nm": 4,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-X4",
+          "cores": 1,
+          "ghz": 3.3
+        },
+        {
+          "arch": "Cortex-A720",
+          "cores": 5,
+          "ghz": 3.0
+        },
+        {
+          "arch": "Cortex-A520",
+          "cores": 2,
+          "ghz": 2.3
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5X-9600",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 76.8,
+      "mem_bw_eff_gbs": 52.0,
+      "bw_measured": false,
+      "ram_gb_default": 12.0,
+      "ram_gb_options": [
+        12,
+        16,
+        24
+      ],
+      "npu_tops_int8": 45.0,
+      "npu_tops_int4": 90.0,
+      "gpu_tflops_fp16": 4.6,
+      "accel_bw_eff_gbs": 60.0,
+      "tdp_w": 10.0,
+      "official_url": "https://www.qualcomm.com/products/mobile/snapdragon/smartphones/snapdragon-8-series-mobile-platforms/snapdragon-8-gen-3-mobile-platform",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 8,
+        "som_available": false,
+        "min_volume_direct": 200000,
+        "yield_risk": "low",
+        "supply_note": "手机旗舰量产芯片，非手机客户直供门槛高，建议优先评估 QCS8550 IoT 路线。"
+      }
+    },
+    {
+      "id": "mtk_genio_700",
+      "name": "MediaTek Genio 700 (MT8390)",
+      "vendor": "MediaTek",
+      "category": "edge_soc",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78",
+          "cores": 2,
+          "ghz": 2.2
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 6,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X-3733",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 29.8,
+      "mem_bw_eff_gbs": 19.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8
+      ],
+      "npu_tops_int8": 4.0,
+      "npu_tops_int4": 4.0,
+      "gpu_tflops_fp16": 0.4,
+      "accel_bw_eff_gbs": 20.0,
+      "tdp_w": 7.0,
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "FCCSP",
+        "package_code": "FCCSP 15x15",
+        "dimensions_mm": {
+          "length": 15.0,
+          "width": 15.0
+        },
+        "ball_pitch_mm": 0.4,
+        "memory_architecture": "discrete_external",
+        "external_dram": "32-bit or 64-bit LPDDR4X-3733 up to 8GB",
+        "board_form_factors": [
+          "SMARC",
+          "OSM",
+          "uCOM",
+          "SOM"
+        ],
+        "recommended_pcb_layers": "Double-side 8L HDI-2 (MT8390A T<=1.2mm; MT8390I/MT8370 T<=1.6mm)"
+      },
+      "official_url": "https://genio.mediatek.com/genio-700",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "6nm IoT 成熟量产（芯智代理），提供官方 EVK 与多家 ODM 核心板。"
+      }
+    },
+    {
+      "id": "mtk_genio_1200",
+      "name": "MediaTek Genio 1200 (MT8395)",
+      "vendor": "MediaTek",
+      "category": "edge_soc",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78",
+          "cores": 4,
+          "ghz": 2.2
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X-4266",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 34.1,
+      "mem_bw_eff_gbs": 23.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8,
+        16
+      ],
+      "npu_tops_int8": 4.8,
+      "npu_tops_int4": 4.8,
+      "gpu_tflops_fp16": 0.7,
+      "accel_bw_eff_gbs": 25.0,
+      "tdp_w": 10.0,
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "FCCSP",
+        "package_code": "FCCSP 15x15",
+        "dimensions_mm": {
+          "length": 15.0,
+          "width": 15.0
+        },
+        "ball_pitch_mm": 0.4,
+        "memory_architecture": "discrete_external",
+        "external_dram": "64-bit LPDDR4X-4266 up to 16GB",
+        "board_form_factors": [
+          "SMARC",
+          "OSM",
+          "3.5-inch / 2.5-inch SBC",
+          "ESOM"
+        ],
+        "recommended_pcb_layers": "Double-side 8L HDI-2 (MT8395A T<=1.0mm; MT8395I T<=1.6mm)"
+      },
+      "official_url": "https://genio.mediatek.com/genio-1200",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "6nm 高端 IoT 成熟量产（芯智代理），支持 Android 与 Yocto Linux。"
+      }
+    },
+    {
+      "id": "jetson_orin_nano_8g",
+      "name": "NVIDIA Jetson Orin Nano 8GB",
+      "vendor": "NVIDIA",
+      "category": "edge_ai_box",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78AE",
+          "cores": 6,
+          "ghz": 1.5
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 68.0,
+      "mem_bw_eff_gbs": 30.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        8
+      ],
+      "npu_tops_int8": 40.0,
+      "npu_tops_int4": 40.0,
+      "gpu_tflops_fp16": 10.0,
+      "accel_bw_eff_gbs": 54.0,
+      "tdp_w": 15.0,
+      "official_url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "NVIDIA 官方标准 SOM 模组现货供应，260-pin 接口开箱即用。"
+      }
+    },
+    {
+      "id": "jetson_orin_nano_super",
+      "name": "NVIDIA Jetson Orin Nano Super 8GB",
+      "vendor": "NVIDIA",
+      "category": "edge_ai_box",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78AE",
+          "cores": 6,
+          "ghz": 1.7
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 102.0,
+      "mem_bw_eff_gbs": 42.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        8
+      ],
+      "npu_tops_int8": 67.0,
+      "npu_tops_int4": 67.0,
+      "gpu_tflops_fp16": 17.0,
+      "accel_bw_eff_gbs": 82.0,
+      "tdp_w": 25.0,
+      "official_url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "NVIDIA 官方 SOM 现货，固件解锁 25W/67 TOPS，性价比突出。"
+      }
+    },
+    {
+      "id": "jetson_orin_nx_16g",
+      "name": "NVIDIA Jetson Orin NX 16GB",
+      "vendor": "NVIDIA",
+      "category": "edge_ai_box",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78AE",
+          "cores": 8,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 102.4,
+      "mem_bw_eff_gbs": 46.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        8,
+        16
+      ],
+      "npu_tops_int8": 100.0,
+      "npu_tops_int4": 100.0,
+      "gpu_tflops_fp16": 25.0,
+      "accel_bw_eff_gbs": 84.0,
+      "tdp_w": 25.0,
+      "official_url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "NVIDIA 标准 SOM 模组量产供货，全球渠道稳定，单价较高。"
+      }
+    },
+    {
+      "id": "jetson_agx_orin_64g",
+      "name": "NVIDIA Jetson AGX Orin 64GB",
+      "vendor": "NVIDIA",
+      "category": "edge_ai_box",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78AE",
+          "cores": 12,
+          "ghz": 2.2
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 256,
+      "mem_bw_peak_gbs": 204.8,
+      "mem_bw_eff_gbs": 85.0,
+      "bw_measured": false,
+      "ram_gb_default": 64.0,
+      "ram_gb_options": [
+        32,
+        64
+      ],
+      "npu_tops_int8": 275.0,
+      "npu_tops_int4": 275.0,
+      "gpu_tflops_fp16": 68.0,
+      "accel_bw_eff_gbs": 168.0,
+      "tdp_w": 60.0,
+      "official_url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 20000,
+        "yield_risk": "low",
+        "supply_note": "NVIDIA 旗舰 SOM 模组现货，适合高预算具身智能与边缘服务器。"
+      }
+    },
+    {
+      "id": "apple_m1",
+      "name": "Apple M1",
+      "vendor": "Apple",
+      "category": "desktop_unified",
+      "process_nm": 5,
+      "cpu_clusters": [
+        {
+          "arch": "Apple-Firestorm",
+          "cores": 4,
+          "ghz": 3.2
+        },
+        {
+          "arch": "Apple-Icestorm",
+          "cores": 4,
+          "ghz": 2.06
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false,
+        "amx": true
+      },
+      "mem_type": "LPDDR4X-4266",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 68.25,
+      "mem_bw_eff_gbs": 52.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        8,
+        16
+      ],
+      "npu_tops_int8": 11.0,
+      "npu_tops_int4": 11.0,
+      "gpu_tflops_fp16": 5.2,
+      "accel_bw_eff_gbs": 56.0,
+      "tdp_w": 20.0,
+      "official_url": "https://www.apple.com/mac/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 2,
+        "som_available": false,
+        "min_volume_direct": 1000000,
+        "yield_risk": "low",
+        "supply_note": "仅整机渠道（Mac mini 等），不对外零售裸片/SOM，仅供横向性能基准。"
+      }
+    },
+    {
+      "id": "apple_m4",
+      "name": "Apple M4",
+      "vendor": "Apple",
+      "category": "desktop_unified",
+      "process_nm": 3,
+      "cpu_clusters": [
+        {
+          "arch": "Apple-M4-P",
+          "cores": 4,
+          "ghz": 4.4
+        },
+        {
+          "arch": "Apple-M4-E",
+          "cores": 6,
+          "ghz": 2.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": false,
+        "amx": true
+      },
+      "mem_type": "LPDDR5X-7500",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 120.0,
+      "mem_bw_eff_gbs": 95.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        16,
+        24,
+        32
+      ],
+      "npu_tops_int8": 38.0,
+      "npu_tops_int4": 38.0,
+      "gpu_tflops_fp16": 8.6,
+      "accel_bw_eff_gbs": 100.0,
+      "tdp_w": 22.0,
+      "official_url": "https://www.apple.com/mac/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 2,
+        "som_available": false,
+        "min_volume_direct": 1000000,
+        "yield_risk": "low",
+        "supply_note": "仅整机形态（Mac mini 现货），不对外出售芯片或核心板，作桌面参考基准。"
+      }
+    },
+    {
+      "id": "apple_m4_max",
+      "name": "Apple M4 Max (16c/40c)",
+      "vendor": "Apple",
+      "category": "desktop_unified",
+      "process_nm": 3,
+      "cpu_clusters": [
+        {
+          "arch": "Apple-M4-P",
+          "cores": 12,
+          "ghz": 4.5
+        },
+        {
+          "arch": "Apple-M4-E",
+          "cores": 4,
+          "ghz": 2.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": false,
+        "amx": true
+      },
+      "mem_type": "LPDDR5X",
+      "mem_bus_bits": 512,
+      "mem_bw_peak_gbs": 546.0,
+      "mem_bw_eff_gbs": 260.0,
+      "bw_measured": false,
+      "ram_gb_default": 64.0,
+      "ram_gb_options": [
+        36,
+        48,
+        64,
+        128
+      ],
+      "npu_tops_int8": 38.0,
+      "npu_tops_int4": 38.0,
+      "gpu_tflops_fp16": 36.0,
+      "accel_bw_eff_gbs": 440.0,
+      "tdp_w": 90.0,
+      "official_url": "https://www.apple.com/macbook-pro/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 2,
+        "som_available": false,
+        "min_volume_direct": 1000000,
+        "yield_risk": "low",
+        "supply_note": "仅整机形态，546 GB/s 统一内存带宽天花板基准。"
+      }
+    },
+    {
+      "id": "intel_n100",
+      "name": "Intel Processor N100",
+      "vendor": "Intel",
+      "category": "x86_mini",
+      "process_nm": 10,
+      "cpu_clusters": [
+        {
+          "arch": "x86-Gracemont",
+          "cores": 4,
+          "ghz": 3.4
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": false,
+        "i8mm": false,
+        "avx2": true,
+        "vnni": true
+      },
+      "mem_type": "DDR5-4800 (1ch)",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 38.4,
+      "mem_bw_eff_gbs": 22.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        8,
+        16
+      ],
+      "npu_tops_int8": 0.0,
+      "npu_tops_int4": 0.0,
+      "gpu_tflops_fp16": 0.5,
+      "accel_bw_eff_gbs": 22.0,
+      "tdp_w": 6.0,
+      "official_url": "https://www.intel.com/content/www/us/en/products/sku/231803/intel-processor-n100-6m-cache-up-to-3-40-ghz/specifications.html",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "x86 迷你主机/工控板全球现货极充裕，开发与交付周期短。"
+      }
+    },
+    {
+      "id": "amd_ryzen_ai_hx370",
+      "name": "AMD Ryzen AI 9 HX 370",
+      "vendor": "AMD",
+      "category": "x86_mini",
+      "process_nm": 4,
+      "cpu_clusters": [
+        {
+          "arch": "x86-Zen5",
+          "cores": 4,
+          "ghz": 5.1
+        },
+        {
+          "arch": "x86-Zen5c",
+          "cores": 8,
+          "ghz": 3.3
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "avx2": true,
+        "avx512": true,
+        "vnni": true
+      },
+      "mem_type": "LPDDR5X-7500",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 120.0,
+      "mem_bw_eff_gbs": 82.0,
+      "bw_measured": false,
+      "ram_gb_default": 32.0,
+      "ram_gb_options": [
+        24,
+        32,
+        64
+      ],
+      "npu_tops_int8": 50.0,
+      "npu_tops_int4": 50.0,
+      "gpu_tflops_fp16": 11.0,
+      "accel_bw_eff_gbs": 88.0,
+      "tdp_w": 28.0,
+      "official_url": "https://www.amd.com/en/products/processors/laptop/ryzen/300-series/amd-ryzen-ai-9-hx-370.html",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "4nm 高端 x86 AI PC 平台量产供货，迷你主机/主板生态丰富。"
+      }
+    },
+    {
+      "id": "rk3506",
+      "name": "Rockchip RK3506",
+      "vendor": "Rockchip",
+      "category": "mcu_ipc",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A7",
+          "cores": 3,
+          "ghz": 1.5
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "DDR3L-1600",
+      "mem_bus_bits": 16,
+      "mem_bw_peak_gbs": 3.2,
+      "mem_bw_eff_gbs": 1.8,
+      "bw_measured": false,
+      "ram_gb_default": 0.25,
+      "ram_gb_options": [
+        0.128,
+        0.25,
+        0.5
+      ],
+      "npu_tops_int8": 0.0,
+      "npu_tops_int4": 0.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 1.8,
+      "tdp_w": 1.5,
+      "price_usd": 2.0,
+      "source": "public_vendor_spec",
+      "notes": "3xA7 Linux voice box / robot vacuum SoC; RAM too small for 0.3B+ LLMs.",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "SiP / Compact BGA-QFN class",
+        "memory_architecture": "sip_embedded_ddr",
+        "in_package_dram": "128MB DDR3L / 64MB DDR2 (16-bit DDR2/3/3L)",
+        "external_dram": "16-bit DDR2/3/3L",
+        "board_form_factors": [
+          "Low-cost industrial HMI / audio / gateway board"
+        ]
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "22nm 语音盒子/扫地机极低成本现货（$2），DDR3L 物料成熟。"
+      }
+    },
+    {
+      "id": "rk3326",
+      "name": "Rockchip RK3326",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 28,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A53",
+          "cores": 4,
+          "ghz": 1.5
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "DDR4/LPDDR3",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 6.4,
+      "mem_bw_eff_gbs": 3.8,
+      "bw_measured": false,
+      "ram_gb_default": 2.0,
+      "ram_gb_options": [
+        1,
+        2
+      ],
+      "npu_tops_int8": 0.0,
+      "npu_tops_int4": 0.0,
+      "gpu_tflops_fp16": 0.04,
+      "accel_bw_eff_gbs": 3.8,
+      "tdp_w": 2.5,
+      "price_usd": 3.0,
+      "source": "public_vendor_spec",
+      "notes": "legacy 4xA35 (modeled as A53 @ 1.5 GHz) entry tablet SoC, Android + Linux.",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "TFBGA/FCCSP (discrete 32-bit SoC)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "32-bit DDR3/3L/4/LPDDR2/3"
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RK33_Series/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "28nm 入门平板老芯片现货（$3），适合纯系统极低 BOM 方案。"
+      }
+    },
+    {
+      "id": "rk3572",
+      "name": "Rockchip RK3572",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A72",
+          "cores": 2,
+          "ghz": 2.0
+        },
+        {
+          "arch": "Cortex-A53",
+          "cores": 6,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5X",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 21.3,
+      "mem_bw_eff_gbs": 14.0,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        4,
+        8
+      ],
+      "npu_tops_int8": 4.0,
+      "npu_tops_int4": 8.0,
+      "gpu_tflops_fp16": 0.08,
+      "accel_bw_eff_gbs": 14.5,
+      "tdp_w": 5.5,
+      "price_usd": 11.5,
+      "source": "public_vendor_spec",
+      "notes": "2xA73 (modeled as A72) + 6xA53, 4 TOPS NPU, LPDDR5X, Android 14-16 + Linux 6.1; 0.5-1.5B LLM ~10-15 tok/s.",
+      "packaging": {
+        "data_grade": "datasheet",
+        "package_type": "FCCSP",
+        "package_code": "FCCSP550L",
+        "ball_count": 550,
+        "dimensions_mm": {
+          "length": 14.3,
+          "width": 15.5,
+          "height_nom": 0.85,
+          "height_max": 0.921
+        },
+        "ball_pitch_mm": "0.42 / 0.52 / 0.65 (mixed)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "1ch x 32-bit LPDDR4/4X-4266 & LPDDR5/5X-5500, up to 4 ranks, up to 16GB",
+        "board_form_factors": [
+          "Discrete SoC on mainboard / SOM"
+        ],
+        "recommended_pcb_layers": "6-8L HDI (0.42mm fine pitch outer/inner zones require HDI)"
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q2-Q3",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "8nm 降本新品（$11-12），2026 Q1 回片、Q2-Q3 量产爬坡，。"
+      }
+    },
+    {
+      "id": "rk3668",
+      "name": "Rockchip RK3668",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A720",
+          "cores": 4,
+          "ghz": 2.6
+        },
+        {
+          "arch": "Cortex-A520",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5X/LPDDR6",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 100.0,
+      "mem_bw_eff_gbs": 72.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        8,
+        16,
+        32
+      ],
+      "npu_tops_int8": 40.0,
+      "npu_tops_int4": 80.0,
+      "gpu_tflops_fp16": 1.5,
+      "accel_bw_eff_gbs": 78.0,
+      "tdp_w": 15.0,
+      "price_usd": 70.0,
+      "source": "public_vendor_spec",
+      "notes": "230k DMIPS CPU (~2-3x RK3588), 1.5 TFLOPS GPU, 40 TOPS native 4-bit NPU, ~100 GB/s BW; est 4B LLM.",
+      "official_url": "https://www.rock-chips.com/a/en/products/",
+      "supply": {
+        "status": "Roadmap",
+        "mp_date": "2027 H1",
+        "lead_time_weeks": 20,
+        "som_available": false,
+        "min_volume_direct": 100000,
+        "yield_risk": "medium",
+        "supply_note": "6nm 下一代主力（$60-80，40T / ~100 GB/s），2026 年底流片、2027 Q1 开发板，不支持近期上市。"
+      }
+    },
+    {
+      "id": "rk3688",
+      "name": "Rockchip RK3688",
+      "vendor": "Rockchip",
+      "category": "edge_soc",
+      "process_nm": 4,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A720",
+          "cores": 4,
+          "ghz": 2.8
+        },
+        {
+          "arch": "Cortex-A520",
+          "cores": 4,
+          "ghz": 2.1
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5X/LPDDR6",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 110.0,
+      "mem_bw_eff_gbs": 80.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        16,
+        32
+      ],
+      "npu_tops_int8": 40.0,
+      "npu_tops_int4": 80.0,
+      "gpu_tflops_fp16": 1.4,
+      "accel_bw_eff_gbs": 85.0,
+      "tdp_w": 18.0,
+      "price_usd": 110.0,
+      "source": "public_vendor_spec",
+      "notes": "CPU 2.3x RK3588, GPU 3x RK3588, 40 TOPS NPU, ~100 GB/s BW.",
+      "official_url": "https://www.rock-chips.com/a/en/products/",
+      "supply": {
+        "status": "Roadmap",
+        "mp_date": "2027 H2",
+        "lead_time_weeks": 24,
+        "som_available": false,
+        "min_volume_direct": 100000,
+        "yield_risk": "high",
+        "supply_note": "4nm 旗舰芯片（>$100，40T + LPDDR6），2027 年中回片，仅适用于 12 个月+ 远期规划与联合定义。"
+      }
+    },
+    {
+      "id": "rk1820",
+      "name": "Rockchip RK1820 (3D-Stacked NPU)",
+      "vendor": "Rockchip",
+      "category": "npu_coprocessor",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A53",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "3D-Stacked DRAM (2.5GB)",
+      "mem_bus_bits": 1024,
+      "mem_bw_peak_gbs": 1000.0,
+      "mem_bw_eff_gbs": 5.147,
+      "bw_measured": false,
+      "ram_gb_default": 2.5,
+      "ram_gb_options": [
+        2.5
+      ],
+      "npu_tops_int8": 20.0,
+      "npu_tops_int4": 40.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 650.0,
+      "tdp_w": 8.0,
+      "price_usd": 110.0,
+      "source": "public_vendor_spec",
+      "notes": "wafer-level 3D-stacked 2.5GB DRAM (>1000 GB/s peak, ~650 GB/s eff), 20 TOPS native 4-bit W4A16; supports 1.5-3B LLM; modeled with RK3562 host CPU.",
+      "packaging": {
+        "data_grade": "datasheet",
+        "package_type": "FCBGA (3D-Stacked DRAM)",
+        "package_code": "FCBGA 746L",
+        "ball_count": 746,
+        "dimensions_mm": {
+          "length": 19.0,
+          "width": 19.0,
+          "height_nom": 1.969,
+          "height_max": 2.083
+        },
+        "ball_pitch_mm": 0.65,
+        "memory_architecture": "3d_stacked_dram",
+        "in_package_dram": "2.5 GB built-in 3D-stacked high-bandwidth DRAM",
+        "external_dram": "None (no external DRAM bus; eMMC/SD/FSPI boot storage only)",
+        "board_form_factors": [
+          "M.2 Accelerator Module",
+          "SO-DIMM Accelerator Module",
+          "Direct FCBGA on Host PCB"
+        ],
+        "recommended_pcb_layers": "4-6L through-hole compatible (0.65mm pitch + zero external DDR routing!)",
+        "theta_ja_c_w": 11.72,
+        "theta_jc_c_w": 0.06
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q3",
+        "lead_time_weeks": 10,
+        "som_available": true,
+        "min_volume_direct": 20000,
+        "yield_risk": "medium",
+        "supply_note": "22nm 晶圆级 3D 堆叠 2.5GB DRAM 算力卡，已送样爬坡，需关注堆叠产能与交付节奏。"
+      }
+    },
+    {
+      "id": "rk1828",
+      "name": "Rockchip RK1828 (3D-Stacked NPU)",
+      "vendor": "Rockchip",
+      "category": "npu_coprocessor",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 4,
+          "ghz": 2.4
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "3D-Stacked DRAM (5GB)",
+      "mem_bus_bits": 1024,
+      "mem_bw_peak_gbs": 1000.0,
+      "mem_bw_eff_gbs": 24.0,
+      "bw_measured": false,
+      "ram_gb_default": 5.0,
+      "ram_gb_options": [
+        5.0
+      ],
+      "npu_tops_int8": 20.0,
+      "npu_tops_int4": 40.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 650.0,
+      "tdp_w": 11.0,
+      "price_usd": 160.0,
+      "source": "public_vendor_spec",
+      "notes": "wafer-level 3D-stacked 5GB DRAM (>1000 GB/s peak, 600-700 GB/s eff), 20 TOPS native 4-bit W4A16; 3x TPS of Orin NX 8GB on 3B; supports 1.5-8B LLM; modeled with RK3588 host CPU.",
+      "packaging": {
+        "data_grade": "datasheet",
+        "package_type": "FCBGA (3D-Stacked DRAM)",
+        "package_code": "FCBGA 746L",
+        "ball_count": 746,
+        "dimensions_mm": {
+          "length": 19.0,
+          "width": 19.0,
+          "height_nom": 1.969,
+          "height_max": 2.083
+        },
+        "ball_pitch_mm": 0.65,
+        "memory_architecture": "3d_stacked_dram",
+        "in_package_dram": "5.0 GB built-in 3D-stacked high-bandwidth DRAM",
+        "external_dram": "None (no external DRAM bus; eMMC/SD/FSPI boot storage only)",
+        "board_form_factors": [
+          "M.2 Accelerator Module",
+          "SO-DIMM Accelerator Module",
+          "Direct FCBGA on Host PCB"
+        ],
+        "recommended_pcb_layers": "4-6L through-hole compatible (0.65mm pitch + zero external DDR routing, P2P with RK1820)",
+        "theta_ja_c_w": 11.72,
+        "theta_jc_c_w": 0.06
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q3",
+        "lead_time_weeks": 10,
+        "som_available": true,
+        "min_volume_direct": 20000,
+        "yield_risk": "medium",
+        "supply_note": "22nm 晶圆级 3D 堆叠 5GB DRAM（K 级模组约 1100 元），已落地部分机器人客户，需持续关注 3D 堆叠良率与配额。"
+      }
+    },
+    {
+      "id": "rk1860",
+      "name": "Rockchip RK1860 (3D-Stacked NPU)",
+      "vendor": "Rockchip",
+      "category": "npu_coprocessor",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A720",
+          "cores": 4,
+          "ghz": 2.6
+        },
+        {
+          "arch": "Cortex-A520",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "3D-Stacked DRAM (10GB) + LPDDR5",
+      "mem_bus_bits": 1024,
+      "mem_bw_peak_gbs": 1000.0,
+      "mem_bw_eff_gbs": 72.0,
+      "bw_measured": false,
+      "ram_gb_default": 10.0,
+      "ram_gb_options": [
+        5.0,
+        10.0
+      ],
+      "npu_tops_int8": 64.0,
+      "npu_tops_int4": 128.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 750.0,
+      "tdp_w": 18.0,
+      "price_usd": 240.0,
+      "source": "public_vendor_spec",
+      "notes": "Samsung 8nm, 2027 Q1 devboard); 64 TOPS dense INT8, native 4-bit, up to 10GB 3D-stacked DRAM (~1 TB/s) + 64GB ext LPDDR4/5; supports up to 13B LLM.",
+      "packaging": {
+        "data_grade": "roadmap_and_meeting",
+        "package_type": "FCBGA (3D-Stacked DRAM + External DDR)",
+        "memory_architecture": "3d_stacked_plus_external",
+        "in_package_dram": "2.5GB / 5GB / 10GB 3D-stacked DRAM (~1 TB/s class; hot MoE experts)",
+        "external_dram": "Up to 64GB external DDR4/DDR5 (cold MoE experts, host-managed)",
+        "board_form_factors": [
+          "M.2 Module (+300 RMB adder over chip)",
+          "Dual-card C2C cascade",
+          "Direct chip-down"
+        ],
+        "tdp_or_power_w": "13W typ / 40W peak / 20mW standby (future 3-4W low-power wearable SKU planned)"
+      },
+      "official_url": "https://www.rock-chips.com/a/en/products/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2027 Q1",
+        "lead_time_weeks": 16,
+        "som_available": false,
+        "min_volume_direct": 50000,
+        "yield_risk": "high",
+        "supply_note": "三星 8nm 3D 堆叠；2026 Q4 提供 5GB 样片验证，10GB 版本因 3D 堆叠良率损失延期且超 $300，首批客户按优先级筛选。"
+      }
+    },
+    {
+      "id": "allwinner_mr536",
+      "name": "Allwinner MR536",
+      "vendor": "Allwinner",
+      "category": "edge_soc",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 12.8,
+      "mem_bw_eff_gbs": 7.5,
+      "bw_measured": false,
+      "ram_gb_default": 2.0,
+      "ram_gb_options": [
+        1,
+        2,
+        4
+      ],
+      "npu_tops_int8": 3.0,
+      "npu_tops_int4": 3.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 7.5,
+      "tdp_w": 3.0,
+      "price_usd": 5.0,
+      "source": "public_vendor_spec",
+      "notes": "4xA55 + 3 TOPS NPU, LPDDR4X; wiki reports Qwen3 0.6B 2.5 tok/s; direct RK3562 alternative.",
+      "packaging": {
+        "data_grade": "datasheet",
+        "package_type": "ED-FCCSP / EHS-ED-FCCSP",
+        "package_code": "ED-FCCSP 533 (N1Y/N3Y) / EHS-ED-FCCSP 533 (N3Z)",
+        "ball_count": 533,
+        "dimensions_mm": {
+          "length": 15.0,
+          "width": 15.0,
+          "height_max": 1.056,
+          "height_max_ehs_variant": 1.661
+        },
+        "ball_pitch_mm": 0.5,
+        "memory_architecture": "discrete_external",
+        "external_dram": "32-bit DDR3/DDR3L/LPDDR3/DDR4/LPDDR4/LPDDR4X, up to 8GB",
+        "board_form_factors": [
+          "Robot mainboard (4-cam SLAM + 3 TOPS NPU)"
+        ],
+        "recommended_pcb_layers": "4-6L (0.5mm ball pitch; JEDEC thermal test on 4L 114.5x76.2x1.6mm PCB)",
+        "theta_ja_c_w": 23.04,
+        "theta_jc_c_w": "approaching 0 (ED-FCCSP exposed die); 0.6 C/W for EHS-ED-FCCSP"
+      },
+      "official_url": "https://open.allwinnertech.com/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 4,
+        "som_available": true,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "22nm 消费级量产现货（~$5，云鲸扫地机大批量落地），全志统一 SDK 易迁移。"
+      }
+    },
+    {
+      "id": "allwinner_t736",
+      "name": "Allwinner T736",
+      "vendor": "Allwinner",
+      "category": "edge_soc",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 2,
+          "ghz": 2.0
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 6,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5-4800",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 19.2,
+      "mem_bw_eff_gbs": 12.5,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        4,
+        8
+      ],
+      "npu_tops_int8": 4.0,
+      "npu_tops_int4": 4.0,
+      "gpu_tflops_fp16": 0.12,
+      "accel_bw_eff_gbs": 12.5,
+      "tdp_w": 5.5,
+      "price_usd": 12.0,
+      "source": "public_vendor_spec",
+      "notes": "2xA76+6xA55, LPDDR5, 3-4 TOPS NPU (3T in table, 4T in vendor notes), PCIe 3.1; benchmarks against RK3576.",
+      "packaging": {
+        "data_grade": "datasheet",
+        "package_type": "ED-FCCSP",
+        "package_code": "ED-FCCSP 667",
+        "ball_count": 667,
+        "dimensions_mm": {
+          "length": 17.0,
+          "width": 17.0,
+          "height_max": 1.121
+        },
+        "ball_pitch_mm": 0.5,
+        "memory_architecture": "discrete_external",
+        "external_dram": "External 32-bit (2x16-bit ch A/B) LPDDR4/4X-3600 (1800MHz) or LPDDR5-4800 (2400MHz), up to 16GB",
+        "board_form_factors": [
+          "T736-Demo EVB (246.2mm x 173.3mm x 1.6mm)"
+        ],
+        "recommended_pcb_layers": "6L through-hole PCB (双面贴), 1.6mm thick — 0.5mm pitch avoids costly HDI!",
+        "theta_ja_c_w": 20.85,
+        "theta_jc_c_w": "approaching 0 (ED-FCCSP exposed die)"
+      },
+      "official_url": "https://open.allwinnertech.com/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "12nm 割草机批量量产现货（~$12，支持 LPDDR5 规避 DDR4 停产风险）。"
+      }
+    },
+    {
+      "id": "mtk_genio_720",
+      "name": "MediaTek Genio 720",
+      "vendor": "MediaTek",
+      "category": "edge_soc",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78",
+          "cores": 2,
+          "ghz": 2.6
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 6,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5-6400",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 25.6,
+      "mem_bw_eff_gbs": 17.5,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8,
+        16
+      ],
+      "npu_tops_int8": 10.0,
+      "npu_tops_int4": 10.0,
+      "gpu_tflops_fp16": 0.5,
+      "accel_bw_eff_gbs": 19.0,
+      "tdp_w": 7.0,
+      "price_usd": 20.0,
+      "source": "public_vendor_spec",
+      "notes": "wiki reports Qwen3.5 8.3 tok/s.",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "FCCSP",
+        "package_code": "FCCSP 13.8x11.8",
+        "dimensions_mm": {
+          "length": 13.8,
+          "width": 11.8
+        },
+        "ball_pitch_mm": 0.4,
+        "memory_architecture": "discrete_external",
+        "external_dram": "2ch x 16-bit (32-bit) LPDDR4X-4266 up to 8GB (17 GB/s) or LPDDR5(X)-6400 up to 16GB (25.6 GB/s)",
+        "board_form_factors": [
+          "OSM-L SOM (45mm x 45mm Single-Side)",
+          "SMARC",
+          "EVK (170mm x 170mm Double-Side)"
+        ],
+        "recommended_pcb_layers": "Double-side 8L HDI-2 (T<=1.6mm, PP<=63.5um) OR Single-side 14L HDI-3 (T<=1.2mm, PP<=60um, OSM-L)",
+        "tdp_or_power_w": "CPU stress < 5W"
+      },
+      "official_url": "https://genio.mediatek.com/genio-720",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q3-Q4",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "6nm Genio 新品（$20，芯智代理），官方开发板已可申请，量产爬坡中。"
+      }
+    },
+    {
+      "id": "mtk_genio_5100",
+      "name": "MediaTek Genio Pro 5100",
+      "vendor": "MediaTek",
+      "category": "edge_soc",
+      "process_nm": 3,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-X4",
+          "cores": 1,
+          "ghz": 3.2
+        },
+        {
+          "arch": "Cortex-A720",
+          "cores": 3,
+          "ghz": 2.8
+        },
+        {
+          "arch": "Cortex-A520",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5X-8533",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 68.3,
+      "mem_bw_eff_gbs": 48.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        16,
+        32
+      ],
+      "npu_tops_int8": 53.0,
+      "npu_tops_int4": 106.0,
+      "gpu_tflops_fp16": 4.0,
+      "accel_bw_eff_gbs": 56.0,
+      "tdp_w": 15.0,
+      "price_usd": 200.0,
+      "source": "public_vendor_spec",
+      "notes": "Linux + virtualized Android hypervisor; wiki reports Qwen3-4B 73.21 tok/s.",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "FCBGA/FCCSP (Side-by-Side discrete DRAM, non-PoP)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "Side-by-Side 4ch 64-bit LPDDR5X-8533 up to 30GB (68 GB/s)",
+        "board_form_factors": [
+          "High-end Edge AI Box / Industrial Workstation / SOM"
+        ],
+        "tdp_or_power_w": "1C stress ~8W; Multi-core stress ~21.5W; GPU stress ~11.5W; CPU+GPU stress ~24W (@25C)"
+      },
+      "official_url": "https://genio.mediatek.com/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q4",
+        "lead_time_weeks": 12,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "medium",
+        "supply_note": "3nm 旗舰边缘 AI 平台（$200），已出 Qwen3-4B 实测与开发板，先进制程交期偏长。"
+      }
+    },
+    {
+      "id": "mtk_mt8875",
+      "name": "MediaTek MT8875",
+      "vendor": "MediaTek",
+      "category": "edge_soc",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78",
+          "cores": 4,
+          "ghz": 2.4
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 34.1,
+      "mem_bw_eff_gbs": 23.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        8,
+        12
+      ],
+      "npu_tops_int8": 12.8,
+      "npu_tops_int4": 12.8,
+      "gpu_tflops_fp16": 0.9,
+      "accel_bw_eff_gbs": 25.0,
+      "tdp_w": 8.0,
+      "price_usd": 40.0,
+      "source": "public_vendor_spec",
+      "notes": "8 TOPS, modem disableable, Android + virtualized Linux).",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "VFBGA",
+        "package_code": "VFBGA",
+        "memory_architecture": "discrete_external",
+        "external_dram": "LPDDR4X/LPDDR5X up to 24GB + UFS 3.1 2-Lane (uFS MCP / Discrete)",
+        "board_form_factors": [
+          "5G Smart Module / Handheld / Edge AI Terminal (1.0mm PCBA)"
+        ]
+      },
+      "official_url": "https://www.mediatek.com/products/iot",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q4",
+        "lead_time_weeks": 10,
+        "som_available": false,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "MTK 通信转 IoT 平台（$40，可关通信去射频），评估送样阶段，仅支持 Android（可虚拟 Linux）。"
+      }
+    },
+    {
+      "id": "mtk_mt8883",
+      "name": "MediaTek MT8883",
+      "vendor": "MediaTek",
+      "category": "edge_soc",
+      "process_nm": 4,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A715",
+          "cores": 4,
+          "ghz": 2.6
+        },
+        {
+          "arch": "Cortex-A510",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5X",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 51.2,
+      "mem_bw_eff_gbs": 35.0,
+      "bw_measured": false,
+      "ram_gb_default": 12.0,
+      "ram_gb_options": [
+        8,
+        12,
+        16
+      ],
+      "npu_tops_int8": 24.0,
+      "npu_tops_int4": 24.0,
+      "gpu_tflops_fp16": 1.8,
+      "accel_bw_eff_gbs": 38.0,
+      "tdp_w": 10.0,
+      "price_usd": 60.0,
+      "source": "public_vendor_spec",
+      "notes": "",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "HBPoP (High-Bandwidth Package-on-Package)",
+        "package_code": "HBPoP",
+        "memory_architecture": "hbpop_stacked",
+        "in_package_dram": "PoP-stacked LPDDR5X up to 24GB (on top of SoC)",
+        "external_dram": "UFS 4.0 2-lane storage",
+        "board_form_factors": [
+          "Compact 5G Smart Module / Edge AI Handheld / Robotics"
+        ],
+        "recommended_pcb_layers": "10-12L Any-layer / HDI-3 (typical for HBPoP 5G flagship)"
+      },
+      "official_url": "https://www.mediatek.com/products/iot",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q4",
+        "lead_time_weeks": 10,
+        "som_available": false,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "4nm 通信转 IoT 平台（$60，24T），评估送样中，需大批量配合原厂支持。"
+      }
+    },
+    {
+      "id": "mtk_mt8893",
+      "name": "MediaTek MT8893",
+      "vendor": "MediaTek",
+      "category": "edge_soc",
+      "process_nm": 4,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-X4",
+          "cores": 1,
+          "ghz": 3.2
+        },
+        {
+          "arch": "Cortex-A720",
+          "cores": 3,
+          "ghz": 2.8
+        },
+        {
+          "arch": "Cortex-A520",
+          "cores": 4,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5X-8533",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 68.3,
+      "mem_bw_eff_gbs": 48.0,
+      "bw_measured": false,
+      "ram_gb_default": 12.0,
+      "ram_gb_options": [
+        12,
+        16
+      ],
+      "npu_tops_int8": 48.0,
+      "npu_tops_int4": 48.0,
+      "gpu_tflops_fp16": 3.5,
+      "accel_bw_eff_gbs": 54.0,
+      "tdp_w": 12.0,
+      "price_usd": 120.0,
+      "source": "public_vendor_spec",
+      "notes": "",
+      "packaging": {
+        "data_grade": "roadmap",
+        "package_type": "HBPoP (High-Bandwidth Package-on-Package)",
+        "package_code": "HBPoP",
+        "memory_architecture": "hbpop_stacked",
+        "in_package_dram": "PoP-stacked LPDDR5X up to 28GB (on top of SoC)",
+        "external_dram": "UFS 4.0 G5B/2-Lane storage",
+        "board_form_factors": [
+          "Flagship 5G Smart Module / Compact AI Terminal"
+        ],
+        "recommended_pcb_layers": "10-12L Any-layer / HDI-3"
+      },
+      "official_url": "https://www.mediatek.com/products/iot",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q4",
+        "lead_time_weeks": 12,
+        "som_available": false,
+        "min_volume_direct": 100000,
+        "yield_risk": "medium",
+        "supply_note": "4nm 高算力评估主力（$120，48T），待实测数据决定开发板采购，LPDDR5X 物料紧俏。"
+      }
+    },
+    {
+      "id": "amicro_am810x",
+      "name": "Amicro AM810X",
+      "vendor": "Amicro",
+      "category": "edge_ai_box",
+      "process_nm": 8,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 4,
+          "ghz": 1.95
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.2
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 42.6,
+      "mem_bw_eff_gbs": 24.0,
+      "bw_measured": false,
+      "ram_gb_default": 12.0,
+      "ram_gb_options": [
+        8,
+        12,
+        16
+      ],
+      "npu_tops_int8": 48.0,
+      "npu_tops_int4": 96.0,
+      "gpu_tflops_fp16": 2.0,
+      "accel_bw_eff_gbs": 32.0,
+      "tdp_w": 12.0,
+      "price_usd": 85.0,
+      "source": "public_vendor_spec",
+      "notes": "1/Ubuntu 22.04); 48T INT8 / 96T INT4 NPU + 16T GPU + R8 MCU; measured Qwen3.5-2B Q4_0 CPU decode 10.75 tok/s @ 2K ctx (NPU prefill 84.07 tok/s).",
+      "official_url": "https://www.amicro.com.cn/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "2026 Q3",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "medium",
+        "supply_note": "2026 Q3 达量产标准（世强代理），随时提供 70x70mm 核心板与开发板，大批量产能爬坡中。"
+      }
+    },
+    {
+      "id": "amicro_am710x",
+      "name": "Amicro AM710X",
+      "vendor": "Amicro",
+      "category": "edge_soc",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A520",
+          "cores": 8,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 25.6,
+      "mem_bw_eff_gbs": 17.0,
+      "bw_measured": false,
+      "ram_gb_default": 4.0,
+      "ram_gb_options": [
+        4,
+        8
+      ],
+      "npu_tops_int8": 26.0,
+      "npu_tops_int4": 26.0,
+      "gpu_tflops_fp16": 0.3,
+      "accel_bw_eff_gbs": 18.0,
+      "tdp_w": 6.0,
+      "price_usd": 20.0,
+      "source": "public_vendor_spec",
+      "notes": "8xA520 + 26 TOPS NPU.",
+      "official_url": "https://www.amicro.com.cn/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2027 Q1",
+        "lead_time_weeks": 12,
+        "som_available": false,
+        "min_volume_direct": 50000,
+        "yield_risk": "medium",
+        "supply_note": "一微中端新品（~$20，8xA520 + 26T，世强代理），2027 Q1 正式推出，目前早期样品评估。"
+      }
+    },
+    {
+      "id": "sigmastar_ssu9361",
+      "name": "SigmaStar SSU9361",
+      "vendor": "SigmaStar",
+      "category": "edge_soc",
+      "process_nm": 22,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A7",
+          "cores": 4,
+          "ghz": 1.5
+        }
+      ],
+      "isa": {
+        "sdot": false,
+        "fp16": false,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "DDR4/LPDDR4",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 12.8,
+      "mem_bw_eff_gbs": 6.0,
+      "bw_measured": false,
+      "ram_gb_default": 2.0,
+      "ram_gb_options": [
+        1,
+        2
+      ],
+      "npu_tops_int8": 5.0,
+      "npu_tops_int4": 5.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 6.5,
+      "tdp_w": 3.5,
+      "price_usd": 8.0,
+      "source": "public_vendor_spec",
+      "notes": "insufficient compute for 2-4B LLM.",
+      "official_url": "https://www.sigmastarsemi.com/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "星宸现售量产机器人/视觉芯片（世强代理），算力 5T 仅限轻量视觉。"
+      }
+    },
+    {
+      "id": "sigmastar_ssu9588",
+      "name": "SigmaStar SSU9588",
+      "vendor": "SigmaStar",
+      "category": "edge_soc",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 4,
+          "ghz": 2.2
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 38.4,
+      "mem_bw_eff_gbs": 24.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8,
+        16
+      ],
+      "npu_tops_int8": 20.0,
+      "npu_tops_int4": 20.0,
+      "gpu_tflops_fp16": 0.4,
+      "accel_bw_eff_gbs": 26.0,
+      "tdp_w": 8.0,
+      "price_usd": 35.0,
+      "source": "public_vendor_spec",
+      "notes": "8-core + 20 TOPS single-SoC without coprocessor.",
+      "official_url": "https://www.sigmastarsemi.com/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2027 Q1",
+        "lead_time_weeks": 12,
+        "som_available": false,
+        "min_volume_direct": 50000,
+        "yield_risk": "medium",
+        "supply_note": "星宸 20T 单 SoC 新品（<$40，世强代理），2026 Q4 提供开发板与 SDK，2027 Q1 量产。"
+      }
+    },
+    {
+      "id": "unisoc_uis7885",
+      "name": "UNISOC UIS7885",
+      "vendor": "UNISOC",
+      "category": "edge_soc",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 4,
+          "ghz": 2.5
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 2.1
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR4X-4266",
+      "mem_bus_bits": 64,
+      "mem_bw_peak_gbs": 34.1,
+      "mem_bw_eff_gbs": 22.0,
+      "bw_measured": false,
+      "ram_gb_default": 12.0,
+      "ram_gb_options": [
+        8,
+        12
+      ],
+      "npu_tops_int8": 8.0,
+      "npu_tops_int4": 8.0,
+      "gpu_tflops_fp16": 0.35,
+      "accel_bw_eff_gbs": 23.0,
+      "tdp_w": 8.0,
+      "price_usd": 30.0,
+      "source": "public_vendor_spec",
+      "notes": "4xA76+4xA55, 8 TOPS NPU; pairs with Guangyu WD1 coprocessor.",
+      "packaging": {
+        "data_grade": "vendor_spec",
+        "package_type": "FCCSP",
+        "package_code": "FCCSP 12.5x12",
+        "dimensions_mm": {
+          "length": 12.5,
+          "width": 12.0,
+          "height_nom": 0.869
+        },
+        "ball_pitch_mm": 0.4,
+        "memory_architecture": "discrete_external",
+        "external_dram": "External LPDDR4X-4266 (2133MHz, ~17 GB/s NPU BW) or eMCP/uMCP, up to 32GB (AI Box uses 12GB)",
+        "board_form_factors": [
+          "5G Open-Source Pi Board",
+          "UIS7885+WD1 AI Box Host",
+          "5G Recorder / AI Translator"
+        ],
+        "recommended_pcb_layers": "8-10L HDI (0.40mm SoC pitch + 0.35mm PMIC/RF pitch companions)",
+        "tdp_or_power_w": "LLM peak inference 1.5W (1.1B) / 1.7W (1.5B) / 2.0W (3B W8A16); 30% lower power vs prev gen"
+      },
+      "official_url": "https://www.unisoc.com/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 100000,
+        "yield_risk": "low",
+        "supply_note": "6nm EUV 成熟量产（生命周期至 2030+，芯智代理），开源派与套片供应链稳定。"
+      }
+    },
+    {
+      "id": "unisoc_n02",
+      "name": "UNISOC N02",
+      "vendor": "UNISOC",
+      "category": "edge_soc",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78",
+          "cores": 2,
+          "ghz": 2.2
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 6,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5",
+      "mem_bus_bits": 32,
+      "mem_bw_peak_gbs": 25.6,
+      "mem_bw_eff_gbs": 17.0,
+      "bw_measured": false,
+      "ram_gb_default": 8.0,
+      "ram_gb_options": [
+        4,
+        8
+      ],
+      "npu_tops_int8": 10.0,
+      "npu_tops_int4": 10.0,
+      "gpu_tflops_fp16": 0.3,
+      "accel_bw_eff_gbs": 18.0,
+      "tdp_w": 6.5,
+      "price_usd": 20.0,
+      "source": "public_vendor_spec",
+      "notes": "non-modem IoT SoC, 2xA78+6xA55, 10 TOPS NPU, targets RK3576.",
+      "official_url": "https://www.unisoc.com/",
+      "supply": {
+        "status": "Roadmap",
+        "mp_date": "2027 Q2",
+        "lead_time_weeks": 20,
+        "som_available": false,
+        "min_volume_direct": 100000,
+        "yield_risk": "medium",
+        "supply_note": "6nm 无通信 IoT 新品（对标 RK3576，2xA78+6xA55，10T），2026 年底台积电流片、2027 Q2 量产。"
+      }
+    },
+    {
+      "id": "guangyu_wd1",
+      "name": "Guangyu WD1 (AI Coprocessor)",
+      "vendor": "Guangyu",
+      "category": "npu_coprocessor",
+      "process_nm": 12,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A76",
+          "cores": 4,
+          "ghz": 2.5
+        },
+        {
+          "arch": "Cortex-A55",
+          "cores": 4,
+          "ghz": 2.1
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "Built-in DDR (5-10GB) + Ext 16GB",
+      "mem_bus_bits": 256,
+      "mem_bw_peak_gbs": 75.0,
+      "mem_bw_eff_gbs": 22.0,
+      "bw_measured": false,
+      "ram_gb_default": 10.0,
+      "ram_gb_options": [
+        5,
+        10,
+        26
+      ],
+      "npu_tops_int8": 56.0,
+      "npu_tops_int4": 56.0,
+      "gpu_tflops_fp16": 0.0,
+      "accel_bw_eff_gbs": 58.0,
+      "tdp_w": 15.0,
+      "price_usd": 120.0,
+      "source": "public_vendor_spec",
+      "notes": "56 TOPS, >600 Gbps (>75 GB/s), paired with UIS7885 host CPU; toolchain still maturing.",
+      "packaging": {
+        "data_grade": "product_brief_and_meeting",
+        "package_type": "3D-Stacked DRAM Near-Memory NPU Package + External LPDDR5X",
+        "memory_architecture": "3d_stacked_plus_external",
+        "in_package_dram": "5GB or 10GB CXMT 3D-stacked DRAM (>600 GB/s total bandwidth)",
+        "external_dram": "4-channel LPDDR5/LPDDR5X (16GB on stick; 10GB 3D + 16GB LP5X min config for 32B-35B MoE)",
+        "board_form_factors": [
+          "Compute Stick/Card + AI Box (paired with UNISOC UIS7885 host, Foxconn/FII ~12,000 RMB sample)"
+        ],
+        "tdp_or_power_w": "WD1 nominal 5.7W (~7-7.5W actual); full UIS7885+WD1 AI Box 8-15W; 3D DRAM bit-flip power 1/5-1/7 of LPDDR5"
+      },
+      "official_url": "https://aiqicha.baidu.com/s?q=%E5%85%89%E7%BE%BD%E8%8A%AF%E8%BE%B0",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q4",
+        "lead_time_weeks": 12,
+        "som_available": true,
+        "min_volume_direct": 20000,
+        "yield_risk": "medium",
+        "supply_note": "8nm + 长鑫 3D 堆叠 5/10GB DRAM 算力棒/盒（展锐+富联联合方案），工具链与 3D 堆叠爬坡中。"
+      }
+    },
+    {
+      "id": "cix_p1",
+      "name": "CIX P1 (Sky1)",
+      "vendor": "CIX",
+      "category": "edge_ai_box",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A720",
+          "cores": 8,
+          "ghz": 2.5
+        },
+        {
+          "arch": "Cortex-A520",
+          "cores": 4,
+          "ghz": 1.8
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5-5500",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 88.0,
+      "mem_bw_eff_gbs": 58.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "npu_tops_int8": 30.0,
+      "npu_tops_int4": 30.0,
+      "gpu_tflops_fp16": 2.5,
+      "accel_bw_eff_gbs": 62.0,
+      "tdp_w": 20.0,
+      "price_usd": 148.0,
+      "source": "public_vendor_spec",
+      "notes": "12-core ARMv9.2, 30T NPU (45T total); NPU does NOT currently support LLM (CPU Qwen3.5-2B Q4: 16-23 tok/s, GPU ~16 tok/s).",
+      "packaging": {
+        "data_grade": "vendor_spec",
+        "package_type": "FCBGA (Exposed-Die, Non-PoP)",
+        "package_code": "FCBGA (CP8180/CD8180)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "128-bit LPDDR5-6400 / LPDDR5X up to 64GB with full-link ECC",
+        "board_form_factors": [
+          "Mini-Workstation 1.7L (196x189x48mm)",
+          "P7 Portable AI Box (142x80x22mm, 300g, w/ M.2 dNPU)",
+          "TY1100 Module (100x87x42.5mm, 16GB) / TY1100_NX (130x130x63mm, 32/64GB)"
+        ],
+        "recommended_pcb_layers": "10-12L+ HDI (128-bit LPDDR5-6400 + PCIe 4.0 x16 routing)",
+        "tdp_or_power_w": "7~35W TDP"
+      },
+      "official_url": "https://www.cixtech.com/",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产",
+        "lead_time_weeks": 6,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "2024.11 起批量出货（26 年预估 40 万颗，），Orange Pi 6 Plus 等开发板现货。"
+      }
+    },
+    {
+      "id": "cix_p2",
+      "name": "CIX P2 (B2)",
+      "vendor": "CIX",
+      "category": "edge_ai_box",
+      "process_nm": 6,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A720",
+          "cores": 8,
+          "ghz": 2.6
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "sve2": true
+      },
+      "mem_type": "LPDDR5X",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 102.4,
+      "mem_bw_eff_gbs": 72.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        16,
+        32,
+        64
+      ],
+      "npu_tops_int8": 60.0,
+      "npu_tops_int4": 60.0,
+      "gpu_tflops_fp16": 2.5,
+      "accel_bw_eff_gbs": 80.0,
+      "tdp_w": 22.0,
+      "price_usd": 150.0,
+      "source": "public_vendor_spec",
+      "notes": "8 big cores ARMv9.2, 60T NPU (80T total) with native LLM/VLM; 3-8B sweet spot 17-38 tok/s, TTFT <= 1.64s.",
+      "packaging": {
+        "data_grade": "roadmap_and_meeting",
+        "package_type": "FCBGA (Single-SoC, Non-PoP)",
+        "memory_architecture": "discrete_external",
+        "external_dram": "High-bandwidth LPDDR5/5X (SOM DDR simulation completed)",
+        "board_form_factors": [
+          "Partner SOM (cuts TTM from 6mo to 2mo; ~20-day PCB fab turn)",
+          "EVB"
+        ],
+        "recommended_pcb_layers": "10-12L+ HDI (high-speed DDR simulation completed on SOM)"
+      },
+      "official_url": "https://www.cixtech.com/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q4-2027 Q1",
+        "lead_time_weeks": 8,
+        "som_available": true,
+        "min_volume_direct": 50000,
+        "yield_risk": "low",
+        "supply_note": "单 SoC 80T 方案，2026.10 Alpha 送样；EVB 1 周可得，伙伴 SOM 原理图与 DDR 仿真已完成，借力 SOM 可将 TTM 从 6 个月缩至 2 个月。"
+      }
+    },
+    {
+      "id": "rdk_s100",
+      "name": "D-Robotics RDK S100",
+      "vendor": "D-Robotics",
+      "category": "edge_ai_box",
+      "process_nm": 7,
+      "cpu_clusters": [
+        {
+          "arch": "Cortex-A78AE",
+          "cores": 6,
+          "ghz": 2.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": false,
+        "sve2": false
+      },
+      "mem_type": "LPDDR5 (Built-in)",
+      "mem_bus_bits": 128,
+      "mem_bw_peak_gbs": 102.4,
+      "mem_bw_eff_gbs": 48.0,
+      "bw_measured": false,
+      "ram_gb_default": 16.0,
+      "ram_gb_options": [
+        16,
+        32
+      ],
+      "npu_tops_int8": 128.0,
+      "npu_tops_int4": 128.0,
+      "gpu_tflops_fp16": 0.5,
+      "accel_bw_eff_gbs": 76.0,
+      "tdp_w": 25.0,
+      "price_usd": 300.0,
+      "source": "public_vendor_spec",
+      "notes": "128 TOPS NPU with INT4 in LLM toolchain; 1.5B LLM 30-40 tok/s, supports 7B+.",
+      "official_url": "https://developer.d-robotics.cc/",
+      "supply": {
+        "status": "ES_Sample",
+        "mp_date": "2026 Q3-Q4",
+        "lead_time_weeks": 10,
+        "som_available": true,
+        "min_volume_direct": 20000,
+        "yield_risk": "medium",
+        "supply_note": "地瓜高算力核心板（~$300 自带内存，128T），样片/小批量供货，仅支持 Linux。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,868 @@
+#!/usr/bin/env python3
+"""
+Hardware Arena engine:
+- Unified Chip x Model x Acceleration Recipe leaderboard
+- Strict separation of Lab-Verified / Vendor-Reported / Community-PR vs Sim Roofline baseline
+- Optimization ladder per (chip, model) cell
+- Pareto frontier & multi-chip compare data
+- Physics-checked community benchmark submission
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+import math
+import os
+import pathlib
+import random
+import tempfile
+import uuid
+from typing import Any, Dict, List, Optional, Tuple
+
+import sim
+
+ROOT = pathlib.Path(__file__).resolve().parent
+DB_DIR = ROOT / "db"
+SUBMISSIONS_PATH = DB_DIR / "arena_submissions.json"
+VOTES_PATH = DB_DIR / "arena_votes.json"
+_ACTIVE_MATCHES: Dict[str, Dict[str, Any]] = {}
+
+BATTLE_PROMPTS = [
+    {
+        "id": "smart_home",
+        "title": "智能家居语音控制（端侧离线）",
+        "prompt": "帮我把客厅空调调到 24 度、关掉阳台主灯，再提醒我半小时后把烘干机里的衣服拿出来。",
+        "response": "好的，已为你执行三项本地控制指令：1. 客厅空调已切换为制冷模式 24°C，风速自动；2. 阳台主灯已关闭；3. 已设置 30 分钟后本地语音倒计时提醒「取出烘干机衣物」。当前全程离线执行，未上传云端。",
+    },
+    {
+        "id": "edge_code",
+        "title": "嵌入式 C++ / NEON 代码排障",
+        "prompt": "在 Cortex-A53 上手写 INT4×INT8 点积时，为什么 4 路展开反而比单行顺序读取慢？",
+        "response": "Cortex-A53 的 L1D 缓存只有 32KB 且硬件预取器只擅长跟踪少量连续流。4 行并行交错读取会导致 4 条权重流互相挤出 L1D 缓存行并打断预取器节奏；改为单行顺序读取加 __builtin_prefetch 反而能吃满 DDR4 持续带宽，实测解码速度可提升 15%～20%。",
+    },
+    {
+        "id": "robot_nav",
+        "title": "具身机器人边缘决策摘要",
+        "prompt": "前方 1.2 米检测到儿童玩具散落、左侧走廊畅通，请输出下一步避障动作与语音提示。",
+        "response": "决策结果：触发低速绕行策略（线速度降至 0.25 m/s），向左平移 0.45 米沿走廊安全通道通过，并标记前方 1.2 米区域为临时障碍区。同步播报语音提示：「前方地面有玩具，正在为您绕行，请注意脚下安全。」",
+    },
+    {
+        "id": "meeting_note",
+        "title": "离线会议纪要提炼（隐私本地化）",
+        "prompt": "把这段口述整理成 3 条可执行行动项：下周二前完成 RK3562 样机压测，供应链确认 50K 阶梯价，固件组把 TTFT 压到 500ms 以内。",
+        "response": "已整理为 3 条可执行行动项：\n• [硬件测试] 下周二前完成 RK3562 样机连续 24 小时高温推理压测并输出日志。\n• [供应链] 向代理商核对 50K 年采量级的芯片与 LPDDR4X 阶梯报价及交期。\n• [固件优化] 启用 RoPE 查表与多线程预填充，将首字延迟 TTFT 稳定压至 500ms 以内。",
+    },
+]
+
+TIER_PRIORITY = {
+    "lab_verified": 3,
+    "vendor_reported": 2,
+    "community_pr": 1,
+    "sim_baseline": 0,
+}
+
+TIER_LABELS = {
+    "lab_verified": "实机实测",
+    "vendor_reported": "厂商/Wiki实测",
+    "community_pr": "社区提交",
+    "sim_baseline": "Roofline理论基线",
+}
+
+
+def load_arena_db() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
+    chips = sim.load_json(DB_DIR / "chips.json")["chips"]
+    models = sim.load_json(DB_DIR / "models.json")["models"]
+    if SUBMISSIONS_PATH.exists():
+        subs = sim.load_json(SUBMISSIONS_PATH).get("submissions", [])
+    else:
+        subs = []
+    return chips, models, subs
+
+
+def _save_submissions(subs: List[Dict[str, Any]]) -> None:
+    payload = {
+        "schema_version": "1.0",
+        "updated_at": datetime.date.today().isoformat(),
+        "description": "Hardware Arena verified & community benchmark submissions (Chip x Model x Acceleration Recipe).",
+        "submissions": subs,
+    }
+    fd, tmp_path = tempfile.mkstemp(prefix=".arena_subs_", suffix=".json", dir=str(DB_DIR))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, SUBMISSIONS_PATH)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+
+def _load_votes() -> Dict[str, Any]:
+    if VOTES_PATH.exists():
+        try:
+            return sim.load_json(VOTES_PATH)
+        except Exception:
+            pass
+    return {"schema_version": "1.0", "updated_at": datetime.date.today().isoformat(), "votes": [], "elo_deltas": {}, "vote_counts": {}}
+
+
+def _save_votes(vdata: Dict[str, Any]) -> None:
+    vdata["updated_at"] = datetime.date.today().isoformat()
+    fd, tmp_path = tempfile.mkstemp(prefix=".arena_votes_", suffix=".json", dir=str(DB_DIR))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(vdata, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, VOTES_PATH)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+
+def _compute_elo(decode_tps: float, tps_per_dollar: float, tier: str, chip_id: str, vdata: Dict[str, Any], oom: bool) -> Tuple[int, int, int]:
+    """Compute LMArena-style Bradley-Terry / Elo score + 95% CI + vote count."""
+    votes = int((vdata.get("vote_counts") or {}).get(chip_id, 0))
+    if oom or decode_tps <= 0:
+        return 700, 40, votes
+    speed_term = 145.0 * math.log2(max(decode_tps, 1.0) / 10.0)
+    value_term = 34.0 * math.log2(max(tps_per_dollar, 0.25) / 1.0) if tps_per_dollar > 0 else 0.0
+    prior = max(780.0, min(1750.0, 1020.0 + speed_term + value_term))
+    delta = float((vdata.get("elo_deltas") or {}).get(chip_id, 0.0))
+    elo = int(round(prior + delta))
+    base_ci = {"lab_verified": 14.0, "vendor_reported": 19.0, "community_pr": 22.0}.get(tier, 32.0)
+    ci = max(6, int(round(base_ci / math.sqrt(1.0 + votes / 4.0))))
+    return elo, ci, votes
+
+
+def _sim_summary(chip: Dict[str, Any], model: Dict[str, Any]) -> Dict[str, Any]:
+    res = sim.simulate_strategies(chip, model)
+    by_key = {s["key"]: s for s in res["strategies"]}
+    ar_opt = by_key.get("w4a8_full_opt", res["strategies"][0])
+    spec3 = by_key.get("spec3_m4_high", ar_opt)
+    return {
+        "sim_ar_tps": round(float(ar_opt["tps_expected"]), 2),
+        "sim_ar_upper_tps": round(float(ar_opt["tps_upper"]), 2),
+        "sim_spec3_tps": round(float(spec3["tps_expected"]), 2),
+        "bottleneck": ar_opt.get("bottleneck", "MEM_BW"),
+        "ttft_ms": round(float(res["ttft_ms"]), 1),
+        "prefill_ms": round(float(res["prefill_ms"]), 1),
+        "rss_mb": round(float(res["rss_mb"]), 1),
+        "oom": bool(res["oom"]),
+        "strategies": res["strategies"],
+    }
+
+
+def _chip_brief(chip: Dict[str, Any]) -> Dict[str, Any]:
+    media = chip.get("media") or {}
+    supply = chip.get("supply") or {}
+    pkg = chip.get("packaging") or {}
+    return {
+        "id": chip["id"],
+        "name": chip["name"],
+        "vendor": chip.get("vendor", "Unknown"),
+        "category": chip.get("category", "edge_soc"),
+        "process_nm": chip.get("process_nm"),
+        "price_usd": float(chip.get("price_usd") or 0.0),
+        "tdp_w": float(chip.get("tdp_w") or 0.0),
+        "mem_bw_eff_gbs": float(chip.get("mem_bw_eff_gbs") or 0.0),
+        "bw_measured": bool(chip.get("bw_measured", False)),
+        "ram_gb_default": float(chip.get("ram_gb_default") or 0.0),
+        "npu_tops_int8": float(chip.get("npu_tops_int8") or 0.0),
+        "official_url": chip.get("official_url", ""),
+        "diagram_img": media.get("diagram_img", ""),
+        "supply_status": supply.get("status", "MP"),
+        "mp_date": supply.get("mp_date", ""),
+        "package_type": pkg.get("package_type", ""),
+        "memory_architecture": pkg.get("memory_architecture", ""),
+    }
+
+
+def _index_submissions(subs: List[Dict[str, Any]]) -> Dict[Tuple[str, str], List[Dict[str, Any]]]:
+    idx: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
+    for s in subs:
+        key = (s["chip_id"], s["model_id"])
+        idx.setdefault(key, []).append(s)
+    for k in idx:
+        idx[k].sort(key=lambda x: (float(x.get("decode_tps", 0.0)), TIER_PRIORITY.get(x.get("verification_tier", ""), 0)), reverse=True)
+    return idx
+
+
+def get_overview() -> Dict[str, Any]:
+    chips, models, subs = load_arena_db()
+    verified_chips = {s["chip_id"] for s in subs}
+    verified_cells = {(s["chip_id"], s["model_id"]) for s in subs}
+    vendors = sorted({c.get("vendor", "Unknown") for c in chips})
+    lab_count = sum(1 for s in subs if s.get("verification_tier") == "lab_verified")
+    vendor_count = sum(1 for s in subs if s.get("verification_tier") == "vendor_reported")
+    community_count = sum(1 for s in subs if s.get("verification_tier") == "community_pr")
+    vdata = _load_votes()
+    return {
+        "stats": {
+            "total_chips": len(chips),
+            "total_models": len(models),
+            "total_cells": len(chips) * len(models),
+            "total_submissions": len(subs),
+            "lab_verified_count": lab_count,
+            "vendor_reported_count": vendor_count,
+            "community_pr_count": community_count,
+            "verified_chips_count": len(verified_chips),
+            "verified_cells_count": len(verified_cells),
+            "total_votes": len(vdata.get("votes", [])),
+        },
+        "vendors": vendors,
+        "models": [
+            {
+                "id": m["id"],
+                "name": m["name"],
+                "n_layers": m["n_layers"],
+                "d_model": m["d_model"],
+                "weight_bits": m.get("weight_bits", 4),
+                "submission_count": sum(1 for s in subs if s["model_id"] == m["id"]),
+            }
+            for m in models
+        ],
+        "chips": [_chip_brief(c) for c in chips],
+        "top_submission": max(subs, key=lambda x: float(x.get("decode_tps", 0.0)), default=None),
+        "recent_submissions": sorted(subs, key=lambda x: x.get("date", ""), reverse=True)[:8],
+    }
+
+
+def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Dict[str, Any]], vdata: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    s_info = _sim_summary(chip, model)
+    price = float(chip.get("price_usd") or 0.0)
+    tdp = float(chip.get("tdp_w") or 0.0)
+    if vdata is None:
+        vdata = _load_votes()
+
+    if cell_subs:
+        best = cell_subs[0]
+        decode_tps = round(float(best["decode_tps"]), 2)
+        tier = best.get("verification_tier", "community_pr")
+        ttft_ms = round(float(best["ttft_ms"]), 1) if best.get("ttft_ms") is not None else s_info["ttft_ms"]
+        rss_mb = round(float(best["rss_mb"]), 1) if best.get("rss_mb") is not None else s_info["rss_mb"]
+        power_w = float(best.get("power_w") or tdp or 1.0)
+        best_recipe = {
+            "id": best["id"],
+            "engine": best.get("engine", ""),
+            "quant": best.get("quant", ""),
+            "techniques": best.get("techniques", []),
+            "author": best.get("author", ""),
+            "model_reported": best.get("model_reported", model["name"]),
+            "parity": best.get("parity", ""),
+            "date": best.get("date", ""),
+            "repro_cmd": best.get("repro_cmd", ""),
+        }
+        oom = False
+    else:
+        decode_tps = 0.0 if s_info["oom"] else s_info["sim_ar_tps"]
+        tier = "sim_baseline"
+        ttft_ms = s_info["ttft_ms"]
+        rss_mb = s_info["rss_mb"]
+        power_w = tdp or 1.0
+        best_recipe = {
+            "id": f"sim_{chip['id']}_{model['id']}",
+            "engine": "Roofline Sim (W4xA8 AR 理论基线)",
+            "quant": f"W{model.get('weight_bits', 4)}A8_b{model.get('group_size', 64)}",
+            "techniques": ["待实测悬赏", s_info["bottleneck"]],
+            "author": "edge-infer-sim (MAPE 2.0%)",
+            "model_reported": model["name"],
+            "parity": "Analytical Baseline",
+            "date": "2026-12-06",
+            "repro_cmd": f"python3 sim.py --chip {chip['id']} --model {model['id']}",
+        }
+        oom = s_info["oom"]
+
+    tps_per_dollar = round(decode_tps / price, 3) if price > 0 and decode_tps > 0 else 0.0
+    tps_per_watt = round(decode_tps / power_w, 3) if power_w > 0 and decode_tps > 0 else 0.0
+    sim_ratio = round(decode_tps / s_info["sim_ar_tps"], 2) if s_info["sim_ar_tps"] > 0 and decode_tps > 0 else 0.0
+    elo_score, elo_ci, votes = _compute_elo(decode_tps, tps_per_dollar, tier, chip["id"], vdata, oom)
+
+    return {
+        "chip_id": chip["id"],
+        "model_id": model["id"],
+        "model_name": model["name"],
+        "chip": _chip_brief(chip),
+        "verification_tier": tier,
+        "tier_label": TIER_LABELS.get(tier, tier),
+        "arena_elo": elo_score,
+        "elo_ci": elo_ci,
+        "votes": votes,
+        "decode_tps": decode_tps,
+        "sim_ar_tps": s_info["sim_ar_tps"],
+        "sim_spec3_tps": s_info["sim_spec3_tps"],
+        "roofline_upper_tps": s_info["sim_ar_upper_tps"],
+        "sim_ratio": sim_ratio,
+        "bottleneck": s_info["bottleneck"],
+        "ttft_ms": ttft_ms,
+        "rss_mb": rss_mb,
+        "oom": oom,
+        "power_w": round(power_w, 2),
+        "tps_per_dollar": tps_per_dollar,
+        "tps_per_watt": tps_per_watt,
+        "recipe_count": len(cell_subs),
+        "best_recipe": best_recipe,
+    }
+
+
+def _compute_pareto_ids(entries: List[Dict[str, Any]]) -> List[str]:
+    """Compute Pareto frontier of (min price_usd, max decode_tps) among non-OOM entries."""
+    valid = [e for e in entries if not e["oom"] and e["decode_tps"] > 0 and e["chip"]["price_usd"] > 0]
+    valid.sort(key=lambda e: (e["chip"]["price_usd"], -e["decode_tps"]))
+    frontier: List[str] = []
+    max_tps = -1.0
+    for e in valid:
+        if e["decode_tps"] > max_tps:
+            frontier.append(e["chip_id"])
+            max_tps = e["decode_tps"]
+    return frontier
+
+
+def get_leaderboard(
+    model_id: str = "qwen25_15b",
+    category: str = "overall",
+    vendor: str = "",
+    verified_only: bool = False,
+    supply_status: str = "",
+    max_price: Optional[float] = None,
+    max_tdp: Optional[float] = None,
+    query: str = "",
+    sort_by: str = "arena_elo",
+) -> Dict[str, Any]:
+    chips, models, subs = load_arena_db()
+    vdata = _load_votes()
+    chip_map = {c["id"]: c for c in chips}
+    model_map = {m["id"]: m for m in models}
+    sub_idx = _index_submissions(subs)
+
+    entries: List[Dict[str, Any]] = []
+
+    if model_id == "verified_all":
+        # Show every verified/submitted (chip, model) cell across the entire arena
+        for (cid, mid), cell_subs in sub_idx.items():
+            if cid in chip_map and mid in model_map:
+                entries.append(_build_entry(chip_map[cid], model_map[mid], cell_subs, vdata))
+    else:
+        target_model = model_map.get(model_id, models[0])
+        for chip in chips:
+            cell_subs = sub_idx.get((chip["id"], target_model["id"]), [])
+            entries.append(_build_entry(chip, target_model, cell_subs, vdata))
+
+    # Filters
+    q_low = (query or "").strip().lower()
+    filtered: List[Dict[str, Any]] = []
+    for e in entries:
+        c = e["chip"]
+        if category == "ultra_budget" and not (0 < c["price_usd"] <= 10.0):
+            continue
+        if category == "low_power" and not (0 < c["tdp_w"] <= 5.0):
+            continue
+        if category == "mp_ready" and c["supply_status"] != "MP":
+            continue
+        if verified_only and e["verification_tier"] == "sim_baseline":
+            continue
+        if vendor and c["vendor"].lower() != vendor.lower():
+            continue
+        if supply_status and c["supply_status"].lower() != supply_status.lower():
+            continue
+        if max_price is not None and (c["price_usd"] <= 0 or c["price_usd"] > max_price):
+            continue
+        if max_tdp is not None and c["tdp_w"] > max_tdp:
+            continue
+        if q_low:
+            hay = " ".join([
+                c["id"],
+                c["name"],
+                c["vendor"],
+                e["model_name"],
+                e["best_recipe"].get("engine", ""),
+                e["best_recipe"].get("author", ""),
+                " ".join(e["best_recipe"].get("techniques", [])),
+            ]).lower()
+            if q_low not in hay:
+                continue
+        filtered.append(e)
+
+    # Sort
+    if sort_by == "arena_elo":
+        filtered.sort(key=lambda e: (not e["oom"], e["arena_elo"], e["decode_tps"]), reverse=True)
+    elif sort_by == "tps_per_dollar":
+        filtered.sort(key=lambda e: (not e["oom"], e["tps_per_dollar"], e["decode_tps"]), reverse=True)
+    elif sort_by == "tps_per_watt":
+        filtered.sort(key=lambda e: (not e["oom"], e["tps_per_watt"], e["decode_tps"]), reverse=True)
+    elif sort_by == "ttft_ms":
+        filtered.sort(key=lambda e: (e["oom"], e["ttft_ms"] if not e["oom"] else 1e9))
+    elif sort_by == "price_usd":
+        filtered.sort(key=lambda e: (e["oom"], e["chip"]["price_usd"] if e["chip"]["price_usd"] > 0 else 1e9, -e["decode_tps"]))
+    elif sort_by == "verified_first":
+        filtered.sort(key=lambda e: (TIER_PRIORITY.get(e["verification_tier"], 0), not e["oom"], e["decode_tps"]), reverse=True)
+    else:
+        filtered.sort(key=lambda e: (not e["oom"], e["decode_tps"], TIER_PRIORITY.get(e["verification_tier"], 0)), reverse=True)
+
+    for idx, e in enumerate(filtered, start=1):
+        e["rank"] = idx
+
+    pareto_ids = _compute_pareto_ids(filtered)
+    pareto_set = set(pareto_ids)
+    for e in filtered:
+        e["is_pareto"] = e["chip_id"] in pareto_set
+
+    return {
+        "model_id": model_id,
+        "count": len(filtered),
+        "verified_count": sum(1 for e in filtered if e["verification_tier"] != "sim_baseline"),
+        "pareto_chip_ids": pareto_ids,
+        "entries": filtered,
+    }
+
+
+def get_cell_detail(chip_id: str, model_id: str) -> Dict[str, Any]:
+    chips, models, subs = load_arena_db()
+    chip = next((c for c in chips if c["id"] == chip_id), None)
+    model = next((m for m in models if m["id"] == model_id), None)
+    if not chip or not model:
+        return {"error": "chip_or_model_not_found"}
+
+    cell_subs = [s for s in subs if s["chip_id"] == chip_id and s["model_id"] == model_id]
+    cell_subs.sort(key=lambda x: float(x.get("decode_tps", 0.0)), reverse=True)
+    s_info = _sim_summary(chip, model)
+
+    # Optimization ladder ascending for progression chart (naive -> best)
+    ladder = sorted(cell_subs, key=lambda x: float(x.get("decode_tps", 0.0)))
+    baseline_tps = float(ladder[0]["decode_tps"]) if ladder else s_info["sim_ar_tps"]
+    for item in ladder:
+        item["speedup_vs_base"] = round(float(item["decode_tps"]) / baseline_tps, 2) if baseline_tps > 0 else 1.0
+
+    return {
+        "chip": _chip_brief(chip),
+        "chip_full": {
+            "cpu_clusters": chip.get("cpu_clusters", []),
+            "isa": chip.get("isa", {}),
+            "mem_type": chip.get("mem_type", ""),
+            "mem_bus_bits": chip.get("mem_bus_bits"),
+            "mem_bw_peak_gbs": chip.get("mem_bw_peak_gbs"),
+            "notes": chip.get("notes", ""),
+            "supply": chip.get("supply", {}),
+            "packaging": chip.get("packaging", {}),
+        },
+        "model": model,
+        "sim_breakdown": s_info,
+        "recipes": cell_subs,
+        "ladder": ladder,
+    }
+
+
+def get_matrix(max_price: Optional[float] = None, vendor: str = "", verified_only: bool = False) -> Dict[str, Any]:
+    chips, models, subs = load_arena_db()
+    sub_idx = _index_submissions(subs)
+    verified_chip_ids = {s["chip_id"] for s in subs}
+
+    rows = []
+    for chip in chips:
+        price = float(chip.get("price_usd") or 0.0)
+        if max_price is not None and price > max_price:
+            continue
+        if vendor and chip.get("vendor", "").lower() != vendor.lower():
+            continue
+        if verified_only and chip["id"] not in verified_chip_ids:
+            continue
+
+        cells = []
+        best_tps = 0.0
+        verified_n = 0
+        for model in models:
+            c_subs = sub_idx.get((chip["id"], model["id"]), [])
+            s_info = _sim_summary(chip, model)
+            if c_subs:
+                tps = round(float(c_subs[0]["decode_tps"]), 1)
+                tier = c_subs[0].get("verification_tier", "community_pr")
+                oom = False
+                verified_n += 1
+            else:
+                tps = 0.0 if s_info["oom"] else round(s_info["sim_ar_tps"], 1)
+                tier = "sim_baseline"
+                oom = s_info["oom"]
+            best_tps = max(best_tps, tps)
+            cells.append({
+                "model_id": model["id"],
+                "decode_tps": tps,
+                "oom": oom,
+                "verification_tier": tier,
+                "recipe_count": len(c_subs),
+            })
+
+        rows.append({
+            "chip": _chip_brief(chip),
+            "verified_cells": verified_n,
+            "max_tps": best_tps,
+            "cells": cells,
+        })
+
+    rows.sort(key=lambda r: (r["verified_cells"] > 0, r["chip"]["price_usd"]), reverse=False)
+    # Put verified chips on top, then sorted by price ascending
+    rows.sort(key=lambda r: (0 if r["verified_cells"] > 0 else 1, r["chip"]["price_usd"]))
+
+    return {
+        "models": [{"id": m["id"], "name": m["name"], "short": m["name"].split(" (")[0]} for m in models],
+        "rows": rows,
+    }
+
+
+def get_compare(chip_ids: List[str]) -> Dict[str, Any]:
+    chips, models, subs = load_arena_db()
+    chip_map = {c["id"]: c for c in chips}
+    sub_idx = _index_submissions(subs)
+
+    selected = [chip_map[cid] for cid in chip_ids if cid in chip_map][:4]
+    if not selected:
+        selected = [chip_map[cid] for cid in ["rk3562", "rk3576", "rdk_s100", "cix_p1"] if cid in chip_map]
+
+    series = []
+    for chip in selected:
+        per_model = {}
+        tps_vals = []
+        for model in models:
+            c_subs = sub_idx.get((chip["id"], model["id"]), [])
+            e = _build_entry(chip, model, c_subs)
+            per_model[model["id"]] = {
+                "decode_tps": e["decode_tps"],
+                "verification_tier": e["verification_tier"],
+                "oom": e["oom"],
+                "ttft_ms": e["ttft_ms"],
+                "tps_per_dollar": e["tps_per_dollar"],
+            }
+            if not e["oom"] and e["decode_tps"] > 0:
+                tps_vals.append(e["decode_tps"])
+
+        ref_e = per_model.get("qwen25_15b", {})
+        ref_tps = ref_e.get("decode_tps") or (sum(tps_vals) / len(tps_vals) if tps_vals else 0.0)
+        price = float(chip.get("price_usd") or 10.0)
+        tdp = float(chip.get("tdp_w") or 5.0)
+        bw = float(chip.get("mem_bw_eff_gbs") or 5.0)
+        sup_status = (chip.get("supply") or {}).get("status", "MP")
+        sup_score = 95 if sup_status == "MP" else (60 if sup_status == "ES_Sample" else 30)
+
+        series.append({
+            "chip": _chip_brief(chip),
+            "per_model": per_model,
+            "radar": {
+                "speed": min(100, round(ref_tps * 2.2, 1)),
+                "value": min(100, round((ref_tps / max(price, 1.0)) * 35.0, 1)),
+                "efficiency": min(100, round((ref_tps / max(tdp, 0.5)) * 18.0, 1)),
+                "bandwidth": min(100, round((bw / 100.0) * 100.0, 1)),
+                "maturity": sup_score,
+            },
+        })
+
+    return {
+        "models": [{"id": m["id"], "name": m["name"].split(" (")[0]} for m in models],
+        "series": series,
+    }
+
+
+def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+    chips, models, subs = load_arena_db()
+    chip_map = {c["id"]: c for c in chips}
+    model_map = {m["id"]: m for m in models}
+
+    chip_id = str(payload.get("chip_id", "")).strip()
+    model_id = str(payload.get("model_id", "")).strip()
+    engine = str(payload.get("engine", "")).strip()
+    quant = str(payload.get("quant", "")).strip() or "Q4"
+    author = str(payload.get("author", "")).strip()
+    repro_cmd = str(payload.get("repro_cmd", "")).strip()
+
+    if chip_id not in chip_map:
+        return 400, {"error": f"Unknown chip_id: {chip_id}"}
+    if model_id not in model_map:
+        return 400, {"error": f"Unknown model_id: {model_id}"}
+    if not engine or not author:
+        return 400, {"error": "engine and author are required"}
+
+    try:
+        decode_tps = float(payload.get("decode_tps", 0))
+    except (TypeError, ValueError):
+        return 400, {"error": "decode_tps must be a positive number"}
+    if decode_tps <= 0 or decode_tps > 5000:
+        return 400, {"error": "decode_tps must be between 0 and 5000"}
+
+    ttft_ms = None
+    if payload.get("ttft_ms") not in (None, ""):
+        try:
+            ttft_ms = round(float(payload["ttft_ms"]), 1)
+        except (TypeError, ValueError):
+            return 400, {"error": "ttft_ms must be numeric"}
+
+    rss_mb = None
+    if payload.get("rss_mb") not in (None, ""):
+        try:
+            rss_mb = round(float(payload["rss_mb"]), 1)
+        except (TypeError, ValueError):
+            return 400, {"error": "rss_mb must be numeric"}
+
+    raw_techs = payload.get("techniques", [])
+    if isinstance(raw_techs, str):
+        techniques = [t.strip() for t in raw_techs.split(",") if t.strip()]
+    elif isinstance(raw_techs, list):
+        techniques = [str(t).strip() for t in raw_techs if str(t).strip()]
+    else:
+        techniques = []
+
+    # Physics sanity check against calibrated Roofline simulator
+    chip = chip_map[chip_id]
+    model = model_map[model_id]
+    s_info = _sim_summary(chip, model)
+    roofline_upper = max(s_info["sim_ar_upper_tps"], 1.0)
+    has_spec = any("spec" in t.lower() or "draft" in t.lower() or "mtp" in t.lower() for t in techniques + [engine])
+    ratio = round(decode_tps / roofline_upper, 2)
+    sanity_warning = ""
+    if ratio > 2.5 and not has_spec:
+        sanity_warning = f"Declared {decode_tps} tok/s is {ratio}x the single-token Roofline ceiling ({roofline_upper} tok/s); marked for reproduction audit."
+
+    new_sub = {
+        "id": f"sub_{chip_id}_{model_id}_{uuid.uuid4().hex[:6]}",
+        "chip_id": chip_id,
+        "model_id": model_id,
+        "model_reported": str(payload.get("model_reported") or model["name"]).strip(),
+        "verification_tier": "community_pr",
+        "engine": engine,
+        "quant": quant,
+        "techniques": techniques or ["Community Acceleration"],
+        "decode_tps": round(decode_tps, 2),
+        "ttft_ms": ttft_ms,
+        "rss_mb": rss_mb,
+        "power_w": float(payload.get("power_w") or chip.get("tdp_w") or 0.0),
+        "parity": str(payload.get("parity") or "Self-reported").strip(),
+        "author": author,
+        "repro_cmd": repro_cmd or "N/A",
+        "code_url": str(payload.get("code_url") or "").strip(),
+        "date": datetime.date.today().isoformat(),
+        "notes": str(payload.get("notes") or "").strip(),
+        "sanity_ratio": ratio,
+        "sanity_warning": sanity_warning,
+    }
+
+    subs.append(new_sub)
+    _save_submissions(subs)
+
+    return 201, {
+        "status": "accepted",
+        "submission": new_sub,
+        "roofline_upper_tps": roofline_upper,
+        "sanity_warning": sanity_warning,
+    }
+
+
+def create_battle_match(
+    model_id: str = "qwen25_15b",
+    category: str = "overall",
+    chip_a_id: str = "",
+    chip_b_id: str = "",
+) -> Dict[str, Any]:
+    """Create a blind side-by-side Hardware Arena match (hiding chip identities until vote)."""
+    chips, models, subs = load_arena_db()
+    vdata = _load_votes()
+    chip_map = {c["id"]: c for c in chips}
+    model_map = {m["id"]: m for m in models}
+    sub_idx = _index_submissions(subs)
+
+    target_model = model_map.get(model_id)
+    if target_model is None:
+        target_model = model_map.get("qwen25_15b", models[0])
+
+    # Build eligible pool
+    pool: List[Dict[str, Any]] = []
+    for c in chips:
+        e = _build_entry(c, target_model, sub_idx.get((c["id"], target_model["id"]), []), vdata)
+        if e["oom"] or e["decode_tps"] <= 0:
+            continue
+        if category == "ultra_budget" and not (0 < c.get("price_usd", 0) <= 10.0):
+            continue
+        if category == "low_power" and not (0 < c.get("tdp_w", 0) <= 5.0):
+            continue
+        if category == "mp_ready" and (c.get("supply") or {}).get("status") != "MP":
+            continue
+        pool.append(e)
+
+    if len(pool) < 2:
+        pool = [
+            _build_entry(c, target_model, sub_idx.get((c["id"], target_model["id"]), []), vdata)
+            for c in chips
+        ]
+        pool = [e for e in pool if not e["oom"] and e["decode_tps"] > 0]
+
+    by_id = {e["chip_id"]: e for e in pool}
+    a = by_id.get(chip_a_id)
+    b = by_id.get(chip_b_id)
+
+    verified_pool = [e for e in pool if e["verification_tier"] != "sim_baseline"]
+    if a is None:
+        pick_pool = verified_pool if len(verified_pool) >= 1 and random.random() < 0.7 else pool
+        a = random.choice(pick_pool)
+    if b is None or b["chip_id"] == a["chip_id"]:
+        others = [e for e in pool if e["chip_id"] != a["chip_id"]]
+        # Prefer competitive matchups (within ~3x speed or same price band)
+        close = [
+            e for e in others
+            if 0.35 <= (e["decode_tps"] / max(a["decode_tps"], 0.1)) <= 2.8
+        ]
+        b = random.choice(close if close else others)
+
+    # Randomly swap sides if not explicitly pinned
+    if not chip_a_id and not chip_b_id and random.random() < 0.5:
+        a, b = b, a
+
+    match_id = f"m_{uuid.uuid4().hex[:10]}"
+    _ACTIVE_MATCHES[match_id] = {
+        "match_id": match_id,
+        "model_id": target_model["id"],
+        "model_name": target_model["name"],
+        "entry_a": a,
+        "entry_b": b,
+        "created_at": datetime.datetime.now().isoformat(timespec="seconds"),
+        "voted": False,
+    }
+    # Cap in-memory cache
+    if len(_ACTIVE_MATCHES) > 200:
+        oldest = next(iter(_ACTIVE_MATCHES))
+        _ACTIVE_MATCHES.pop(oldest, None)
+
+    return {
+        "match_id": match_id,
+        "model_id": target_model["id"],
+        "model_name": target_model["name"],
+        "prompts": BATTLE_PROMPTS,
+        "blind_a": {
+            "label": "芯片 A (盲测隐藏)",
+            "ttft_ms": a["ttft_ms"],
+            "decode_tps": a["decode_tps"],
+            "verification_tier": a["verification_tier"],
+            "tier_label": a["tier_label"],
+        },
+        "blind_b": {
+            "label": "芯片 B (盲测隐藏)",
+            "ttft_ms": b["ttft_ms"],
+            "decode_tps": b["decode_tps"],
+            "verification_tier": b["verification_tier"],
+            "tier_label": b["tier_label"],
+        },
+    }
+
+
+def vote_battle(match_id: str, winner: str) -> Tuple[int, Dict[str, Any]]:
+    """Record a Blind Battle vote, update Elo ratings atomically, and reveal both chips."""
+    match = _ACTIVE_MATCHES.get(match_id)
+    if not match:
+        return 404, {"error": "match_not_found_or_expired"}
+    if winner not in ("A", "B", "tie", "both_bad"):
+        return 400, {"error": "winner must be one of A, B, tie, both_bad"}
+
+    a = match["entry_a"]
+    b = match["entry_b"]
+    cid_a = a["chip_id"]
+    cid_b = b["chip_id"]
+
+    vdata = _load_votes()
+    elo_a_before = a["arena_elo"]
+    elo_b_before = b["arena_elo"]
+
+    delta_a = 0.0
+    delta_b = 0.0
+    if not match["voted"]:
+        exp_a = 1.0 / (1.0 + 10.0 ** ((elo_b_before - elo_a_before) / 400.0))
+        exp_b = 1.0 - exp_a
+        K = 24.0
+        if winner == "A":
+            sa, sb = 1.0, 0.0
+        elif winner == "B":
+            sa, sb = 0.0, 1.0
+        elif winner == "tie":
+            sa, sb = 0.5, 0.5
+        else:
+            # both_bad slightly penalizes both
+            sa, sb = 0.35, 0.35
+
+        delta_a = round(K * (sa - exp_a), 1)
+        delta_b = round(K * (sb - exp_b), 1)
+
+        deltas = vdata.setdefault("elo_deltas", {})
+        counts = vdata.setdefault("vote_counts", {})
+        deltas[cid_a] = round(float(deltas.get(cid_a, 0.0)) + delta_a, 1)
+        deltas[cid_b] = round(float(deltas.get(cid_b, 0.0)) + delta_b, 1)
+        counts[cid_a] = int(counts.get(cid_a, 0)) + 1
+        counts[cid_b] = int(counts.get(cid_b, 0)) + 1
+
+        vdata.setdefault("votes", []).append({
+            "match_id": match_id,
+            "model_id": match["model_id"],
+            "chip_a": cid_a,
+            "chip_b": cid_b,
+            "winner": winner,
+            "delta_a": delta_a,
+            "delta_b": delta_b,
+            "ts": datetime.datetime.now().isoformat(timespec="seconds"),
+        })
+        _save_votes(vdata)
+        match["voted"] = True
+        match["last_result"] = (delta_a, delta_b, winner)
+    else:
+        delta_a, delta_b, winner = match.get("last_result", (0.0, 0.0, winner))
+
+    return 200, {
+        "match_id": match_id,
+        "winner": winner,
+        "total_votes": len(vdata.get("votes", [])),
+        "reveal_a": {
+            **a,
+            "elo_before": elo_a_before,
+            "elo_after": int(round(elo_a_before + delta_a)),
+            "elo_delta": delta_a,
+        },
+        "reveal_b": {
+            **b,
+            "elo_before": elo_b_before,
+            "elo_after": int(round(elo_b_before + delta_b)),
+            "elo_delta": delta_b,
+        },
+    }
+
+
+def get_winrate_matrix(model_id: str = "qwen25_15b", limit: int = 8) -> Dict[str, Any]:
+    """Compute LMArena-style Bradley-Terry pairwise predicted win-rate matrix for top chips."""
+    lb = get_leaderboard(
+        model_id="qwen25_15b" if model_id == "verified_all" else model_id,
+        sort_by="arena_elo",
+    )
+    entries = [e for e in lb["entries"] if not e["oom"] and e["decode_tps"] > 0]
+    # Include verified chips first, then top Elo chips up to limit
+    verified = [e for e in entries if e["verification_tier"] != "sim_baseline"]
+    others = [e for e in entries if e["verification_tier"] == "sim_baseline"]
+    picked = (verified + others)[:limit]
+    picked.sort(key=lambda e: e["arena_elo"], reverse=True)
+
+    matrix = []
+    for a in picked:
+        row = []
+        for b in picked:
+            if a["chip_id"] == b["chip_id"]:
+                row.append(None)
+            else:
+                prob = 1.0 / (1.0 + 10.0 ** ((b["arena_elo"] - a["arena_elo"]) / 400.0))
+                row.append(round(prob * 100.0, 1))
+        matrix.append(row)
+
+    return {
+        "model_id": lb["model_id"],
+        "chips": [
+            {
+                "id": e["chip_id"],
+                "name": e["chip"]["name"],
+                "arena_elo": e["arena_elo"],
+                "decode_tps": e["decode_tps"],
+                "price_usd": e["chip"]["price_usd"],
+                "verification_tier": e["verification_tier"],
+            }
+            for e in picked
+        ],
+        "matrix": matrix,
+    }

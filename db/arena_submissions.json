@@ -1,0 +1,394 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-06",
+  "description": "Hardware Arena verified & community benchmark submissions (Chip x Model x Acceleration Recipe).",
+  "submissions": [
+    {
+      "id": "sub_rk3562_edgev23_spec3",
+      "chip_id": "rk3562",
+      "model_id": "edge_v23_03b_dualffn",
+      "model_reported": "Edge-v2.3 DualFFN 0.3B + 6L Audio",
+      "verification_tier": "lab_verified",
+      "engine": "Custom C++ NEON + Spec3 (M=4)",
+      "quant": "W4A8_b64 + 1-bit FastBitHead",
+      "techniques": [
+        "W4xA8 SMLAL",
+        "1-Row Sequential Prefetch",
+        "RoPE LUT",
+        "NEON FastBitHead (TOPK=512)",
+        "Lossless Spec3 (M=4)",
+        "GOMP_SPINCOUNT=200000"
+      ],
+      "decode_tps": 43.4,
+      "decode_tps_range": [
+        35.4,
+        43.4
+      ],
+      "ttft_ms": 484.9,
+      "rss_mb": 408.4,
+      "power_w": 3.0,
+      "parity": "100% MLX exact char parity (en_ocean / zh_movie / zh_beijing)",
+      "author": "NovOS Edge Lab",
+      "repro_cmd": "GOMP_SPINCOUNT=200000 ./edge_v23_speech_server --spec3 --m4 --threads 4 --wav en_ocean.wav",
+      "code_url": "",
+      "date": "2026-11-30",
+      "notes": "RK3562 4xA53@2.016GHz (5.147 GB/s measured DDR4 BW). Breaks 32.7 tok/s AR Roofline via M=4 lossless Spec3 (43.4 tok/s en_ocean, 42.0 tok/s zh_movie, 35.4 tok/s zh_beijing)."
+    },
+    {
+      "id": "sub_rk3562_edgev23_fullopt_ar",
+      "chip_id": "rk3562",
+      "model_id": "edge_v23_03b_dualffn",
+      "model_reported": "Edge-v2.3 DualFFN 0.3B + 6L Audio",
+      "verification_tier": "lab_verified",
+      "engine": "Custom C++ NEON (Pure AR)",
+      "quant": "W4A8_b64 + 1-bit FastBitHead",
+      "techniques": [
+        "W4xA8 SMLAL",
+        "1-Row Sequential Prefetch",
+        "RoPE LUT",
+        "Parallel SwiGLU",
+        "NEON FastBitHead (TOPK=512)"
+      ],
+      "decode_tps": 26.2,
+      "decode_tps_range": [
+        25.8,
+        26.2
+      ],
+      "ttft_ms": 485.0,
+      "rss_mb": 408.4,
+      "power_w": 3.0,
+      "parity": "100% MLX exact char parity",
+      "author": "NovOS Edge Lab",
+      "repro_cmd": "GOMP_SPINCOUNT=200000 ./edge_v23_speech_server --ar --threads 4 --wav zh_movie.wav",
+      "code_url": "",
+      "date": "2026-11-30",
+      "notes": "Pure autoregressive decode reaches ~80% of 32.7 tok/s DDR4 bandwidth Roofline on ARMv8.0-A Cortex-A53."
+    },
+    {
+      "id": "sub_rk3562_edgev23_w4a8_base",
+      "chip_id": "rk3562",
+      "model_id": "edge_v23_03b_dualffn",
+      "model_reported": "Edge-v2.3 DualFFN 0.3B + 6L Audio",
+      "verification_tier": "lab_verified",
+      "engine": "Custom C++ NEON W4xA8 (pre-RoPE LUT)",
+      "quant": "W4A8_b64",
+      "techniques": [
+        "W4xA8 SMLAL",
+        "FastBitHead"
+      ],
+      "decode_tps": 24.2,
+      "ttft_ms": 530.0,
+      "rss_mb": 412.0,
+      "power_w": 3.0,
+      "parity": "100% exact",
+      "author": "NovOS Edge Lab",
+      "repro_cmd": "./edge_v23_speech_server --no-rope-lut --ar --threads 4",
+      "code_url": "",
+      "date": "2026-11-30",
+      "notes": "Before RoPE cos/sin LUT (14,336 pow/cos/sin calls/tok) and NEON vcntq_u8 FastBitHead optimization."
+    },
+    {
+      "id": "sub_rk3562_edgev23_naive",
+      "chip_id": "rk3562",
+      "model_id": "edge_v23_03b_dualffn",
+      "model_reported": "Edge-v2.3 DualFFN 0.3B + 6L Audio",
+      "verification_tier": "lab_verified",
+      "engine": "Naive Q4->FP32 Dequant Baseline",
+      "quant": "Q4->FP32",
+      "techniques": [
+        "Baseline FP32 Dequant"
+      ],
+      "decode_tps": 6.0,
+      "ttft_ms": 1850.0,
+      "rss_mb": 420.0,
+      "power_w": 3.0,
+      "parity": "100% exact",
+      "author": "NovOS Edge Lab",
+      "repro_cmd": "./edge_v23_speech_server --fp32-dequant --threads 4",
+      "code_url": "",
+      "date": "2026-11-30",
+      "notes": "Compute-bound baseline before integer W4xA8 SMLAL kernel."
+    },
+    {
+      "id": "sub_rk3562_qwen3_rknn",
+      "chip_id": "rk3562",
+      "model_id": "qwen3_06b",
+      "model_reported": "Qwen3.5-0.8B",
+      "verification_tier": "vendor_reported",
+      "engine": "RKNN-LLM",
+      "quant": "W8A8",
+      "techniques": [
+        "RKNN-LLM NPU/CPU Hybrid",
+        "W8A8"
+      ],
+      "decode_tps": 7.69,
+      "power_w": 3.0,
+      "parity": "Verified",
+      "author": "Rockchip (Public Benchmark)",
+      "repro_cmd": "rknn_llm_demo --model qwen3.5-0.8b-w8a8.rkllm",
+      "code_url": "",
+      "date": "2026-08-06",
+      "notes": "Qwen3.5-0.8B W8A8 on RK3562."
+    },
+    {
+      "id": "sub_mr536_qwen3_06b",
+      "chip_id": "allwinner_mr536",
+      "model_id": "qwen3_06b",
+      "model_reported": "Qwen3-0.6B",
+      "verification_tier": "vendor_reported",
+      "engine": "Allwinner SDK",
+      "quant": "INT4/W8",
+      "techniques": [
+        "Allwinner NPU/CPU SDK"
+      ],
+      "decode_tps": 2.5,
+      "power_w": 3.5,
+      "parity": "Reported",
+      "author": "Allwinner (Public Benchmark)",
+      "repro_cmd": "aw_llm_bench --model qwen3-0.6b",
+      "code_url": "",
+      "date": "2026-08-10",
+      "notes": "Feishu Wiki Allwinner MR536 section."
+    },
+    {
+      "id": "sub_rk3572_qwen25_15b",
+      "chip_id": "rk3572",
+      "model_id": "qwen25_15b",
+      "model_reported": "0.5B-1.5B LLM",
+      "verification_tier": "vendor_reported",
+      "engine": "RKNN-LLM",
+      "quant": "W4A16/INT4",
+      "techniques": [
+        "RKNN-LLM W4A16",
+        "NPU Offload"
+      ],
+      "decode_tps": 12.5,
+      "decode_tps_range": [
+        10.0,
+        15.0
+      ],
+      "power_w": 4.5,
+      "parity": "Reported",
+      "author": "Rockchip FAE (Public Benchmark)",
+      "repro_cmd": "rknn_llm_demo --model qwen-1.5b-w4a16.rkllm",
+      "code_url": "",
+      "date": "2026-08-06",
+      "notes": "10-15 tok/s on 0.5B-1.5B LLM."
+    },
+    {
+      "id": "sub_rk3576_qwen3_17b",
+      "chip_id": "rk3576",
+      "model_id": "qwen3_17b",
+      "model_reported": "Qwen3.5-2B / Qwen3-1.7B",
+      "verification_tier": "vendor_reported",
+      "engine": "RKNN-LLM",
+      "quant": "W4A16",
+      "techniques": [
+        "RKNN-LLM W4A16",
+        "6 TOPS NPU"
+      ],
+      "decode_tps": 12.0,
+      "decode_tps_range": [
+        11.0,
+        12.0
+      ],
+      "power_w": 5.0,
+      "parity": "Verified",
+      "author": "Rockchip (Public Benchmark)",
+      "repro_cmd": "rknn_llm_demo --model qwen3-1.7b-w4a16.rkllm",
+      "code_url": "",
+      "date": "2026-08-06",
+      "notes": "Qwen3.5-2B W4A16 11.0 tok/s, Qwen3 tested at 12.0 tok/s."
+    },
+    {
+      "id": "sub_rk3588_qwen3_17b",
+      "chip_id": "rk3588",
+      "model_id": "qwen3_17b",
+      "model_reported": "Qwen3.5-2B / Qwen3-1.7B",
+      "verification_tier": "vendor_reported",
+      "engine": "RKNN-LLM",
+      "quant": "W8A8",
+      "techniques": [
+        "RKNN-LLM W8A8",
+        "6 TOPS NPU (3-core)"
+      ],
+      "decode_tps": 15.0,
+      "decode_tps_range": [
+        13.0,
+        15.0
+      ],
+      "power_w": 8.0,
+      "parity": "Verified",
+      "author": "Rockchip (Public Benchmark)",
+      "repro_cmd": "rknn_llm_demo --model qwen3-1.7b-w8a8.rkllm",
+      "code_url": "",
+      "date": "2026-08-06",
+      "notes": "Qwen3.5-2B W8A8 13.0 tok/s, Qwen3 tested at 15.0 tok/s."
+    },
+    {
+      "id": "sub_rdk_x5_qwen25_15b",
+      "chip_id": "rdk_x5",
+      "model_id": "qwen25_15b",
+      "model_reported": "Qwen2.5-1.5B",
+      "verification_tier": "vendor_reported",
+      "engine": "CPU Full Load (NPU unsupported)",
+      "quant": "Q4 (CPU)",
+      "techniques": [
+        "CPU Fallback (Vision BPU cannot run LLM)"
+      ],
+      "decode_tps": 5.0,
+      "power_w": 6.0,
+      "parity": "Verified",
+      "author": "D-Robotics (Public Benchmark)",
+      "repro_cmd": "llama-cli -m qwen2.5-1.5b-q4.gguf -t 8",
+      "code_url": "",
+      "date": "2026-07-29",
+      "notes": "BPU does not support LLM decode; falls back to Cortex-A55 CPU at ~5 tok/s."
+    },
+    {
+      "id": "sub_rdk_s100_qwen25_15b",
+      "chip_id": "rdk_s100",
+      "model_id": "qwen25_15b",
+      "model_reported": "1.5B LLM",
+      "verification_tier": "vendor_reported",
+      "engine": "D-Robotics BPU LLM Toolchain",
+      "quant": "INT4",
+      "techniques": [
+        "Nash-M BPU INT4",
+        "Dedicated LLM Compiler"
+      ],
+      "decode_tps": 35.0,
+      "decode_tps_range": [
+        30.0,
+        40.0
+      ],
+      "power_w": 15.0,
+      "parity": "Reported",
+      "author": "D-Robotics FAE (Public Benchmark)",
+      "repro_cmd": "bpu_llm_runner --model qwen-1.5b-int4.hbm",
+      "code_url": "",
+      "date": "2026-07-29",
+      "notes": "30-40 tok/s on 1.5B INT4 using Nash-M BPU."
+    },
+    {
+      "id": "sub_genio720_qwen3_17b",
+      "chip_id": "mtk_genio_720",
+      "model_id": "qwen3_17b",
+      "model_reported": "Qwen3.5 (1.7B-2B)",
+      "verification_tier": "vendor_reported",
+      "engine": "MediaTek NeuroPilot",
+      "quant": "INT4/W4",
+      "techniques": [
+        "NeuroPilot APU"
+      ],
+      "decode_tps": 8.3,
+      "power_w": 7.0,
+      "parity": "Reported",
+      "author": "MediaTek (Public Benchmark)",
+      "repro_cmd": "neuropilot_llm_bench --model qwen3.5.dla",
+      "code_url": "",
+      "date": "2026-08-15",
+      "notes": "Wiki MediaTek Genio 720 section."
+    },
+    {
+      "id": "sub_genio5100_qwen25_3b",
+      "chip_id": "mtk_genio_5100",
+      "model_id": "qwen25_3b",
+      "model_reported": "Qwen3-4B",
+      "verification_tier": "vendor_reported",
+      "engine": "MediaTek NeuroPilot (3nm 53T APU)",
+      "quant": "INT4",
+      "techniques": [
+        "NeuroPilot 3nm 53T APU",
+        "INT4 Weight Compression"
+      ],
+      "decode_tps": 73.21,
+      "power_w": 12.0,
+      "parity": "Verified",
+      "author": "MediaTek (Public Benchmark)",
+      "repro_cmd": "neuropilot_llm_bench --model qwen3-4b-int4.dla",
+      "code_url": "",
+      "date": "2026-08-15",
+      "notes": "3nm flagship edge SoC with 53 TOPS APU; 73.21 tok/s on Qwen3-4B INT4."
+    },
+    {
+      "id": "sub_am810x_qwen3_17b",
+      "chip_id": "amicro_am810x",
+      "model_id": "qwen3_17b",
+      "model_reported": "Qwen3.5-2B (Multimodal 2K ctx)",
+      "verification_tier": "lab_verified",
+      "engine": "llama.cpp 4T CPU Decode + NPU FFN Prefill",
+      "quant": "Q4_0",
+      "techniques": [
+        "llama.cpp 4T CPU Decode",
+        "NPU FFN Prefill Offload",
+        "GPGPU Vision"
+      ],
+      "decode_tps": 10.75,
+      "decode_tps_range": [
+        3.52,
+        10.75
+      ],
+      "prefill_tps": 84.07,
+      "ttft_ms": 30490.0,
+      "power_w": 5.0,
+      "parity": "Lab Verified",
+      "author": "Amicro / Community Lab",
+      "repro_cmd": "llama-cli -m qwen3.5-2b-q4_0.gguf -t 4 -c 2048 --npu-prefill",
+      "code_url": "",
+      "date": "2026-10-10",
+      "notes": "AM810X test report (2026-10-10): 10.75 tok/s @ 2K ctx, 7.77 @ 4K, 5.43 @ 8K, 3.52 @ 16K; prefill 84.07 tok/s."
+    },
+    {
+      "id": "sub_cix_p1_qwen3_17b",
+      "chip_id": "cix_p1",
+      "model_id": "qwen3_17b",
+      "model_reported": "Qwen3.5-2B",
+      "verification_tier": "vendor_reported",
+      "engine": "CPU 12-core (NPU unsupported for LLM)",
+      "quant": "Q4",
+      "techniques": [
+        "ARMv9 CPU Q4",
+        "LPDDR5 128-bit"
+      ],
+      "decode_tps": 19.5,
+      "decode_tps_range": [
+        16.0,
+        23.0
+      ],
+      "power_w": 25.0,
+      "parity": "Verified",
+      "author": "CIX (Public Benchmark)",
+      "repro_cmd": "llama-cli -m qwen3.5-2b-q4.gguf -t 8",
+      "code_url": "",
+      "date": "2026-08-18",
+      "notes": "16-23 tok/s on CPU; GPU ~16 tok/s; P1 NPU does not support LLM decode."
+    },
+    {
+      "id": "sub_cix_p2_qwen25_3b",
+      "chip_id": "cix_p2",
+      "model_id": "qwen25_3b",
+      "model_reported": "3B-8B LLM (9 LLMs + 2 VLMs)",
+      "verification_tier": "vendor_reported",
+      "engine": "CIX B2/P2 60T NPU",
+      "quant": "INT4",
+      "techniques": [
+        "60 TOPS NPU INT4",
+        "LPDDR5X High-BW"
+      ],
+      "decode_tps": 27.5,
+      "decode_tps_range": [
+        17.0,
+        38.0
+      ],
+      "ttft_ms": 1640.0,
+      "power_w": 28.0,
+      "parity": "Profiling Table",
+      "author": "CIX (Public Benchmark)",
+      "repro_cmd": "cix_npu_llm --model qwen-3b-int4.cix",
+      "code_url": "",
+      "date": "2026-08-18",
+      "notes": "CIX B2/P2 60T NPU profiling table across 9 LLMs + 2 VLMs: 17-38 tok/s, TTFT <= 1.64s."
+    }
+  ]
+}
