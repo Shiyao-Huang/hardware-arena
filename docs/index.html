@@ -304,10 +304,10 @@
   .score-ci { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-left: 3px; }
 
   /* Subtle Speed Bar */
-  .spd-wrap { min-width: 145px; width: 165px; }
-  .spd-top { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); margin-bottom: 4px; }
-  .spd-num { font-size: 13.5px; font-weight: 700; color: var(--ink); }
-  .spd-roof { font-size: 10.5px; color: var(--muted); }
+  .spd-wrap { min-width: 155px; width: 162px; }
+  .spd-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-family: var(--mono); margin-bottom: 5px; white-space: nowrap; }
+  .spd-num { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .spd-roof { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
   .bar-track { position: relative; height: 4px; border-radius: 999px; background: var(--surface-subtle); }
   .bar-fill { height: 100%; border-radius: 999px; }
   .bar-fill.lab { background: var(--emerald); }
@@ -1332,12 +1332,13 @@ function renderLeaderboardTable() {
     const extLink = c.official_url ? `<a class="ext-link" href="${esc(c.official_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Official Spec">↗</a>` : "";
     const pareto = e.is_pareto ? `<span class="pill pill-pareto">Pareto</span>` : "";
 
+    const vMono = c.vendor.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase();
     return `
       <tr onclick="openCellDrawer('${esc(e.chip_id)}','${esc(e.model_id)}')">
         <td class="rank-col ${e.rank <= 3 ? "rank-top" : ""}">${e.rank}</td>
         <td>
           <div class="chip-row-cell">
-            <div class="vendor-avatar">${esc(c.vendor.slice(0,2).toUpperCase())}</div>
+            <div class="vendor-avatar">${esc(vMono)}</div>
             <div>
               <div class="chip-title">${esc(c.name)} ${extLink} ${pareto}</div>
               <div class="chip-sub">${priceFmt(c.price_usd)} · ${c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s · ${supplyLabel(c.supply_status)}</div>
