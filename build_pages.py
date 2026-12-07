@@ -38,6 +38,7 @@ def build():
                     "notes": c.get("notes", ""),
                     "supply": c.get("supply", {}),
                     "packaging": c.get("packaging", {}),
+                    "usage": c.get("usage") or {},
                 },
             }
             for c in chips

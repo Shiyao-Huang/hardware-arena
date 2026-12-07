@@ -499,6 +499,14 @@
     padding: 9px 12px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px;
   }
   .code-box code { overflow-x: auto; white-space: nowrap; flex: 1; }
+  .usage-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; background: var(--sidebar-bg); }
+  .usage-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .usage-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
+  .usage-gotchas { margin: 4px 0 0; padding-left: 18px; font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+  .usage-gotchas li { margin-bottom: 3px; }
+  .recipe-link { color: var(--blue); text-decoration: none; font-weight: 600; }
+  .recipe-link:hover { text-decoration: underline; }
 
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(3px);
@@ -516,7 +524,7 @@
   @media (max-width: 900px) {
     .sidebar { display: none; }
     .page-wrap { padding: 20px 16px 56px; }
-    .battle-stage, .compare-grid, .form-grid { grid-template-columns: 1fr; }
+    .battle-stage, .compare-grid, .form-grid, .usage-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -594,7 +602,7 @@
           <div class="lb-hero-meta" id="lb-meta">
             <span>Last updated Dec 2026</span><span class="meta-sep">·</span>
             <span id="meta-chips">55 Chips</span><span class="meta-sep">·</span>
-            <span id="meta-subs">16 Verified Runs</span><span class="meta-sep">·</span>
+            <span id="meta-subs">80 Verified Runs</span><span class="meta-sep">·</span>
             <span id="meta-votes">0 Arena Votes</span>
           </div>
         </div>
@@ -973,7 +981,7 @@ function _sBuildEntry(b, chip, model, cellSubs) {
     ttftMs = best.ttft_ms != null ? Number(Number(best.ttft_ms).toFixed(1)) : sInfo.ttft_ms;
     rssMb = best.rss_mb != null ? Number(Number(best.rss_mb).toFixed(1)) : sInfo.rss_mb;
     powerW = Number(best.power_w || tdp || 1);
-    bestRecipe = { id: best.id, engine: best.engine || "", quant: best.quant || "", techniques: best.techniques || [], author: best.author || "", model_reported: best.model_reported || model.name, parity: best.parity || "", date: best.date || "", repro_cmd: best.repro_cmd || "" };
+    bestRecipe = { id: best.id, engine: best.engine || "", quant: best.quant || "", techniques: best.techniques || [], author: best.author || "", model_reported: best.model_reported || model.name, parity: best.parity || "", date: best.date || "", repro_cmd: best.repro_cmd || "", code_url: best.code_url || "" };
     oom = false;
   } else {
     decodeTps = sInfo.oom ? 0 : sInfo.sim_ar_tps;
@@ -1076,7 +1084,7 @@ async function staticDispatch(url, opts) {
     const ladder = [...recipes].sort((a,x) => a.decode_tps - x.decode_tps);
     const baseTps = ladder.length ? ladder[0].decode_tps : sInfo.sim_ar_tps;
     ladder.forEach(x => { x.speedup_vs_base = baseTps > 0 ? Number((x.decode_tps / baseTps).toFixed(2)) : 1; });
-    return { chip, chip_full: chip.chip_full || {}, model, sim_breakdown: sInfo, recipes, ladder };
+    return { chip, chip_full: chip.chip_full || {}, usage: chip.usage || (chip.chip_full && chip.chip_full.usage) || {}, model, sim_breakdown: sInfo, recipes, ladder };
   }
   if (path === "/api/arena/matrix") {
     const rows = [];
@@ -1723,7 +1731,11 @@ async function openCellDrawer(chipId, modelId) {
   ladderSvg += `</svg>`;
 
   const recipesHtml = data.recipes.length
-    ? data.recipes.map((r, idx) => `
+    ? data.recipes.map((r, idx) => {
+        const codeLink = r.code_url && /^https?:\/\//i.test(r.code_url)
+          ? ` · <a class="recipe-link" href="${esc(r.code_url)}" target="_blank" rel="noopener">Source / Repo ↗</a>`
+          : "";
+        return `
         <div class="recipe-card ${idx === 0 ? "top1" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1734,16 +1746,63 @@ async function openCellDrawer(chipId, modelId) {
             <div class="mono" style="font-size:17px;font-weight:800;color:var(--emerald);">${r.decode_tps} <span style="font-size:11px;color:var(--muted);">tok/s</span></div>
           </div>
           <div style="margin-top:6px;"><span class="tag-pill">${esc(r.quant)}</span>${(r.techniques||[]).map(t=>`<span class="tag-pill">${esc(t)}</span>`).join("")}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:6px;">By <b>${esc(r.author)}</b> · ${esc(r.date)} · ${esc(r.parity || "Verified")}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">By <b>${esc(r.author)}</b> · ${esc(r.date)} · ${esc(r.parity || "Verified")}${codeLink}</div>
           ${r.notes ? `<div style="font-size:12.5px;color:var(--ink-2);margin-top:5px;">${esc(r.notes)}</div>` : ""}
           <div class="code-box"><code>${esc(r.repro_cmd || "N/A")}</code><button type="button" class="btn btn-sm" style="padding:2px 9px;" data-cmd="${esc(r.repro_cmd || "")}" onclick="copyCmd(this)">Copy</button></div>
         </div>
-      `).join("")
+      `;
+      }).join("")
     : `<div class="recipe-card" style="text-align:center;padding:24px;">
         <div style="font-weight:700;margin-bottom:6px;">Open Benchmark Bounty</div>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Roofline estimate: <b>${simB.sim_ar_tps} tok/s</b> AR, up to <b>${simB.sim_spec3_tps} tok/s</b> with Spec3.</div>
         <button class="btn btn-primary" onclick="openSubmitModal('${esc(c.id)}','${esc(m.id)}')">Submit First Hardware Run</button>
       </div>`;
+
+  const u = (data.usage && Object.keys(data.usage).length ? data.usage : c.usage) || {};
+  const hasUsage = Boolean(u.sdk_name || u.sdk_repo || (u.supported_runtimes && u.supported_runtimes.length));
+  const sdkRepoLink = u.sdk_repo && /^https?:\/\//i.test(u.sdk_repo)
+    ? `<a class="btn btn-sm" href="${esc(u.sdk_repo)}" target="_blank" rel="noopener">SDK Repo ↗</a>`
+    : "";
+  const usageHtml = hasUsage ? `
+    <div style="font-weight:700;font-size:14px;margin:18px 0 8px;">Developer SDK &amp; Usage Guide</div>
+    <div class="usage-card">
+      <div class="usage-head">
+        <div>
+          <div style="font-weight:700;font-size:13.5px;color:var(--ink);">${esc(u.sdk_name || "Vendor SDK")}</div>
+          ${u.sdk_repo ? `<div style="font-size:11.5px;color:var(--muted);word-break:break-all;">${esc(u.sdk_repo)}</div>` : ""}
+        </div>
+        ${sdkRepoLink}
+      </div>
+      <div class="usage-grid">
+        <div>
+          <div class="usage-label">Supported Runtimes</div>
+          <div>${(u.supported_runtimes || []).map(x => `<span class="tag-pill">${esc(x)}</span>`).join("") || `<span style="font-size:12px;color:var(--muted);">—</span>`}</div>
+        </div>
+        <div>
+          <div class="usage-label">OS Support</div>
+          <div>${(u.os_support || []).map(x => `<span class="tag-pill">${esc(x)}</span>`).join("") || `<span style="font-size:12px;color:var(--muted);">—</span>`}</div>
+        </div>
+      </div>
+      ${(u.quant_formats && u.quant_formats.length) ? `
+        <div style="margin-bottom:10px;">
+          <div class="usage-label">Quantization Formats</div>
+          <div>${u.quant_formats.map(x => `<span class="tag-pill">${esc(x)}</span>`).join("")}</div>
+        </div>
+      ` : ""}
+      ${u.quickstart_cmd ? `
+        <div style="margin-bottom:${(u.gotchas && u.gotchas.length) ? "10px" : "0"};">
+          <div class="usage-label">Quickstart Command</div>
+          <div class="code-box" style="margin-top:4px;"><code>${esc(u.quickstart_cmd)}</code><button type="button" class="btn btn-sm" style="padding:2px 9px;" data-cmd="${esc(u.quickstart_cmd)}" onclick="copyCmd(this)">Copy</button></div>
+        </div>
+      ` : ""}
+      ${(u.gotchas && u.gotchas.length) ? `
+        <div>
+          <div class="usage-label">Hardware &amp; Bring-Up Gotchas</div>
+          <ul class="usage-gotchas">${u.gotchas.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
+        </div>
+      ` : ""}
+    </div>
+  ` : "";
 
   document.getElementById("drawer-body").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
@@ -1756,6 +1815,7 @@ async function openCellDrawer(chipId, modelId) {
     ${ladderSvg}
     <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Submitted Recipes (${data.recipes.length})</div>
     ${recipesHtml}
+    ${usageHtml}
   `;
   document.getElementById("drawer-backdrop").classList.add("open");
 }

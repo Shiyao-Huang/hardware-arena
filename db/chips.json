@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-07",
   "notes": "Curated 55 edge AI SoCs & desktop accelerators. Effective sustained memory bandwidths reflect realistic read bandwidth (~55-75% of peak unless bw_measured=true).",
   "chips": [
     {
@@ -56,6 +56,31 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "22nm 成熟量产现货，开发板交期约 7 工作日，生态与核心板丰富。"
+      },
+      "usage": {
+        "sdk_name": "RKLLM / RKNN-Toolkit2 + llama.cpp",
+        "sdk_repo": "https://github.com/airockchip/rknn-llm",
+        "supported_runtimes": [
+          "RKLLM",
+          "RKNN-Toolkit2",
+          "llama.cpp",
+          "MNN"
+        ],
+        "os_support": [
+          "Linux 6.1 (Debian/Ubuntu/Buildroot)",
+          "Android 14/15/16"
+        ],
+        "quant_formats": [
+          "W8A8 (NPU)",
+          "Q4_0 / W4A8 (CPU NEON SMLAL)"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn-llm && export RKLLM_LOG_LEVEL=1 && ./llm_demo Qwen2-0.5B_w8a8_rk3562.rkllm 64 128",
+        "gotchas": [
+          "Cortex-A53 lacks ARMv8.2 dotprod (sdot); CPU W4A8 kernels must use NEON SMLAL rather than SDOT.",
+          "1 TOPS NPU runs <=0.8B W8A8 via RKLLM (13.6 tok/s Qwen2-0.5B, 10.9 tok/s Qwen3-0.6B, 7.7 tok/s Qwen3.5-0.8B).",
+          "32-bit DDR4/LPDDR4 (~5.1 GB/s sustained CPU read) makes decode strictly memory-bandwidth bound.",
+          "1 TOPS NPU is suitable for <=0.8B W8A8 or wake-word/ASR; for >1.5B LLMs pair with RK1820/RK1828 coprocessor."
+        ]
       }
     },
     {
@@ -111,6 +136,28 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "22nm 成熟量产现货，海量核心板与工控主板可选，性价比略逊 RK3562。"
+      },
+      "usage": {
+        "sdk_name": "RKNN-Toolkit2 + llama.cpp",
+        "sdk_repo": "https://github.com/airockchip/rknn-toolkit2",
+        "supported_runtimes": [
+          "llama.cpp",
+          "MNN",
+          "RKNN-Toolkit2"
+        ],
+        "os_support": [
+          "Linux 5.10/6.1",
+          "Android 11-14"
+        ],
+        "quant_formats": [
+          "Q4_0 / Q4_K_M (CPU SDOT)",
+          "INT8 (NPU 0.8T)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod && cmake --build build -j",
+        "gotchas": [
+          "0.8 TOPS NPU is vision/audio oriented; run small LLMs (<=1B) on Cortex-A55 CPU using ARMv8.2 SDOT.",
+          "Similar effective bandwidth to RK3562 with slightly higher BOM."
+        ]
       }
     },
     {
@@ -163,6 +210,27 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "22nm 工业级成熟现货，大量现成 SOM 核心板可直接缩短上市周期。"
+      },
+      "usage": {
+        "sdk_name": "RKNN-Toolkit2 + llama.cpp",
+        "sdk_repo": "https://github.com/airockchip/rknn-toolkit2",
+        "supported_runtimes": [
+          "llama.cpp",
+          "MNN",
+          "RKNN-Toolkit2"
+        ],
+        "os_support": [
+          "Linux 5.10/6.1",
+          "Android 11-14"
+        ],
+        "quant_formats": [
+          "Q4_0 / Q4_K_M (CPU SDOT)",
+          "INT8 (NPU 1T)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod && cmake --build build -j",
+        "gotchas": [
+          "1 TOPS NPU targets CV/ASR; CPU SDOT decode on 4xA55 is bandwidth-bound (~8 GB/s effective)."
+        ]
       }
     },
     {
@@ -226,6 +294,34 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "8nm 中端主力已量产，已有多家生态核心板，交期稳定。"
+      },
+      "usage": {
+        "sdk_name": "RKLLM / RKNN-Toolkit2",
+        "sdk_repo": "https://github.com/airockchip/rknn-llm",
+        "supported_runtimes": [
+          "RKLLM",
+          "RKNN-Toolkit2",
+          "llama.cpp",
+          "MNN"
+        ],
+        "os_support": [
+          "Linux 6.1",
+          "Android 14/15/16"
+        ],
+        "quant_formats": [
+          "W4A16 (NPU)",
+          "W8A8 (NPU)",
+          "Q4_0 / Q4_K_M (CPU)"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn-llm && export RKLLM_LOG_LEVEL=1 && ./llm_demo model_rk3576.rkllm 64 128",
+        "gotchas": [
+          "4xA72 + 4xA53 is ARMv8.0 (no SDOT/I8MM); always prefer NPU W4A16 via RKLLM (32.6 tok/s on 0.5B, 24.9 tok/s on Qwen3-0.6B, 13.6 tok/s on 1.7B).",
+          "W4A16 is ~1.5x faster and uses ~40% less RAM than W8A8 on RK3576's 32-bit LPDDR4X/LPDDR5 bus.",
+          "Lock CPU/NPU/DDR frequencies using scripts/ in airockchip/rknn-llm before benchmarking.",
+          "4xA72 + 4xA53 is ARMv8.0 (no SDOT/I8MM); prefer NPU W4A16 via RKLLM for 1.5B-2B models.",
+          "Hardware isolation only (no full Android+Linux hypervisor virtualization).",
+          "32-bit LPDDR4X/LPDDR5 bus caps 2B W4A16 decode around ~11-12 tok/s."
+        ]
       }
     },
     {
@@ -304,6 +400,35 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "8nm 旗舰成熟现货（RK3588/3588S 双版本），核心板生态最完善，LPDDR5 物料需提前锁货。"
+      },
+      "usage": {
+        "sdk_name": "RKLLM / RKNN-Toolkit2",
+        "sdk_repo": "https://github.com/airockchip/rknn-llm",
+        "supported_runtimes": [
+          "RKLLM",
+          "RKNN-Toolkit2",
+          "llama.cpp",
+          "MNN"
+        ],
+        "os_support": [
+          "Linux 6.1 (Debian/Ubuntu)",
+          "Android 14/15/16"
+        ],
+        "quant_formats": [
+          "W4A16 (NPU)",
+          "W8A8 (NPU)",
+          "Q4_0 / Q4_K_M (CPU SDOT)"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn-llm && export RKLLM_LOG_LEVEL=1 && ./llm_demo model_rk3588.rkllm 64 128",
+        "gotchas": [
+          "Run scripts/fix_freq_rk3588.sh to lock max CPU/NPU/DDR clocks; default DMC DVFS can throttle decode by >2x.",
+          "64-bit quad-channel LPDDR4X/LPDDR5 (~24 GB/s effective) achieves 41.6 tok/s on 0.5B W8A8, 16.7 tok/s on 1.5B W8A8, and 5.0 tok/s on 6B W8A8.",
+          "Convert with optimization_level=0 in RKLLM-Toolkit; if libomp.so is missing on-board, copy it alongside librkllmrt.so.",
+          "For >=70-150 tok/s on 1.5B-7B models, pair RK3588 over PCIe with RK1820/RK1828 3D-stacked NPU coprocessor.",
+          "64-bit quad-channel LPDDR4X/LPDDR5 (~24 GB/s effective) limits standalone 2B-3B decode to ~11-15 tok/s.",
+          "RK3588S has identical CPU/GPU/NPU compute to RK3588 with fewer I/O interfaces at lower cost.",
+          "For >=30 tok/s on 3B-7B models, pair over PCIe with RK1820/RK1828 3D-stacked coprocessor."
+        ]
       }
     },
     {
@@ -354,6 +479,26 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "28nm 经典老平台现货充足，不建议新项目主选（建议切换 RK3576/3588）。"
+      },
+      "usage": {
+        "sdk_name": "Rockchip Linux SDK + llama.cpp",
+        "sdk_repo": "https://github.com/ggml-org/llama.cpp",
+        "supported_runtimes": [
+          "llama.cpp (CPU NEON)",
+          "MNN"
+        ],
+        "os_support": [
+          "Linux (Debian/Ubuntu/Armbian)",
+          "Android"
+        ],
+        "quant_formats": [
+          "Q4_0 / Q4_K_M (CPU NEON)"
+        ],
+        "quickstart_cmd": "cmake -B build && cmake --build build -j && ./build/bin/llama-cli -m model-q4_0.gguf -t 6",
+        "gotchas": [
+          "28nm legacy SoC with no NPU (RK3399Pro adds external NPU) and ARMv8.0 Cortex-A72/A53 (no SDOT/FP16).",
+          "Not recommended for new designs; migrate to RK3576 or RK3588."
+        ]
       }
     },
     {
@@ -411,6 +556,24 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "22nm IPC 爆款现货，内置内存版交期短，适合极低成本视觉/语音节点。"
+      },
+      "usage": {
+        "sdk_name": "RKNN-Toolkit2 (RV1106/1103)",
+        "sdk_repo": "https://github.com/airockchip/rknn-toolkit2",
+        "supported_runtimes": [
+          "RKNN-Toolkit2"
+        ],
+        "os_support": [
+          "Linux (Buildroot)"
+        ],
+        "quant_formats": [
+          "INT8",
+          "INT4 (CV)"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn-toolkit2",
+        "gotchas": [
+          "128-256 MB built-in DDR3L is insufficient for 0.3B+ LLMs; designed for ultra-low-cost IPC vision/KWS."
+        ]
       }
     },
     {
@@ -459,6 +622,27 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "22nm 工业级量产，出货量较小，原厂更推荐 MR536 或 T736。"
+      },
+      "usage": {
+        "sdk_name": "Allwinner Tina Linux / Android SDK",
+        "sdk_repo": "https://open.allwinnertech.com/",
+        "supported_runtimes": [
+          "llama.cpp",
+          "MNN",
+          "Allwinner NPU SDK"
+        ],
+        "os_support": [
+          "Linux",
+          "Android"
+        ],
+        "quant_formats": [
+          "Q4_0 (CPU SDOT)",
+          "INT8 (NPU 2T)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod && cmake --build build -j",
+        "gotchas": [
+          "8xA55 shares 32-bit LPDDR4X (~6.5 GB/s effective); bandwidth saturates well before all 8 cores."
+        ]
       }
     },
     {
@@ -509,6 +693,29 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "12nm 消费级新品（LPDDR5，与 T736 同架构系），生态核心板陆续导入中。"
+      },
+      "usage": {
+        "sdk_name": "Allwinner Tina Linux / VIPLite 2.0 (VIP9000) + llama.cpp",
+        "sdk_repo": "https://github.com/petayyyy/a733_npu_driver",
+        "supported_runtimes": [
+          "llama.cpp (CPU 2xA76 SDOT — recommended for LLM)",
+          "Vivante VIPLite 2.0 / ACUITY (.nbg for Vision & tiny LLM)"
+        ],
+        "os_support": [
+          "Debian 11/12 (Linux 5.15 / 6.6)",
+          "Tina Linux",
+          "Android"
+        ],
+        "quant_formats": [
+          "Q8_0 / Q4_K_M (CPU SDOT)",
+          "INT16 / INT8 (VIP9000 NBG)"
+        ],
+        "quickstart_cmd": "taskset -c 6,7 llama-cli -m qwen2.5-0.5b-instruct-q8_0.gguf -t 2",
+        "gotchas": [
+          "Vivante VIP9000 (3 TOPS) uses static-shape NBG graphs with NO dynamic KV-cache; only tiny fixed-window models (SmolLM2-135M/360M W=32) run coherently on NPU.",
+          "Qwen-class LLMs fail NPU export/quantization due to activation outliers (BF16 fails vnn_VerifyGraph -3; INT8/INT16 collapses).",
+          "Best architecture is hybrid: run vision encoders (e.g., MobileCLIP-S0 at 22.6 ms) on NPU and Qwen2.5-0.5B Q8_0 on 2xA76 CPU (18.0 tok/s, leaving 6xA55 free; 8 threads degrades decode to 13.7 tok/s)."
+        ]
       }
     },
     {
@@ -605,6 +812,26 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "树莓派 CM4 核心板全球现货充足，小批量试产极快。"
+      },
+      "usage": {
+        "sdk_name": "Raspberry Pi OS + llama.cpp",
+        "sdk_repo": "https://github.com/ggml-org/llama.cpp",
+        "supported_runtimes": [
+          "llama.cpp (CPU NEON)",
+          "Ollama"
+        ],
+        "os_support": [
+          "Raspberry Pi OS (64-bit Debian Bookworm)",
+          "Ubuntu Server ARM64"
+        ],
+        "quant_formats": [
+          "GGUF Q4_0 / Q4_K_M"
+        ],
+        "quickstart_cmd": "cmake -B build && cmake --build build --config Release -j4 && ./build/bin/llama-bench -m model-q4_k_m.gguf -t 4",
+        "gotchas": [
+          "Cortex-A72 lacks ARMv8.2 SDOT/FP16 vector instructions; 3B Q4_K_M runs at only ~1.6 tok/s (~6 GB/s effective BW).",
+          "Best limited to <=0.5B quantized models for interactive edge chat."
+        ]
       }
     },
     {
@@ -651,6 +878,26 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "树莓派 5 / CM5 核心板已量产，生态完备，适合快速原型与中小批量。"
+      },
+      "usage": {
+        "sdk_name": "Raspberry Pi OS + llama.cpp",
+        "sdk_repo": "https://github.com/ggml-org/llama.cpp",
+        "supported_runtimes": [
+          "llama.cpp (CPU SDOT)",
+          "Ollama"
+        ],
+        "os_support": [
+          "Raspberry Pi OS (64-bit Debian Bookworm)",
+          "Ubuntu 24.04 ARM64"
+        ],
+        "quant_formats": [
+          "GGUF Q4_0 / Q4_K_M / Q8_0"
+        ],
+        "quickstart_cmd": "cmake -B build && cmake --build build --config Release -j4 && ./build/bin/llama-bench -m Llama-3.2-3B-Instruct-Q4_K_M.gguf -p 512 -n 128 -r 2",
+        "gotchas": [
+          "Active cooler is mandatory for sustained LLM inference; hitting 85C throttles throughput by up to ~30%.",
+          "Compile llama.cpp natively on Pi 5 to enable ARMv8.2 dotprod (SDOT) on 4x Cortex-A76 (~4.88 tok/s on 3B Q4_K_M)."
+        ]
       }
     },
     {
@@ -711,6 +958,30 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "地瓜主力消费级量产现货（蓝伯科代理，年出货近 200 万颗），提供标准 MD 核心板。"
+      },
+      "usage": {
+        "sdk_name": "D-Robotics RDK OS / hobot_llamacpp / OE Toolkit",
+        "sdk_repo": "https://github.com/D-Robotics/hobot_llamacpp",
+        "supported_runtimes": [
+          "hobot_llamacpp (ROS2 + llama.cpp CPU)",
+          "BPU (Vision/ViT/ASR/TTS via libdnn)",
+          "BPU (Vision/ASR/TTS)",
+          "llama.cpp (CPU)"
+        ],
+        "os_support": [
+          "Ubuntu 22.04 (RDK OS, Linux 6.1)"
+        ],
+        "quant_formats": [
+          "INT8/INT16 (BPU — NO INT4)",
+          "Q4_0 (CPU SDOT)"
+        ],
+        "quickstart_cmd": "git clone https://github.com/D-Robotics/hobot_llamacpp && colcon build --merge-install --cmake-args -DPLATFORM_X5=ON --packages-select hobot_llamacpp",
+        "gotchas": [
+          "10 TOPS BPU supports INT8/INT16 only (no INT4) and accelerates ViT/vision/ASR/TTS — LLM decode runs on 8x Cortex-A55 CPU via llama.cpp (19.8 tok/s on Qwen2.5-0.5B Q4_0, ~5 tok/s on 1.5B).",
+          "Place GGUF models in /dev/shm for faster initialization on RDK X5 (as done in D-Robotics/magicbox_qwen_llm).",
+          "10 TOPS BPU supports INT8/INT16 only (no INT4) and targets vision/VLM-encoder/ASR/TTS — LLM decode does NOT run on BPU and falls back to 8xA55 CPU.",
+          "1.5B LLM runs ~5 tok/s at full CPU load; suitable for 0.3B-0.5B CPU LLM + BPU vision/ASR."
+        ]
       }
     },
     {
@@ -757,6 +1028,29 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "12nm 边缘 AI 盒子成熟量产，多款第三方 SOM 与 PCIe 加速卡现货。"
+      },
+      "usage": {
+        "sdk_name": "Axera AX-LLM + Pulsar2 Toolchain",
+        "sdk_repo": "https://github.com/AXERA-TECH/ax-llm",
+        "supported_runtimes": [
+          "axllm (AX650 on-chip & AXCL PCIe)",
+          "Pulsar2 NPU Runtime"
+        ],
+        "os_support": [
+          "Linux aarch64 (Debian/Ubuntu, BSP >= v3.6.2)",
+          "AXCL PCIe Host (x86/aarch64 Linux & Windows)"
+        ],
+        "quant_formats": [
+          "W4A16 (GPTQ-Int4)",
+          "W8A16 (BF16/FP16)",
+          "INT4 / INT8"
+        ],
+        "quickstart_cmd": "curl -fsSL https://raw.githubusercontent.com/AXERA-TECH/ax-llm/axllm/install.sh | bash && axllm run AXERA-TECH/Qwen3-0.6B/",
+        "gotchas": [
+          "Set export FLOAT_MATMUL_USE_CONV_EU=1 when compiling with Pulsar2 llm_build for optimal AX650N throughput.",
+          "72 TOPS INT4 NPU gives ~1.6-1.9x faster decode in W4A16 vs W8A16 (e.g., Qwen2.5-1.5B: 19.4 tok/s W4A16 vs 12.2 tok/s W8A16).",
+          "Pre-converted .axmodel packages are hosted publicly on https://huggingface.co/AXERA-TECH; supports OpenAI API via axllm serve."
+        ]
       }
     },
     {
@@ -803,6 +1097,32 @@
         "min_volume_direct": 20000,
         "yield_risk": "low",
         "supply_note": "算能成熟量产智算模组（SM7 核心板现货），适合边缘智算盒快速交付。"
+      },
+      "usage": {
+        "sdk_name": "SOPHGO LLM-TPU + TPU-MLIR (SOPHON SDK)",
+        "sdk_repo": "https://github.com/sophgo/LLM-TPU",
+        "supported_runtimes": [
+          "LLM-TPU (Python/C++ bmodel)",
+          "TPU-MLIR",
+          "libsophon / sophon-sail"
+        ],
+        "os_support": [
+          "Ubuntu Linux (SoC aarch64)",
+          "x86_64 / RISC-V Linux host (PCIe SC7 card)"
+        ],
+        "quant_formats": [
+          "W4BF16",
+          "W4F16",
+          "W8BF16",
+          "BF16",
+          "FP16"
+        ],
+        "quickstart_cmd": "git clone https://github.com/sophgo/LLM-TPU.git && cd LLM-TPU && ./run.sh --model qwen3",
+        "gotchas": [
+          "Models must be compiled to .bmodel via llm_convert.py (tpu-mlir) on an x86 host before deploying to BM1684X SoC/PCIe.",
+          "On SoC devices (SE7/SM7), reserve sufficient NPU device memory using SOPHGO memory edit tools before loading 7B+ bmodels.",
+          "Use --dynamic and --use_history_kv --chunk_length 512 for low TTFT across multi-turn conversations."
+        ]
       }
     },
     {
@@ -849,6 +1169,28 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "华为 Atlas 200I A2 模组量产供货，需走授权渠道，交期约 6-8 周。"
+      },
+      "usage": {
+        "sdk_name": "Huawei CANN + MindIE / llama.cpp CANN Backend",
+        "sdk_repo": "https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/CANN.md",
+        "supported_runtimes": [
+          "Huawei CANN (ACL .om)",
+          "MindIE / ATB",
+          "llama.cpp (CANN backend)"
+        ],
+        "os_support": [
+          "openEuler / Ubuntu Linux aarch64 (Atlas 200I A2 / Orange Pi AIpro)"
+        ],
+        "quant_formats": [
+          "W8A8 / INT8 (CANN)",
+          "FP16",
+          "GGUF Q4_0 / Q8_0 (llama.cpp CANN)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_CANN=ON && cmake --build build --config Release -j && ./build/bin/llama-cli -m model.gguf -ngl 33",
+        "gotchas": [
+          "Source /usr/local/Ascend/ascend-toolkit/set_env.sh before building or running CANN binaries.",
+          "Ascend 310B1 (20T) vs 310B4 (8T) require matching soc_version flags when compiling offline .om graphs."
+        ]
       }
     },
     {
@@ -900,6 +1242,31 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "高通长生命周期 IoT 平台（供货至 2028+），移远/美格等大量现成模组可选。"
+      },
+      "usage": {
+        "sdk_name": "Qualcomm AI Hub + QAIRT / QNN SDK",
+        "sdk_repo": "https://github.com/quic/ai-hub-models",
+        "supported_runtimes": [
+          "QNN (QAIRT)",
+          "Qualcomm Genie",
+          "TFLite (QNN Delegate)",
+          "llama.cpp (CPU/OpenCL)"
+        ],
+        "os_support": [
+          "Qualcomm Linux (Yocto)",
+          "Ubuntu 24.04",
+          "Android 13/14"
+        ],
+        "quant_formats": [
+          "W4A16 (QNN/Genie)",
+          "W8A8",
+          "GGUF Q4_0 (CPU)"
+        ],
+        "quickstart_cmd": "pip install qai-hub-models && python -m qai_hub_models.models.qwen3_0_6b.export --device 'RB3 Gen 2 (Proxy)'",
+        "gotchas": [
+          "12 TOPS Hexagon NPU with ~25 GB/s LPDDR4X/5 suits <=1.5B W4A16 LLMs; export context binaries via Qualcomm AI Hub Workbench.",
+          "Meta Llama models require HuggingFace license approval and local export via qai-hub-models rather than pre-hosted binaries."
+        ]
       }
     },
     {
@@ -956,6 +1323,30 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "4nm 高端 IoT 成熟量产，多家头部模组厂提供 SOM，大批量直供门槛较高。"
+      },
+      "usage": {
+        "sdk_name": "Qualcomm AI Hub + QAIRT / Genie SDK",
+        "sdk_repo": "https://github.com/quic/ai-hub-models",
+        "supported_runtimes": [
+          "Qualcomm Genie (QNN Context Binary)",
+          "QAIRT / QNN",
+          "llama.cpp (CPU/OpenCL/Hexagon)"
+        ],
+        "os_support": [
+          "Qualcomm Linux (Yocto)",
+          "Ubuntu",
+          "Android 13/14"
+        ],
+        "quant_formats": [
+          "W4A16 (Genie NPU)",
+          "W4A8",
+          "GGUF Q4_0 / Q4_K_M"
+        ],
+        "quickstart_cmd": "pip install 'qai-hub-models[qwen3-1-7b]' && python -m qai_hub_models.models.qwen3_1_7b.export",
+        "gotchas": [
+          "Hexagon NPU executes precompiled QNN context binaries via Genie runtime; context length (e.g. 1024/4096) is fixed at compile time.",
+          "Ensure QAIRT SDK runtime libraries on device match the exact QAIRT compiler version used to generate the context binary."
+        ]
       }
     },
     {
@@ -1012,6 +1403,29 @@
         "min_volume_direct": 200000,
         "yield_risk": "low",
         "supply_note": "手机旗舰量产芯片，非手机客户直供门槛高，建议优先评估 QCS8550 IoT 路线。"
+      },
+      "usage": {
+        "sdk_name": "Qualcomm AI Hub + QAIRT / Genie SDK",
+        "sdk_repo": "https://github.com/quic/ai-hub-models",
+        "supported_runtimes": [
+          "Qualcomm Genie (QNN Context Binary)",
+          "QAIRT / QNN",
+          "llama.cpp (Android NDK / OpenCL)",
+          "MLC-LLM"
+        ],
+        "os_support": [
+          "Android 14/15"
+        ],
+        "quant_formats": [
+          "W4A16 (Genie NPU)",
+          "W4A8",
+          "GGUF Q4_0 / Q4_K_M"
+        ],
+        "quickstart_cmd": "pip install 'qai-hub-models[llama-v3-2-1b-instruct]' && python -m qai_hub_models.models.llama_v3_2_1b_instruct.export",
+        "gotchas": [
+          "Thermal throttling on phone form factors reduces sustained decode speed after 60-90 seconds unless actively cooled.",
+          "Use Genie with W4A16 QNN context binaries for highest prefill (>500 tok/s) and lowest power vs CPU-only llama.cpp."
+        ]
       }
     },
     {
@@ -1081,6 +1495,27 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "6nm IoT 成熟量产（芯智代理），提供官方 EVK 与多家 ODM 核心板。"
+      },
+      "usage": {
+        "sdk_name": "MediaTek NeuroPilot + IoT Yocto / Android",
+        "sdk_repo": "https://genio.mediatek.com/yocto",
+        "supported_runtimes": [
+          "NeuroPilot (TFLite/ONNX)",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Yocto Linux (4.0/5.0)",
+          "Android",
+          "Ubuntu"
+        ],
+        "quant_formats": [
+          "INT8/INT16 (APU)",
+          "Q4_0 (CPU SDOT)"
+        ],
+        "quickstart_cmd": "# See https://genio.mediatek.com/yocto for Yocto SDK & NeuroPilot setup",
+        "gotchas": [
+          "4 TOPS APU is primarily for CV/audio; use 64-bit LPDDR4X + ARMv8.2 SDOT CPU for sub-1B LLMs."
+        ]
       }
     },
     {
@@ -1151,6 +1586,27 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "6nm 高端 IoT 成熟量产（芯智代理），支持 Android 与 Yocto Linux。"
+      },
+      "usage": {
+        "sdk_name": "MediaTek NeuroPilot + Genio SDK",
+        "sdk_repo": "https://genio.mediatek.com/genio-1200",
+        "supported_runtimes": [
+          "NeuroPilot",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Yocto Linux",
+          "Android",
+          "Ubuntu"
+        ],
+        "quant_formats": [
+          "INT8 (APU 4.8T)",
+          "Q4_0 (CPU SDOT)"
+        ],
+        "quickstart_cmd": "# See https://genio.mediatek.com/genio-1200",
+        "gotchas": [
+          "4xA78 + 4xA55 with 64-bit LPDDR4X (~23 GB/s effective) runs 0.3B-1.5B CPU LLMs cleanly."
+        ]
       }
     },
     {
@@ -1195,6 +1651,30 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "NVIDIA 官方标准 SOM 模组现货供应，260-pin 接口开箱即用。"
+      },
+      "usage": {
+        "sdk_name": "NVIDIA JetPack 6 + jetson-containers",
+        "sdk_repo": "https://github.com/dusty-nv/jetson-containers",
+        "supported_runtimes": [
+          "MLC-LLM (TVM CUDA)",
+          "llama.cpp (CUDA)",
+          "Ollama",
+          "NanoLLM"
+        ],
+        "os_support": [
+          "Ubuntu 22.04 (JetPack 6.x / L4T R36.x)"
+        ],
+        "quant_formats": [
+          "INT4 (q4f16_ft)",
+          "GGUF Q4_K_M / Q4_0",
+          "AWQ INT4",
+          "FP16"
+        ],
+        "quickstart_cmd": "git clone https://github.com/dusty-nv/jetson-containers && bash jetson-containers/install.sh && jetson-containers run $(autotag llama_cpp)",
+        "gotchas": [
+          "8 GB unified memory is shared with Ubuntu OS; stick to INT4/Q4_K_M for 7B models and cap context length to 2048-4096 to avoid OOM/swap thrashing.",
+          "Run sudo nvpmodel -m 0 && sudo jetson_clocks before benchmarking to lock GPU/EMC clocks."
+        ]
       }
     },
     {
@@ -1239,6 +1719,31 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "NVIDIA 官方 SOM 现货，固件解锁 25W/67 TOPS，性价比突出。"
+      },
+      "usage": {
+        "sdk_name": "NVIDIA JetPack 6.1+ (Super Mode) + jetson-containers",
+        "sdk_repo": "https://github.com/dusty-nv/jetson-containers",
+        "supported_runtimes": [
+          "MLC-LLM (TVM CUDA)",
+          "llama.cpp (CUDA)",
+          "Ollama",
+          "vLLM",
+          "NanoLLM"
+        ],
+        "os_support": [
+          "Ubuntu 22.04 (JetPack 6.1+ / L4T R36.4+)"
+        ],
+        "quant_formats": [
+          "INT4 (q4f16_ft)",
+          "GGUF Q4_K_M / Q4_0",
+          "AWQ INT4",
+          "FP16"
+        ],
+        "quickstart_cmd": "sudo nvpmodel -m 2 && sudo jetson_clocks && bash jetson-containers/packages/llm/mlc/benchmarks.sh",
+        "gotchas": [
+          "Requires JetPack 6.1 (L4T R36.4.2+) firmware update to unlock 25W MAXN Super mode (102 GB/s LPDDR5, ~1.5-1.6x LLM speedup).",
+          "8 GB shared RAM still limits practical model ceiling to 7B-8B INT4 with moderate KV cache."
+        ]
       }
     },
     {
@@ -1284,6 +1789,31 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "NVIDIA 标准 SOM 模组量产供货，全球渠道稳定，单价较高。"
+      },
+      "usage": {
+        "sdk_name": "NVIDIA JetPack 6 + jetson-containers",
+        "sdk_repo": "https://github.com/dusty-nv/jetson-containers",
+        "supported_runtimes": [
+          "MLC-LLM (TVM CUDA)",
+          "llama.cpp (CUDA)",
+          "vLLM",
+          "TensorRT-LLM",
+          "Ollama"
+        ],
+        "os_support": [
+          "Ubuntu 22.04 (JetPack 6.x / L4T R36.x)"
+        ],
+        "quant_formats": [
+          "INT4 (q4f16_ft / AWQ)",
+          "GGUF Q4_K_M / Q8_0",
+          "FP8",
+          "FP16"
+        ],
+        "quickstart_cmd": "sudo nvpmodel -m 0 && sudo jetson_clocks && jetson-containers run $(autotag llama_cpp)",
+        "gotchas": [
+          "16 GB unified memory comfortably fits 7B-8B Q4_K_M/INT4 models with 4K-8K context.",
+          "Always use prebuilt dustynv containers matching your exact L4T version to avoid CUDA/cuDNN ABI mismatches."
+        ]
       }
     },
     {
@@ -1329,6 +1859,31 @@
         "min_volume_direct": 20000,
         "yield_risk": "low",
         "supply_note": "NVIDIA 旗舰 SOM 模组现货，适合高预算具身智能与边缘服务器。"
+      },
+      "usage": {
+        "sdk_name": "NVIDIA JetPack 6 + TensorRT-LLM / jetson-containers",
+        "sdk_repo": "https://github.com/dusty-nv/jetson-containers",
+        "supported_runtimes": [
+          "TensorRT-LLM",
+          "MLC-LLM (TVM CUDA)",
+          "vLLM",
+          "llama.cpp (CUDA)",
+          "Ollama"
+        ],
+        "os_support": [
+          "Ubuntu 22.04 (JetPack 6.x / L4T R36.x)"
+        ],
+        "quant_formats": [
+          "INT4 (AWQ/q4f16_ft)",
+          "GGUF Q4_K_M / Q8_0",
+          "FP8",
+          "FP16"
+        ],
+        "quickstart_cmd": "sudo nvpmodel -m 0 && sudo jetson_clocks && jetson-containers run $(autotag mlc)",
+        "gotchas": [
+          "204.8 GB/s unified LPDDR5 and 64 GB RAM allow running 32B-70B Q4 models locally (~47 tok/s on 7B, ~80 tok/s on 3B INT4).",
+          "Compile llama.cpp with -DGGML_CUDA=ON and verify ggml_cuda_init detects the Orin Ampere GPU rather than falling back to ARM CPU."
+        ]
       }
     },
     {
@@ -1380,6 +1935,29 @@
         "min_volume_direct": 1000000,
         "yield_risk": "low",
         "supply_note": "仅整机渠道（Mac mini 等），不对外零售裸片/SOM，仅供横向性能基准。"
+      },
+      "usage": {
+        "sdk_name": "Apple MLX (mlx-lm) + llama.cpp (Metal)",
+        "sdk_repo": "https://github.com/ggml-org/llama.cpp",
+        "supported_runtimes": [
+          "llama.cpp (Metal)",
+          "mlx-lm",
+          "Ollama",
+          "CoreML"
+        ],
+        "os_support": [
+          "macOS 13.5+ (Apple Silicon)"
+        ],
+        "quant_formats": [
+          "GGUF Q4_0 / Q4_K_M / Q8_0",
+          "MLX 4-bit / 8-bit",
+          "FP16"
+        ],
+        "quickstart_cmd": "brew install llama.cpp && llama-bench -m model-q4_0.gguf -ngl 99 -p 512 -n 128",
+        "gotchas": [
+          "68 GB/s unified memory bandwidth caps 7B Q4_0 decode around ~14 tok/s; 8 GB base SKUs leave ~5.5 GB wired GPU budget.",
+          "Pass -ngl 99 to offload all transformer layers to Metal GPU."
+        ]
       }
     },
     {
@@ -1432,6 +2010,29 @@
         "min_volume_direct": 1000000,
         "yield_risk": "low",
         "supply_note": "仅整机形态（Mac mini 现货），不对外出售芯片或核心板，作桌面参考基准。"
+      },
+      "usage": {
+        "sdk_name": "Apple MLX (mlx-lm) + llama.cpp (Metal)",
+        "sdk_repo": "https://github.com/ml-explore/mlx-lm",
+        "supported_runtimes": [
+          "mlx-lm",
+          "llama.cpp (Metal)",
+          "Ollama",
+          "CoreML"
+        ],
+        "os_support": [
+          "macOS 15+ (Apple Silicon)"
+        ],
+        "quant_formats": [
+          "MLX 4-bit (q4_g64) / 8-bit",
+          "GGUF Q4_0 / Q4_K_M / Q8_0",
+          "FP16"
+        ],
+        "quickstart_cmd": "pip install mlx-lm && mlx_lm.generate --model mlx-community/Qwen2.5-3B-Instruct-4bit --prompt 'Hello'",
+        "gotchas": [
+          "120 GB/s unified memory delivers ~46 tok/s on 3B Q4_K_M and ~24 tok/s on 7B Q4_0 in llama.cpp Metal.",
+          "Enable Flash Attention (-fa 1) in llama.cpp for faster prompt processing on long contexts."
+        ]
       }
     },
     {
@@ -1485,6 +2086,29 @@
         "min_volume_direct": 1000000,
         "yield_risk": "low",
         "supply_note": "仅整机形态，546 GB/s 统一内存带宽天花板基准。"
+      },
+      "usage": {
+        "sdk_name": "Apple MLX (mlx-lm) + llama.cpp (Metal)",
+        "sdk_repo": "https://github.com/ml-explore/mlx-lm",
+        "supported_runtimes": [
+          "mlx-lm",
+          "llama.cpp (Metal)",
+          "Ollama",
+          "CoreML"
+        ],
+        "os_support": [
+          "macOS 15+ (Apple Silicon)"
+        ],
+        "quant_formats": [
+          "MLX 4-bit / 6-bit / 8-bit",
+          "GGUF Q4_0 / Q4_K_M / Q8_0",
+          "BF16 / FP16"
+        ],
+        "quickstart_cmd": "pip install mlx-lm && mlx_lm.generate --model mlx-community/Qwen2.5-7B-Instruct-4bit --prompt 'Hello'",
+        "gotchas": [
+          "16c/40c SKU provides 546 GB/s unified memory bandwidth (~83 tok/s on 7B Q4_0, ~886 tok/s prefill); 14c/32c SKU is 410 GB/s (~70 tok/s).",
+          "For >75% RAM allocation on 64-128 GB MacBooks, raise wired GPU limit via sudo sysctl iogpu.wired_limit_mb."
+        ]
       }
     },
     {
@@ -1531,6 +2155,28 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "x86 迷你主机/工控板全球现货极充裕，开发与交付周期短。"
+      },
+      "usage": {
+        "sdk_name": "Intel OpenVINO GenAI + llama.cpp (AVX2/VNNI)",
+        "sdk_repo": "https://github.com/openvinotoolkit/openvino.genai",
+        "supported_runtimes": [
+          "OpenVINO GenAI (CPU/iGPU)",
+          "llama.cpp (AVX2/VNNI + SYCL/Vulkan)",
+          "Ollama"
+        ],
+        "os_support": [
+          "Ubuntu / Debian Linux x86_64",
+          "Windows 11"
+        ],
+        "quant_formats": [
+          "INT4 (OpenVINO NNCF)",
+          "GGUF Q4_K_M / Q4_0"
+        ],
+        "quickstart_cmd": "pip install openvino-genai && ./build/bin/llama-bench -m model-q4_k_m.gguf -p 512 -n 128 -t 4",
+        "gotchas": [
+          "Single-channel DDR4/DDR5 (~20-25 GB/s effective) strictly caps decode speed; DDR5-4800 boards outperform DDR4-3200.",
+          "Pin -t 4 to match the 4 physical Gracemont E-cores (no hyperthreading)."
+        ]
       }
     },
     {
@@ -1584,6 +2230,29 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "4nm 高端 x86 AI PC 平台量产供货，迷你主机/主板生态丰富。"
+      },
+      "usage": {
+        "sdk_name": "AMD Ryzen AI Software + llama.cpp (AVX-512 / Vulkan / ROCm)",
+        "sdk_repo": "https://github.com/amd/RyzenAI-SW",
+        "supported_runtimes": [
+          "llama.cpp (Vulkan iGPU / ROCm / AVX-512 CPU)",
+          "AMD Ryzen AI (XDNA2 NPU)",
+          "Ollama",
+          "Lemonade"
+        ],
+        "os_support": [
+          "Windows 11 (XDNA2 NPU + Vulkan)",
+          "Ubuntu Linux 24.04 (ROCm / Vulkan / AVX-512)"
+        ],
+        "quant_formats": [
+          "GGUF Q4_K_M / Q4_0 / Q8_0",
+          "INT4 AWQ (XDNA2 NPU)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_VULKAN=ON && cmake --build build --config Release -j && ./build/bin/llama-bench -m model-q4_k_m.gguf -ngl 99",
+        "gotchas": [
+          "For Radeon 890M iGPU offloading on Linux/Windows, Vulkan backend (-DGGML_VULKAN=ON) is the most reliable out-of-the-box path.",
+          "XDNA2 50 TOPS NPU LLM acceleration is currently Windows-first via Ryzen AI Software / Lemonade."
+        ]
       }
     },
     {
@@ -1643,6 +2312,24 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "22nm 语音盒子/扫地机极低成本现货（$2），DDR3L 物料成熟。"
+      },
+      "usage": {
+        "sdk_name": "Rockchip Linux SDK (Buildroot)",
+        "sdk_repo": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+        "supported_runtimes": [
+          "TFLite Micro",
+          "KWS/ASR lightweight C"
+        ],
+        "os_support": [
+          "Linux (Buildroot)"
+        ],
+        "quant_formats": [
+          "INT8"
+        ],
+        "quickstart_cmd": "# Ultra-low-cost Linux voice/control node (128-512 MB DDR3L)",
+        "gotchas": [
+          "3x Cortex-A7 + 16-bit DDR3L (128-512 MB RAM) cannot host 0.3B+ LLMs; use for wake-word/IO controller only."
+        ]
       }
     },
     {
@@ -1769,6 +2456,36 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "8nm 降本新品（$11-12），2026 Q1 回片、Q2-Q3 量产爬坡，。"
+      },
+      "usage": {
+        "sdk_name": "RKNN3 SDK (rknn3-toolkit + rknn3-model-zoo)",
+        "sdk_repo": "https://github.com/airockchip/rknn3-toolkit",
+        "supported_runtimes": [
+          "RKNN3 Native Runtime (librknn3_api_native.so)",
+          "rkllm3-server",
+          "llama.cpp",
+          "RKLLM",
+          "RKNN-Toolkit2"
+        ],
+        "os_support": [
+          "Linux 6.1",
+          "Android 14/15/16"
+        ],
+        "quant_formats": [
+          "W4A16_G32 (GRQ)",
+          "W8A8",
+          "Q4_0 (CPU)",
+          "W4A16",
+          "Q4_0"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn3-model-zoo && ./build-linux.sh -t rk3572 -a aarch64 -d Qwen2_5",
+        "gotchas": [
+          "Uses RKNN3 SDK (not RKNN-Toolkit2) in non-coprocessor unified-memory mode with librknn3_api_native.so.",
+          "Official RKNN3 v1.2.0 benchmarks: 43.3 tok/s Qwen2.5-0.5B, 15.6 tok/s Qwen2.5-1.5B, 9.2 tok/s Qwen2.5-3B (W4A16 G32).",
+          "GRQ quantization during ONNX export requires a CUDA GPU host.",
+          "2xA73 + 6xA53 lacks ARMv8.2 SDOT; use NPU (4 TOPS) via RKLLM for 0.5B-1.5B models.",
+          "32-bit LPDDR5X gives ~14 GB/s sustained BW; GPU is ~1/2 of RK3576."
+        ]
       }
     },
     {
@@ -1823,6 +2540,28 @@
         "min_volume_direct": 100000,
         "yield_risk": "medium",
         "supply_note": "6nm 下一代主力（$60-80，40T / ~100 GB/s），2026 年底流片、2027 Q1 开发板，不支持近期上市。"
+      },
+      "usage": {
+        "sdk_name": "RKLLM / RKNN Next-Gen SDK",
+        "sdk_repo": "https://github.com/airockchip/rknn-llm",
+        "supported_runtimes": [
+          "RKLLM",
+          "RKNN",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Linux",
+          "Android"
+        ],
+        "quant_formats": [
+          "W4A16 (native 4-bit)",
+          "W8A8",
+          "Q4_0"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn-llm",
+        "gotchas": [
+          "Roadmap 6nm SoC (~100 GB/s memory BW, 40 TOPS NPU) targeting 4B-class edge LLMs; devboards planned 2027 Q1."
+        ]
       }
     },
     {
@@ -1876,6 +2615,28 @@
         "min_volume_direct": 100000,
         "yield_risk": "high",
         "supply_note": "4nm 旗舰芯片（>$100，40T + LPDDR6），2027 年中回片，仅适用于 12 个月+ 远期规划与联合定义。"
+      },
+      "usage": {
+        "sdk_name": "RKLLM / RKNN Next-Gen SDK",
+        "sdk_repo": "https://github.com/airockchip/rknn-llm",
+        "supported_runtimes": [
+          "RKLLM",
+          "RKNN",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Linux",
+          "Android"
+        ],
+        "quant_formats": [
+          "W4A16",
+          "W8A8",
+          "Q4_0"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn-llm",
+        "gotchas": [
+          "Roadmap 4nm flagship targeting LPDDR6 (~100+ GB/s); does not maintain backward compatibility with legacy DDR."
+        ]
       }
     },
     {
@@ -1947,6 +2708,32 @@
         "min_volume_direct": 20000,
         "yield_risk": "medium",
         "supply_note": "22nm 晶圆级 3D 堆叠 2.5GB DRAM 算力卡，已送样爬坡，需关注堆叠产能与交付节奏。"
+      },
+      "usage": {
+        "sdk_name": "RKNN3 SDK (rknn3-toolkit + rknn3-model-zoo)",
+        "sdk_repo": "https://github.com/airockchip/rknn3-toolkit",
+        "supported_runtimes": [
+          "RKNN3 (rkllm3-server)",
+          "rknn3_session_test",
+          "rknn3_vlm_demo"
+        ],
+        "os_support": [
+          "Linux aarch64 host (PCIe)",
+          "Android NDK host"
+        ],
+        "quant_formats": [
+          "W4A16 (native 4-bit; no W4A4)",
+          "W8A8"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn3-model-zoo && ./build-linux.sh -t rk3588 -a aarch64 -d Qwen2_5",
+        "gotchas": [
+          "2.5 GB in-package 3D-stacked DRAM delivers 223.7 tok/s (0.5B), 149.4 tok/s (1.5B), and 103.3 tok/s (3B) at W4A16 G32.",
+          "Models >3B (e.g., Qwen2.5-VL-3B or 7B) require RK1828 (5 GB) or two-stage LMHead split onto host SoC.",
+          "Requires host SoC (RK3588/RK3576/x86) over PCIe/USB/Ethernet with rknn3_transfer_proxy and matching firmware (v1.2.0+).",
+          "2.5 GB in-package 3D-stacked DRAM (>1000 GB/s peak) caps model + KV cache to ~1.5B-3B W4A16.",
+          "Requires host SoC (e.g., RK3562/RK3588) over PCIe with rknn3_transfer_proxy and firmware image.",
+          "Supports OpenAI-compatible HTTP API via rkllm3-server."
+        ]
       }
     },
     {
@@ -2023,6 +2810,32 @@
         "min_volume_direct": 20000,
         "yield_risk": "medium",
         "supply_note": "22nm 晶圆级 3D 堆叠 5GB DRAM（K 级模组约 1100 元），已落地部分机器人客户，需持续关注 3D 堆叠良率与配额。"
+      },
+      "usage": {
+        "sdk_name": "RKNN3 SDK (rknn3-toolkit + rknn3-model-zoo)",
+        "sdk_repo": "https://github.com/airockchip/rknn3-toolkit",
+        "supported_runtimes": [
+          "RKNN3 (rkllm3-server)",
+          "rknn3_session_test",
+          "rknn3_vlm_demo"
+        ],
+        "os_support": [
+          "Linux aarch64 host (PCIe)",
+          "Android NDK host"
+        ],
+        "quant_formats": [
+          "W4A16 (native 4-bit; no W4A4)",
+          "W8A8"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn3-model-zoo && sudo /usr/bin/rkllm3-server -a Qwen3-VL-4B -m model.rknn3",
+        "gotchas": [
+          "5 GB in-package 3D-stacked DRAM runs up to 7B-8B single-chip (70.1 tok/s Qwen2.5-7B, 61.5 tok/s Qwen3-8B, 149.4 tok/s Qwen2.5-1.5B).",
+          "Supports multi-card pipeline-parallel cascade (2x RK1828 for 9B-12B, 4x for 27B-31B, 5x for 30B-A3B MoE).",
+          "Verify host librknn3_api_rkcp.so version matches coprocessor firmware (RKNN3_SDK v1.2.0).",
+          "5 GB in-package 3D-stacked DRAM (600-700 GB/s sustained, ~11W) fits 1.5B-8B W4A16 models.",
+          "Verify PCIe device nodes and librknn3_api_rkcp.so version match firmware (rknn3_rk1820.img / v1.1.0+).",
+          "Check 3D-stacking supply lead time before high-volume commitment."
+        ]
       }
     },
     {
@@ -2089,6 +2902,26 @@
         "min_volume_direct": 50000,
         "yield_risk": "high",
         "supply_note": "三星 8nm 3D 堆叠；2026 Q4 提供 5GB 样片验证，10GB 版本因 3D 堆叠良率损失延期且超 $300，首批客户按优先级筛选。"
+      },
+      "usage": {
+        "sdk_name": "RKNN3 SDK (Next-Gen 8nm)",
+        "sdk_repo": "https://github.com/airockchip/rknn3-toolkit",
+        "supported_runtimes": [
+          "RKNN3 (rkllm3-server)"
+        ],
+        "os_support": [
+          "Linux aarch64 host (PCIe/M.2)",
+          "Internal lightweight Linux scheduler"
+        ],
+        "quant_formats": [
+          "W4A16",
+          "W8A8"
+        ],
+        "quickstart_cmd": "git clone https://github.com/airockchip/rknn3-model-zoo",
+        "gotchas": [
+          "5 GB 3D-stacked SKU is primary bring-up target; 10 GB dual-stack SKU has higher 3D-stacking yield risk.",
+          "Supports hybrid MoE offloading: hot experts in ~1 TB/s stacked DRAM, cold experts in up to 64 GB external DDR4/5."
+        ]
       }
     },
     {
@@ -2159,6 +2992,27 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "22nm 消费级量产现货（~$5，云鲸扫地机大批量落地），全志统一 SDK 易迁移。"
+      },
+      "usage": {
+        "sdk_name": "Allwinner Tina Linux + VIP9000 NPU SDK",
+        "sdk_repo": "https://open.allwinnertech.com/",
+        "supported_runtimes": [
+          "Allwinner NPU SDK",
+          "llama.cpp",
+          "MNN"
+        ],
+        "os_support": [
+          "Linux (Tina Linux)"
+        ],
+        "quant_formats": [
+          "INT8 (NPU 3T)",
+          "Q4_0 (CPU SDOT)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod && cmake --build build -j",
+        "gotchas": [
+          "Hardware video encode only (no H.264 decode); Linux only (no Android).",
+          "Vendor SDK Qwen3-0.6B reported ~2.5 tok/s; custom CPU W4A8 SDOT kernels can utilize 4xA55 + LPDDR4X better."
+        ]
       }
     },
     {
@@ -2232,6 +3086,28 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "12nm 割草机批量量产现货（~$12，支持 LPDDR5 规避 DDR4 停产风险）。"
+      },
+      "usage": {
+        "sdk_name": "Allwinner Tina Linux / Android SDK + NPU SDK",
+        "sdk_repo": "https://open.allwinnertech.com/",
+        "supported_runtimes": [
+          "Allwinner NPU SDK",
+          "llama.cpp",
+          "MNN"
+        ],
+        "os_support": [
+          "Linux 6.6",
+          "Android 13"
+        ],
+        "quant_formats": [
+          "INT8 (NPU 3-4T)",
+          "Q4_0 / W4A8 (CPU SDOT)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod && cmake --build build -j",
+        "gotchas": [
+          "LPDDR5 support avoids DDR4 supply/EOL risk; includes PCIe 3.1 for optional external AI accelerator card.",
+          "2xA76 + 6xA55 supports ARMv8.2 SDOT, making CPU W4A8 + Spec3 strong for 0.3B-0.6B models."
+        ]
       }
     },
     {
@@ -2305,6 +3181,34 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "6nm Genio 新品（$20，芯智代理），官方开发板已可申请，量产爬坡中。"
+      },
+      "usage": {
+        "sdk_name": "MediaTek NeuroPilot + Genio SDK",
+        "sdk_repo": "https://genio.mediatek.com/genio-720",
+        "supported_runtimes": [
+          "MediaTek NeuroPilot (APU .dla / llm_cmdline_tool)",
+          "llama.cpp",
+          "NeuroPilot"
+        ],
+        "os_support": [
+          "Yocto Linux (Scarthgap 5.0 / Wrynose 6.0)",
+          "Android 15 (7-yr LTS)",
+          "Ubuntu",
+          "Android 15 (up to 7-yr LTS)"
+        ],
+        "quant_formats": [
+          "INT4 / W4A16 (.dla APU)",
+          "INT8",
+          "GGUF Q4_0 (CPU)",
+          "INT4/INT8 (APU 10T)",
+          "Q4_0 (CPU)"
+        ],
+        "quickstart_cmd": "llm_cmdline_tool --config qwen3_1.7b_2048c.yaml",
+        "gotchas": [
+          "NeuroPilot compiles LLMs into split prompt-mode and generative-mode .dla binaries executed via llm_cmdline_tool.",
+          "Official IoT AI Hub Qwen3 benchmarks on Genio 720: 0.6B 22.93 tok/s, 1.7B 13.84 tok/s, 4B 7.25 tok/s, 8B 4.76 tok/s.",
+          "Demonstrated Qwen3-VL 2B VLM on 16 GB DRAM / Android 15 (~8.3 tok/s on Qwen3.5)."
+        ]
       }
     },
     {
@@ -2373,6 +3277,25 @@
         "min_volume_direct": 50000,
         "yield_risk": "medium",
         "supply_note": "3nm 旗舰边缘 AI 平台（$200），已出 Qwen3-4B 实测与开发板，先进制程交期偏长。"
+      },
+      "usage": {
+        "sdk_name": "MediaTek NeuroPilot LLM SDK",
+        "sdk_repo": "https://genio.mediatek.com/",
+        "supported_runtimes": [
+          "NeuroPilot LLM",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Linux + Virtualized Android (Hypervisor)"
+        ],
+        "quant_formats": [
+          "INT4/W4A16 (53T APU)",
+          "Q4_0 (CPU ARMv9.2)"
+        ],
+        "quickstart_cmd": "# MediaTek Genio Pro 5100 EVK with NeuroPilot LLM runtime",
+        "gotchas": [
+          "3nm 53 TOPS APU achieves ~73.2 tok/s on Qwen3-4B; supports automotive-grade hypervisor separating Linux & Android."
+        ]
       }
     },
     {
@@ -2436,6 +3359,25 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "MTK 通信转 IoT 平台（$40，可关通信去射频），评估送样阶段，仅支持 Android（可虚拟 Linux）。"
+      },
+      "usage": {
+        "sdk_name": "MediaTek NeuroPilot (Android IoT)",
+        "sdk_repo": "https://www.mediatek.com/products/iot",
+        "supported_runtimes": [
+          "NeuroPilot",
+          "llama.cpp (Android NDK)"
+        ],
+        "os_support": [
+          "Android (Linux via virtualization)"
+        ],
+        "quant_formats": [
+          "INT4/INT8",
+          "Q4_0"
+        ],
+        "quickstart_cmd": "# Modem can be disabled in SW to omit RF front-end BOM",
+        "gotchas": [
+          "Android-first BSP (Linux requires virtualization); modem subsystem can be disabled to save RF BOM."
+        ]
       }
     },
     {
@@ -2502,6 +3444,25 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "4nm 通信转 IoT 平台（$60，24T），评估送样中，需大批量配合原厂支持。"
+      },
+      "usage": {
+        "sdk_name": "MediaTek NeuroPilot (Android IoT)",
+        "sdk_repo": "https://www.mediatek.com/products/iot",
+        "supported_runtimes": [
+          "NeuroPilot",
+          "llama.cpp (Android NDK)"
+        ],
+        "os_support": [
+          "Android (Linux via virtualization)"
+        ],
+        "quant_formats": [
+          "INT4/INT8",
+          "Q4_0"
+        ],
+        "quickstart_cmd": "# Android NDK / NeuroPilot SDK",
+        "gotchas": [
+          "Android-first BSP; 4nm modem-capable IoT SoC with low power and 24 TOPS APU."
+        ]
       }
     },
     {
@@ -2572,6 +3533,25 @@
         "min_volume_direct": 100000,
         "yield_risk": "medium",
         "supply_note": "4nm 高算力评估主力（$120，48T），待实测数据决定开发板采购，LPDDR5X 物料紧俏。"
+      },
+      "usage": {
+        "sdk_name": "MediaTek NeuroPilot (Android IoT)",
+        "sdk_repo": "https://www.mediatek.com/products/iot",
+        "supported_runtimes": [
+          "NeuroPilot",
+          "llama.cpp (Android NDK)"
+        ],
+        "os_support": [
+          "Android (Linux via virtualization)"
+        ],
+        "quant_formats": [
+          "INT4/INT8 (48T APU)",
+          "Q4_0 (ARMv9.2)"
+        ],
+        "quickstart_cmd": "# Android NDK / NeuroPilot SDK",
+        "gotchas": [
+          "48 TOPS APU with 64-bit LPDDR5X; Android-first BSP requires virtualization for Linux workloads."
+        ]
       }
     },
     {
@@ -2626,6 +3606,28 @@
         "min_volume_direct": 50000,
         "yield_risk": "medium",
         "supply_note": "2026 Q3 达量产标准（世强代理），随时提供 70x70mm 核心板与开发板，大批量产能爬坡中。"
+      },
+      "usage": {
+        "sdk_name": "Amicro AI SDK + llama.cpp (Hybrid NPU/CPU/GPGPU)",
+        "sdk_repo": "https://www.amicro.com.cn/",
+        "supported_runtimes": [
+          "llama.cpp (CPU decode + NPU FFN prefill)",
+          "Amicro NPU SDK",
+          "GPGPU (Vision)"
+        ],
+        "os_support": [
+          "Linux 6.1",
+          "Ubuntu 22.04"
+        ],
+        "quant_formats": [
+          "Q4_0 (CPU decode)",
+          "INT4/INT8 (NPU 48T/96T)"
+        ],
+        "quickstart_cmd": "llama-cli -m qwen3.5-2b-q4_0.gguf -t 4 -b 16 -ub 16",
+        "gotchas": [
+          "Hybrid pipeline uses 48T NPU for FFN prefill (~84 tok/s @ 2K ctx) and GPGPU for vision, while LLM decode runs on 4xA76 CPU (~10.8 tok/s @ 2K ctx, dropping to 3.5 tok/s @ 16K).",
+          "Linux-only currently; 70x70mm SOM supports up to 16 GB RAM."
+        ]
       }
     },
     {
@@ -2674,6 +3676,25 @@
         "min_volume_direct": 50000,
         "yield_risk": "medium",
         "supply_note": "一微中端新品（~$20，8xA520 + 26T，世强代理），2027 Q1 正式推出，目前早期样品评估。"
+      },
+      "usage": {
+        "sdk_name": "Amicro AI SDK",
+        "sdk_repo": "https://www.amicro.com.cn/",
+        "supported_runtimes": [
+          "Amicro NPU SDK",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Linux"
+        ],
+        "quant_formats": [
+          "INT4/INT8 (26T NPU)",
+          "Q4_0 (8xA520 ARMv9.2)"
+        ],
+        "quickstart_cmd": "# Early sample stage (2027 Q1 target)",
+        "gotchas": [
+          "8x Cortex-A520 (ARMv9.2 I8MM) + 26 TOPS NPU at ~$20 target; confirm LLM NPU decode support vs CPU fallback."
+        ]
       }
     },
     {
@@ -2722,6 +3743,23 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "星宸现售量产机器人/视觉芯片（世强代理），算力 5T 仅限轻量视觉。"
+      },
+      "usage": {
+        "sdk_name": "SigmaStar Linux NPU SDK",
+        "sdk_repo": "https://www.sigmastarsemi.com/",
+        "supported_runtimes": [
+          "SigmaStar SGS NPU SDK"
+        ],
+        "os_support": [
+          "Linux"
+        ],
+        "quant_formats": [
+          "INT8 (5T NPU)"
+        ],
+        "quickstart_cmd": "# Vision/robotics Linux SDK via SigmaStar developer portal",
+        "gotchas": [
+          "4x Cortex-A7 + 2 GB RAM + 5 TOPS vision NPU is not suitable for 2B-4B LLMs."
+        ]
       }
     },
     {
@@ -2776,6 +3814,25 @@
         "min_volume_direct": 50000,
         "yield_risk": "medium",
         "supply_note": "星宸 20T 单 SoC 新品（<$40，世强代理），2026 Q4 提供开发板与 SDK，2027 Q1 量产。"
+      },
+      "usage": {
+        "sdk_name": "SigmaStar Next-Gen AI SDK",
+        "sdk_repo": "https://www.sigmastarsemi.com/",
+        "supported_runtimes": [
+          "SigmaStar NPU SDK",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Linux (dual-OS virtualization TBD)"
+        ],
+        "quant_formats": [
+          "INT4/INT8 (20T NPU)",
+          "Q4_0"
+        ],
+        "quickstart_cmd": "# SDK & EVB scheduled for 2026 Q4",
+        "gotchas": [
+          "Single-SoC 20 TOPS under $40; verify native 4-bit LLM decode support and memory bandwidth upon Q4 SDK release."
+        ]
       }
     },
     {
@@ -2849,6 +3906,27 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "6nm EUV 成熟量产（生命周期至 2030+，芯智代理），开源派与套片供应链稳定。"
+      },
+      "usage": {
+        "sdk_name": "UNISOC IoT SDK + llama.cpp",
+        "sdk_repo": "https://www.unisoc.com/",
+        "supported_runtimes": [
+          "UNISOC NPU SDK",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Android",
+          "Linux",
+          "HarmonyOS"
+        ],
+        "quant_formats": [
+          "INT8 (8T NPU)",
+          "Q4_0 (CPU SDOT)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod && cmake --build build -j",
+        "gotchas": [
+          "6nm EUV SoC with integrated WiFi/BT; standalone 8 TOPS NPU is limited for large LLMs — pair with Guangyu WD1 card for 7B-35B MoE."
+        ]
       }
     },
     {
@@ -2902,6 +3980,26 @@
         "min_volume_direct": 100000,
         "yield_risk": "medium",
         "supply_note": "6nm 无通信 IoT 新品（对标 RK3576，2xA78+6xA55，10T），2026 年底台积电流片、2027 Q2 量产。"
+      },
+      "usage": {
+        "sdk_name": "UNISOC Non-Modem IoT SDK",
+        "sdk_repo": "https://www.unisoc.com/",
+        "supported_runtimes": [
+          "UNISOC NPU SDK",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Linux",
+          "Android"
+        ],
+        "quant_formats": [
+          "INT8/INT4 (10T NPU)",
+          "Q4_0"
+        ],
+        "quickstart_cmd": "# Roadmap 2027 Q2 mass production",
+        "gotchas": [
+          "Non-modem IoT derivative targeting RK3576 price/performance tier; silicon tapeout late 2026."
+        ]
       }
     },
     {
@@ -2967,6 +4065,25 @@
         "min_volume_direct": 20000,
         "yield_risk": "medium",
         "supply_note": "8nm + 长鑫 3D 堆叠 5/10GB DRAM 算力棒/盒（展锐+富联联合方案），工具链与 3D 堆叠爬坡中。"
+      },
+      "usage": {
+        "sdk_name": "Guangyu WD1 NPU / llama.cpp Backend",
+        "sdk_repo": "https://www.unisoc.com/",
+        "supported_runtimes": [
+          "WD1 NPU Backend",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Linux host (paired with UIS7885)"
+        ],
+        "quant_formats": [
+          "W4A16 (56T NPU)"
+        ],
+        "quickstart_cmd": "# Dual-DRAM (3D-stacked + external LPDDR5) host+coprocessor box",
+        "gotchas": [
+          "5-10 GB domestic 3D-stacked DRAM (>600 GB/s) + external LPDDR5 enables up to 32B-35B MoE W4A16.",
+          "Toolchain is still maturing; validate thermal/fan design and PoC benchmarks on target models."
+        ]
       }
     },
     {
@@ -3036,6 +4153,37 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "2024.11 起批量出货（26 年预估 40 万颗，），Orange Pi 6 Plus 等开发板现货。"
+      },
+      "usage": {
+        "sdk_name": "CIX Sky1 Linux/Android SDK + llama.cpp (ARMv9.2)",
+        "sdk_repo": "https://developer.cixtech.com/",
+        "supported_runtimes": [
+          "llama.cpp (ARMv9.2 CPU / Vulkan GPU)",
+          "Ollama",
+          "CIX NOE NPU SDK (CV/Embeddings)",
+          "llama.cpp (CPU/Vulkan GPU)",
+          "CIX NPU SDK (CV/Audio)"
+        ],
+        "os_support": [
+          "Debian / Ubuntu Linux (Radxa Orion O6 / Orange Pi 6 Plus)",
+          "Android",
+          "Linux (Debian/Ubuntu)"
+        ],
+        "quant_formats": [
+          "GGUF Q4_0 / Q4_K_M (CPU I8MM/SVE2)",
+          "INT8 (Zhouyi V3 NPU)",
+          "Q4_0 / Q4_K_M (CPU ARMv9.2 I8MM)",
+          "INT8 (NPU)"
+        ],
+        "quickstart_cmd": "cmake -B build -DGGML_CPU_ARM_ARCH=armv9-a+sve2+dotprod+i8mm+fp16 -DGGML_NATIVE=OFF && cmake --build build -j",
+        "gotchas": [
+          "30 TOPS Zhouyi V3 NPU targets fixed-shape CV/CLIP/embedding workloads and does NOT accelerate autoregressive LLM decode.",
+          "Avoid -DGGML_NATIVE=ON with older GCC; pass explicit armv9-a+sve2+dotprod+i8mm+fp16 flags and pin ~6-7 big-core threads for best tok/s.",
+          "128-bit LPDDR5 (~100 GB/s peak, ~58 GB/s eff) yields ~17-19.5 tok/s on 1.5B-2B Q4 models purely on CPU.",
+          "30 TOPS NPU does NOT currently accelerate LLM decode; LLM runs on 12-core ARMv9.2 CPU (~16-23 tok/s on 2B Q4) or GPU (~16 tok/s).",
+          "128-bit LPDDR5 (~58 GB/s effective) makes CPU ARMv9.2 I8MM + Spec3 very competitive even without NPU LLM offload.",
+          "Pre-quantized community models hosted on ModelScope (cix/ai_model_hub_26_Q2)."
+        ]
       }
     },
     {
@@ -3096,6 +4244,27 @@
         "min_volume_direct": 50000,
         "yield_risk": "low",
         "supply_note": "单 SoC 80T 方案，2026.10 Alpha 送样；EVB 1 周可得，伙伴 SOM 原理图与 DDR 仿真已完成，借力 SOM 可将 TTM 从 6 个月缩至 2 个月。"
+      },
+      "usage": {
+        "sdk_name": "CIX P2 (B2) AI SDK",
+        "sdk_repo": "https://developer.cixtech.com/",
+        "supported_runtimes": [
+          "CIX NPU LLM/VLM Runtime",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "Linux",
+          "Android"
+        ],
+        "quant_formats": [
+          "INT4 / W4A16 (60T NPU)",
+          "Q4_0 (CPU ARMv9.2)"
+        ],
+        "quickstart_cmd": "# Single-SoC EVB/SOM available via developer.cixtech.com",
+        "gotchas": [
+          "Upgrades NPU to 60 TOPS (80 TOPS total) with native LLM/VLM support (3B-8B sweet spot 17-38 tok/s, TTFT <= 1.64s).",
+          "Single-SoC architecture avoids 1+1 host+coprocessor PCIe signal-integrity complexity; partner SOM cuts bring-up TTM to ~2 months."
+        ]
       }
     },
     {
@@ -3144,6 +4313,36 @@
         "min_volume_direct": 20000,
         "yield_risk": "medium",
         "supply_note": "地瓜高算力核心板（~$300 自带内存，128T），样片/小批量供货，仅支持 Linux。"
+      },
+      "usage": {
+        "sdk_name": "D-Robotics OpenExplorer LLM (OELLM 1.0.0) / RDK Model Zoo",
+        "sdk_repo": "https://github.com/D-Robotics/rdk_model_zoo",
+        "supported_runtimes": [
+          "OELLM 1.0.0 C++ BPU Runtime (.hbm)",
+          "hobot_llamacpp (ROS2 + llama.cpp)",
+          "BPU LLM Toolchain",
+          "llama.cpp"
+        ],
+        "os_support": [
+          "RDK OS 4.0.0 (Ubuntu 22.04 aarch64, TROS-Humble; no Android)",
+          "Linux (Ubuntu / RDK OS — no Android)"
+        ],
+        "quant_formats": [
+          "W4 / INT4 (OELLM)",
+          "W8 / INT8 (HBM)",
+          "INT16 (ViT)",
+          "INT4 (LLM toolchain)",
+          "INT8",
+          "FP16"
+        ],
+        "quickstart_cmd": "git clone https://github.com/D-Robotics/rdk_model_zoo && cd samples/llm/minicpm5-2b/runtime/legacy && bash run.sh",
+        "gotchas": [
+          "S100 (Nash-e) and S100P (Nash-m) require SoC-matched .hbm artifacts (not interchangeable with S600 OELLM 2.0 HBMs).",
+          "Official MiniCPM5-2B W8 HBM decodes at ~12.1 tok/s on S100 (13.0 tok/s on S100P); INT4 toolchain targets 30-40 tok/s on 1.5B.",
+          "Linux only (no Android); custom quantization via OE-LLM SDK requires a 128 GB RAM x86 host.",
+          "Linux only (no Android support); 128 TOPS BPU supports INT4 in LLM toolchain for 1.5B-7B models (30-40 tok/s on 1.5B).",
+          "Built-in memory module simplifies PCB layout but carries ~$300 module BOM."
+        ]
       }
     }
   ]

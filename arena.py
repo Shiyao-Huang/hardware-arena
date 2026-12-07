@@ -175,6 +175,7 @@ def _chip_brief(chip: Dict[str, Any]) -> Dict[str, Any]:
         "mp_date": supply.get("mp_date", ""),
         "package_type": pkg.get("package_type", ""),
         "memory_architecture": pkg.get("memory_architecture", ""),
+        "usage": chip.get("usage") or {},
     }
 
 
@@ -252,6 +253,7 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
             "parity": best.get("parity", ""),
             "date": best.get("date", ""),
             "repro_cmd": best.get("repro_cmd", ""),
+            "code_url": best.get("code_url", ""),
         }
         oom = False
     else:
@@ -444,7 +446,9 @@ def get_cell_detail(chip_id: str, model_id: str) -> Dict[str, Any]:
             "notes": chip.get("notes", ""),
             "supply": chip.get("supply", {}),
             "packaging": chip.get("packaging", {}),
+            "usage": chip.get("usage") or {},
         },
+        "usage": chip.get("usage") or {},
         "model": model,
         "sim_breakdown": s_info,
         "recipes": cell_subs,

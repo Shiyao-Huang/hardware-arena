@@ -67,6 +67,32 @@ class TestHardwareArena(unittest.TestCase):
         mape = sum(errs) / len(errs)
         self.assertLessEqual(mape, 3.0)
 
+    def test_chip_usage_and_submission_integrity(self):
+        chips, models, subs = arena.load_arena_db()
+        chip_ids = {c["id"] for c in chips}
+        model_ids = {m["id"] for m in models}
+        self.assertGreaterEqual(len(subs), 80)
+        for s in subs:
+            self.assertIn(s["chip_id"], chip_ids)
+            self.assertIn(s["model_id"], model_ids)
+            self.assertGreater(float(s["decode_tps"]), 0.0)
+
+        with_usage = [c for c in chips if c.get("usage")]
+        self.assertGreaterEqual(len(with_usage), 50)
+        for c in with_usage:
+            u = c["usage"]
+            self.assertTrue(u.get("sdk_name"))
+            self.assertIsInstance(u.get("supported_runtimes"), list)
+            self.assertIsInstance(u.get("os_support"), list)
+            self.assertIsInstance(u.get("quant_formats"), list)
+            self.assertIsInstance(u.get("gotchas"), list)
+
+        cell = arena.get_cell_detail("rk3588", "qwen25_15b")
+        self.assertIn("usage", cell)
+        self.assertIn("usage", cell["chip"])
+        self.assertEqual(cell["usage"]["sdk_name"], cell["chip"]["usage"]["sdk_name"])
+        self.assertTrue(cell["usage"]["sdk_repo"].startswith("https://"))
+
 
 if __name__ == "__main__":
     unittest.main()
