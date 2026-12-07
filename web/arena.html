@@ -937,11 +937,319 @@ function copyCmd(btn) {
   btn.textContent = "✓ 已复制";
   setTimeout(() => { btn.textContent = "复制"; }, 1400);
 }
+/* ===== STATIC GITHUB PAGES ENGINE (AUTO-FALLBACK WHEN NO PYTHON SERVER) ===== */
+const STATIC_MODE = {
+  enabled: location.hostname.endsWith("github.io") || location.protocol === "file:",
+  bundle: null,
+  matches: {},
+  votes: (() => {
+    try { return JSON.parse(localStorage.getItem("ha_votes_v1") || "null") || { votes: [], elo_deltas: {}, vote_counts: {} }; }
+    catch { return { votes: [], elo_deltas: {}, vote_counts: {} }; }
+  })(),
+  extraSubs: (() => {
+    try { return JSON.parse(localStorage.getItem("ha_subs_v1") || "[]"); }
+    catch { return []; }
+  })(),
+};
+
+const TIER_PRI = { lab_verified: 3, vendor_reported: 2, community_pr: 1, sim_baseline: 0 };
+const TIER_LBL = { lab_verified: "实机实测", vendor_reported: "厂商/Wiki实测", community_pr: "社区提交", sim_baseline: "Roofline理论基线" };
+
+async function ensureStaticBundle() {
+  if (STATIC_MODE.bundle) return STATIC_MODE.bundle;
+  const r = await fetch("./data/arena_bundle.json");
+  if (!r.ok) throw new Error("Failed to load static arena_bundle.json");
+  STATIC_MODE.bundle = await r.json();
+  return STATIC_MODE.bundle;
+}
+
+function _sAllSubs(b) { return [...b.submissions, ...STATIC_MODE.extraSubs]; }
+function _sIndexSubs(subs) {
+  const idx = {};
+  subs.forEach(s => { const k = `${s.chip_id}__${s.model_id}`; (idx[k] ||= []).push(s); });
+  Object.values(idx).forEach(arr => arr.sort((a,b) => (b.decode_tps - a.decode_tps) || ((TIER_PRI[b.verification_tier]||0) - (TIER_PRI[a.verification_tier]||0))));
+  return idx;
+}
+function _sComputeElo(decodeTps, tpsPerDollar, tier, chipId, oom) {
+  const votes = Number((STATIC_MODE.votes.vote_counts || {})[chipId] || 0);
+  if (oom || decodeTps <= 0) return [700, 40, votes];
+  const speedTerm = 145 * Math.log2(Math.max(decodeTps, 1) / 10);
+  const valueTerm = tpsPerDollar > 0 ? 34 * Math.log2(Math.max(tpsPerDollar, 0.25)) : 0;
+  const prior = Math.max(780, Math.min(1750, 1020 + speedTerm + valueTerm));
+  const delta = Number((STATIC_MODE.votes.elo_deltas || {})[chipId] || 0);
+  const baseCi = ({ lab_verified: 14, vendor_reported: 19, community_pr: 22 })[tier] || 32;
+  return [Math.round(prior + delta), Math.max(6, Math.round(baseCi / Math.sqrt(1 + votes / 4))), votes];
+}
+function _sBuildEntry(b, chip, model, cellSubs) {
+  const sInfo = b.sim_cells[`${chip.id}__${model.id}`];
+  const price = Number(chip.price_usd || 0), tdp = Number(chip.tdp_w || 0);
+  let decodeTps, tier, ttftMs, rssMb, powerW, bestRecipe, oom;
+  if (cellSubs && cellSubs.length) {
+    const best = cellSubs[0];
+    decodeTps = Number(Number(best.decode_tps).toFixed(2));
+    tier = best.verification_tier || "community_pr";
+    ttftMs = best.ttft_ms != null ? Number(Number(best.ttft_ms).toFixed(1)) : sInfo.ttft_ms;
+    rssMb = best.rss_mb != null ? Number(Number(best.rss_mb).toFixed(1)) : sInfo.rss_mb;
+    powerW = Number(best.power_w || tdp || 1);
+    bestRecipe = { id: best.id, engine: best.engine || "", quant: best.quant || "", techniques: best.techniques || [], author: best.author || "", model_reported: best.model_reported || model.name, parity: best.parity || "", date: best.date || "", repro_cmd: best.repro_cmd || "" };
+    oom = false;
+  } else {
+    decodeTps = sInfo.oom ? 0 : sInfo.sim_ar_tps;
+    tier = "sim_baseline";
+    ttftMs = sInfo.ttft_ms; rssMb = sInfo.rss_mb; powerW = tdp || 1; oom = sInfo.oom;
+    bestRecipe = { id: `sim_${chip.id}_${model.id}`, engine: "Roofline Sim (W4xA8 AR 理论基线)", quant: `W${model.weight_bits||4}A8_b${model.group_size||64}`, techniques: ["待实测悬赏", sInfo.bottleneck], author: "Hardware Arena (MAPE 2.0%)", model_reported: model.name, parity: "Analytical Baseline", date: "2026-12-06", repro_cmd: `python3 sim.py --chip ${chip.id} --model ${model.id}` };
+  }
+  const tpsPerDollar = price > 0 && decodeTps > 0 ? Number((decodeTps / price).toFixed(3)) : 0;
+  const tpsPerWatt = powerW > 0 && decodeTps > 0 ? Number((decodeTps / powerW).toFixed(3)) : 0;
+  const [elo, ci, votes] = _sComputeElo(decodeTps, tpsPerDollar, tier, chip.id, oom);
+  return {
+    chip_id: chip.id, model_id: model.id, model_name: model.name, chip, verification_tier: tier,
+    tier_label: TIER_LBL[tier] || tier, arena_elo: elo, elo_ci: ci, votes, decode_tps: decodeTps,
+    sim_ar_tps: sInfo.sim_ar_tps, sim_spec3_tps: sInfo.sim_spec3_tps, roofline_upper_tps: sInfo.sim_ar_upper_tps,
+    bottleneck: sInfo.bottleneck, ttft_ms: ttftMs, rss_mb: rssMb, oom, power_w: Number(powerW.toFixed(2)),
+    tps_per_dollar: tpsPerDollar, tps_per_watt: tpsPerWatt, recipe_count: (cellSubs || []).length, best_recipe: bestRecipe,
+  };
+}
+function _sPareto(entries) {
+  const valid = entries.filter(e => !e.oom && e.decode_tps > 0 && e.chip.price_usd > 0)
+    .sort((a,b) => (a.chip.price_usd - b.chip.price_usd) || (b.decode_tps - a.decode_tps));
+  const out = []; let maxT = -1;
+  valid.forEach(e => { if (e.decode_tps > maxT) { out.push(e.chip_id); maxT = e.decode_tps; } });
+  return out;
+}
+
+async function staticDispatch(url, opts) {
+  const b = await ensureStaticBundle();
+  const u = new URL(url, location.origin);
+  const path = u.pathname, qs = u.searchParams;
+  const subs = _sAllSubs(b), subIdx = _sIndexSubs(subs);
+  const chipMap = Object.fromEntries(b.chips.map(c => [c.id, c]));
+  const modelMap = Object.fromEntries(b.models.map(m => [m.id, m]));
+
+  if (path === "/api/arena/overview") {
+    const vChips = new Set(subs.map(s => s.chip_id));
+    const vCells = new Set(subs.map(s => `${s.chip_id}__${s.model_id}`));
+    const topSub = [...subs].sort((a,x) => x.decode_tps - a.decode_tps)[0] || null;
+    return {
+      stats: {
+        total_chips: b.chips.length, total_models: b.models.length, total_cells: b.chips.length * b.models.length,
+        total_submissions: subs.length, verified_chips_count: vChips.size, verified_cells_count: vCells.size,
+        total_votes: (STATIC_MODE.votes.votes || []).length,
+      },
+      vendors: b.vendors,
+      models: b.models.map(m => ({ ...m, submission_count: subs.filter(s => s.model_id === m.id).length })),
+      chips: b.chips,
+      top_submission: topSub,
+      recent_submissions: [...subs].sort((a,x) => String(x.date).localeCompare(String(a.date))).slice(0, 8),
+    };
+  }
+
+  if (path === "/api/arena/leaderboard") {
+    const modelId = qs.get("model_id") || "qwen25_15b";
+    const category = qs.get("category") || "overall";
+    const vendor = (qs.get("vendor") || "").toLowerCase();
+    const verifiedOnly = qs.get("verified_only") === "1";
+    const maxPrice = qs.get("max_price") ? Number(qs.get("max_price")) : null;
+    const qLow = (qs.get("q") || "").trim().toLowerCase();
+    const sortBy = qs.get("sort") || "arena_elo";
+
+    let entries = [];
+    if (modelId === "verified_all") {
+      Object.entries(subIdx).forEach(([k, arr]) => {
+        const [cid, mid] = k.split("__");
+        if (chipMap[cid] && modelMap[mid]) entries.push(_sBuildEntry(b, chipMap[cid], modelMap[mid], arr));
+      });
+    } else {
+      const m = modelMap[modelId] || b.models[0];
+      b.chips.forEach(c => entries.push(_sBuildEntry(b, c, m, subIdx[`${c.id}__${m.id}`] || [])));
+    }
+    entries = entries.filter(e => {
+      const c = e.chip;
+      if (category === "ultra_budget" && !(c.price_usd > 0 && c.price_usd <= 10)) return false;
+      if (category === "low_power" && !(c.tdp_w > 0 && c.tdp_w <= 5)) return false;
+      if (category === "mp_ready" && c.supply_status !== "MP") return false;
+      if (verifiedOnly && e.verification_tier === "sim_baseline") return false;
+      if (vendor && c.vendor.toLowerCase() !== vendor) return false;
+      if (maxPrice !== null && (c.price_usd <= 0 || c.price_usd > maxPrice)) return false;
+      if (qLow) {
+        const hay = `${c.id} ${c.name} ${c.vendor} ${e.model_name} ${e.best_recipe.engine} ${(e.best_recipe.techniques||[]).join(" ")}`.toLowerCase();
+        if (!hay.includes(qLow)) return false;
+      }
+      return true;
+    });
+    const cmpMap = {
+      arena_elo: (a,x) => (Number(!x.oom) - Number(!a.oom)) || (x.arena_elo - a.arena_elo) || (x.decode_tps - a.decode_tps),
+      tps_per_dollar: (a,x) => (Number(!x.oom) - Number(!a.oom)) || (x.tps_per_dollar - a.tps_per_dollar),
+      tps_per_watt: (a,x) => (Number(!x.oom) - Number(!a.oom)) || (x.tps_per_watt - a.tps_per_watt),
+      ttft_ms: (a,x) => (Number(a.oom) - Number(x.oom)) || (a.ttft_ms - x.ttft_ms),
+      price_usd: (a,x) => (Number(a.oom) - Number(x.oom)) || ((a.chip.price_usd || 1e9) - (x.chip.price_usd || 1e9)),
+      verified_first: (a,x) => ((TIER_PRI[x.verification_tier]||0) - (TIER_PRI[a.verification_tier]||0)) || (x.decode_tps - a.decode_tps),
+      decode_tps: (a,x) => (Number(!x.oom) - Number(!a.oom)) || (x.decode_tps - a.decode_tps),
+    };
+    entries.sort(cmpMap[sortBy] || cmpMap.arena_elo);
+    const pIds = _sPareto(entries), pSet = new Set(pIds);
+    entries.forEach((e, i) => { e.rank = i + 1; e.is_pareto = pSet.has(e.chip_id); });
+    return { model_id: modelId, count: entries.length, verified_count: entries.filter(e => e.verification_tier !== "sim_baseline").length, pareto_chip_ids: pIds, entries };
+  }
+
+  if (path === "/api/arena/cell") {
+    const cid = qs.get("chip_id"), mid = qs.get("model_id");
+    const chip = chipMap[cid], model = modelMap[mid];
+    if (!chip || !model) throw new Error("chip_or_model_not_found");
+    const recipes = [...(subIdx[`${cid}__${mid}`] || [])];
+    const sInfo = b.sim_cells[`${cid}__${mid}`];
+    const ladder = [...recipes].sort((a,x) => a.decode_tps - x.decode_tps);
+    const baseTps = ladder.length ? ladder[0].decode_tps : sInfo.sim_ar_tps;
+    ladder.forEach(x => { x.speedup_vs_base = baseTps > 0 ? Number((x.decode_tps / baseTps).toFixed(2)) : 1; });
+    return { chip, chip_full: chip.chip_full || {}, model, sim_breakdown: sInfo, recipes, ladder };
+  }
+
+  if (path === "/api/arena/matrix") {
+    const maxPrice = qs.get("max_price") ? Number(qs.get("max_price")) : null;
+    const vendor = (qs.get("vendor") || "").toLowerCase();
+    const verifiedOnly = qs.get("verified_only") === "1";
+    const vChips = new Set(subs.map(s => s.chip_id));
+    const rows = [];
+    b.chips.forEach(c => {
+      if (maxPrice !== null && (c.price_usd <= 0 || c.price_usd > maxPrice)) return;
+      if (vendor && c.vendor.toLowerCase() !== vendor) return;
+      if (verifiedOnly && !vChips.has(c.id)) return;
+      let vN = 0;
+      const cells = b.models.map(m => {
+        const cs = subIdx[`${c.id}__${m.id}`] || [];
+        const sInfo = b.sim_cells[`${c.id}__${m.id}`];
+        if (cs.length) { vN++; return { model_id: m.id, decode_tps: Number(cs[0].decode_tps.toFixed(1)), oom: false, verification_tier: cs[0].verification_tier, recipe_count: cs.length }; }
+        return { model_id: m.id, decode_tps: sInfo.oom ? 0 : Number(sInfo.sim_ar_tps.toFixed(1)), oom: sInfo.oom, verification_tier: "sim_baseline", recipe_count: 0 };
+      });
+      rows.push({ chip: c, verified_cells: vN, cells });
+    });
+    rows.sort((a,x) => ((a.verified_cells > 0 ? 0 : 1) - (x.verified_cells > 0 ? 0 : 1)) || ((a.chip.price_usd || 9999) - (x.chip.price_usd || 9999)));
+    return { models: b.models.map(m => ({ id: m.id, name: m.name, short: m.name.split(" (")[0] })), rows };
+  }
+
+  if (path === "/api/arena/compare") {
+    const ids = (qs.get("chips") || "").split(",").filter(Boolean);
+    const sel = ids.map(id => chipMap[id]).filter(Boolean).slice(0, 4);
+    const list = sel.length ? sel : ["rk3562", "rk3576", "rdk_s100", "cix_p1"].map(id => chipMap[id]).filter(Boolean);
+    const series = list.map(c => {
+      const perModel = {};
+      b.models.forEach(m => {
+        const e = _sBuildEntry(b, c, m, subIdx[`${c.id}__${m.id}`] || []);
+        perModel[m.id] = { decode_tps: e.decode_tps, verification_tier: e.verification_tier, oom: e.oom, ttft_ms: e.ttft_ms, tps_per_dollar: e.tps_per_dollar };
+      });
+      const refTps = (perModel.qwen25_15b && perModel.qwen25_15b.decode_tps) || 10;
+      const sup = c.supply_status === "MP" ? 95 : c.supply_status === "ES_Sample" ? 60 : 30;
+      return {
+        chip: c, per_model: perModel,
+        radar: {
+          speed: Math.min(100, Number((refTps * 2.2).toFixed(1))),
+          value: Math.min(100, Number(((refTps / Math.max(c.price_usd || 10, 1)) * 35).toFixed(1))),
+          efficiency: Math.min(100, Number(((refTps / Math.max(c.tdp_w || 5, 0.5)) * 18).toFixed(1))),
+          bandwidth: Math.min(100, Number(((c.mem_bw_eff_gbs || 5)).toFixed(1))),
+          maturity: sup,
+        },
+      };
+    });
+    return { models: b.models.map(m => ({ id: m.id, name: m.name.split(" (")[0] })), series };
+  }
+
+  if (path === "/api/arena/winrate") {
+    const mId = qs.get("model_id") === "verified_all" ? "qwen25_15b" : (qs.get("model_id") || "qwen25_15b");
+    const limit = Number(qs.get("limit") || 8);
+    const lb = await staticDispatch(`/api/arena/leaderboard?model_id=${encodeURIComponent(mId)}&sort=arena_elo`);
+    const valid = lb.entries.filter(e => !e.oom && e.decode_tps > 0);
+    const picked = [...valid.filter(e => e.verification_tier !== "sim_baseline"), ...valid.filter(e => e.verification_tier === "sim_baseline")].slice(0, limit);
+    picked.sort((a,x) => x.arena_elo - a.arena_elo);
+    const matrix = picked.map(a => picked.map(x => a.chip_id === x.chip_id ? null : Number((100 / (1 + Math.pow(10, (x.arena_elo - a.arena_elo) / 400))).toFixed(1))));
+    return { model_id: mId, chips: picked.map(e => ({ id: e.chip_id, name: e.chip.name, arena_elo: e.arena_elo, decode_tps: e.decode_tps, price_usd: e.chip.price_usd, verification_tier: e.verification_tier })), matrix };
+  }
+
+  if (path === "/api/arena/battle/match") {
+    const mId = qs.get("model_id") || "qwen25_15b";
+    const m = modelMap[mId] || b.models[0];
+    const pool = b.chips.map(c => _sBuildEntry(b, c, m, subIdx[`${c.id}__${m.id}`] || [])).filter(e => !e.oom && e.decode_tps > 0);
+    const byId = Object.fromEntries(pool.map(e => [e.chip_id, e]));
+    let a = byId[qs.get("chip_a")] || pool[Math.floor(Math.random() * pool.length)];
+    const others = pool.filter(e => e.chip_id !== a.chip_id);
+    let bb = byId[qs.get("chip_b")] || others[Math.floor(Math.random() * others.length)];
+    const matchId = "sm_" + Math.random().toString(36).slice(2, 10);
+    STATIC_MODE.matches[matchId] = { match_id: matchId, model_id: m.id, entry_a: a, entry_b: bb, voted: false };
+    return {
+      match_id: matchId, model_id: m.id, model_name: m.name, prompts: b.prompts,
+      blind_a: { label: "芯片 A (盲测隐藏)", ttft_ms: a.ttft_ms, decode_tps: a.decode_tps, verification_tier: a.verification_tier, tier_label: a.tier_label },
+      blind_b: { label: "芯片 B (盲测隐藏)", ttft_ms: bb.ttft_ms, decode_tps: bb.decode_tps, verification_tier: bb.verification_tier, tier_label: bb.tier_label },
+    };
+  }
+
+  if (path === "/api/arena/battle/vote") {
+    const body = JSON.parse(opts.body || "{}");
+    const match = STATIC_MODE.matches[body.match_id];
+    if (!match) throw new Error("match_not_found");
+    const a = match.entry_a, bb = match.entry_b, w = body.winner;
+    const expA = 1 / (1 + Math.pow(10, (bb.arena_elo - a.arena_elo) / 400));
+    const [sa, sb] = w === "A" ? [1,0] : w === "B" ? [0,1] : w === "tie" ? [0.5,0.5] : [0.35,0.35];
+    const dA = Number((24 * (sa - expA)).toFixed(1)), dB = Number((24 * (sb - (1 - expA))).toFixed(1));
+    if (!match.voted) {
+      STATIC_MODE.votes.elo_deltas[a.chip_id] = Number(((STATIC_MODE.votes.elo_deltas[a.chip_id] || 0) + dA).toFixed(1));
+      STATIC_MODE.votes.elo_deltas[bb.chip_id] = Number(((STATIC_MODE.votes.elo_deltas[bb.chip_id] || 0) + dB).toFixed(1));
+      STATIC_MODE.votes.vote_counts[a.chip_id] = (STATIC_MODE.votes.vote_counts[a.chip_id] || 0) + 1;
+      STATIC_MODE.votes.vote_counts[bb.chip_id] = (STATIC_MODE.votes.vote_counts[bb.chip_id] || 0) + 1;
+      STATIC_MODE.votes.votes.push({ match_id: match.match_id, winner: w, ts: new Date().toISOString() });
+      try { localStorage.setItem("ha_votes_v1", JSON.stringify(STATIC_MODE.votes)); } catch {}
+      match.voted = true;
+    }
+    return {
+      match_id: match.match_id, winner: w, total_votes: STATIC_MODE.votes.votes.length,
+      reveal_a: { ...a, elo_before: a.arena_elo, elo_after: Math.round(a.arena_elo + dA), elo_delta: dA },
+      reveal_b: { ...bb, elo_before: bb.arena_elo, elo_after: Math.round(bb.arena_elo + dB), elo_delta: dB },
+    };
+  }
+
+  if (path === "/api/arena/submit") {
+    const p = JSON.parse(opts.body || "{}");
+    const chip = chipMap[p.chip_id], model = modelMap[p.model_id];
+    if (!chip || !model) throw new Error("Unknown chip or model");
+    const tps = Number(p.decode_tps);
+    if (!tps || tps <= 0) throw new Error("decode_tps must be > 0");
+    const sInfo = b.sim_cells[`${chip.id}__${model.id}`];
+    const roof = Math.max(sInfo.sim_ar_upper_tps, 1);
+    const techs = String(p.techniques || "").split(",").map(x => x.trim()).filter(Boolean);
+    const hasSpec = [...techs, p.engine || ""].some(t => /spec|draft|mtp/i.test(t));
+    const ratio = Number((tps / roof).toFixed(2));
+    const warn = ratio > 2.5 && !hasSpec ? `Declared ${tps} tok/s is ${ratio}x Roofline ceiling (${roof} tok/s).` : "";
+    const sub = {
+      id: `sub_${chip.id}_${model.id}_${Math.random().toString(36).slice(2, 7)}`,
+      chip_id: chip.id, model_id: model.id, model_reported: model.name, verification_tier: "community_pr",
+      engine: p.engine, quant: p.quant || "Q4", techniques: techs.length ? techs : ["Community Acceleration"],
+      decode_tps: Number(tps.toFixed(2)), ttft_ms: p.ttft_ms ? Number(p.ttft_ms) : null, rss_mb: p.rss_mb ? Number(p.rss_mb) : null,
+      power_w: chip.tdp_w || 0, parity: p.parity || "Self-reported", author: p.author, repro_cmd: p.repro_cmd || "N/A",
+      code_url: p.code_url || "", date: new Date().toISOString().slice(0, 10), notes: p.notes || "", sanity_warning: warn,
+    };
+    STATIC_MODE.extraSubs.push(sub);
+    try { localStorage.setItem("ha_subs_v1", JSON.stringify(STATIC_MODE.extraSubs)); } catch {}
+    return { status: "accepted", submission: sub, roofline_upper_tps: roof, sanity_warning: warn };
+  }
+  throw new Error("Unsupported static route: " + path);
+}
+
 async function fetchJson(url, opts) {
-  const res = await fetch(url, opts);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-  return data;
+  if (STATIC_MODE.enabled) return staticDispatch(url, opts);
+  try {
+    const res = await fetch(url, opts);
+    if (res.status === 404 && url.startsWith("/api/arena/")) {
+      STATIC_MODE.enabled = true;
+      return staticDispatch(url, opts);
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  } catch (err) {
+    if (url.startsWith("/api/arena/")) {
+      STATIC_MODE.enabled = true;
+      return staticDispatch(url, opts);
+    }
+    throw err;
+  }
 }
 
 function switchView(viewName) {

@@ -4,6 +4,8 @@
 
 端侧芯片 × 小模型推理天梯榜、盲测实感对战与开源加速方案竞技场。
 
+🌐 **Live Web Demo (GitHub Pages)**: https://shiyao-huang.github.io/hardware-arena/
+
 ## Why Hardware Arena?
 
 Choosing an edge SoC for small LLMs (`0.3B–7B`) is notoriously opaque: marketing TOPS numbers rarely translate to real autoregressive decode speed, and NPU toolchains frequently fall back to CPU.
@@ -56,7 +58,7 @@ hardware-arena/
 ├── tests/
 │   └── test_arena.py          # Automated API & physics unit tests
 ├── CONTRIBUTING.md            # How to submit new chips or acceleration recipes
-└── LICENSE                    # MIT
+└── docs/                      # Static GitHub Pages build (shiyao-huang.github.io/hardware-arena)
 ```
 
 ## Contributing a Benchmark or Acceleration Recipe
@@ -65,4 +67,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the JSON schema, reproducibility requ
 
 ## License
 
-MIT
+All Rights Reserved. This repository is **not** licensed under MIT. Please contact the repository maintainers for licensing and commercial usage permissions.
