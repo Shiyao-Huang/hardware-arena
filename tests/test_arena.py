@@ -30,6 +30,18 @@ class TestHardwareArena(unittest.TestCase):
         for e in budget["entries"]:
             self.assertGreater(e["chip"]["price_usd"], 0)
             self.assertLessEqual(e["chip"]["price_usd"], 10.0)
+            self.assertIn("open_driver_score", e)
+            self.assertIn("dram_bw_util_pct", e)
+            self.assertIn("cpu_fallback", e)
+
+        # Verify CPU fallback detection on RDK X5 (vision BPU cannot run LLM)
+        rdk_x5 = next(e for e in lb["entries"] if e["chip_id"] == "rdk_x5")
+        self.assertTrue(rdk_x5["cpu_fallback"])
+        self.assertLess(rdk_x5["open_driver_score"], 70)
+
+        # Verify Open-Driver sorting works
+        open_lb = arena.get_leaderboard(model_id="qwen25_15b", sort_by="open_driver_score")
+        self.assertGreaterEqual(open_lb["entries"][0]["open_driver_score"], open_lb["entries"][-1]["open_driver_score"])
 
     def test_cell_ladder(self):
         cell = arena.get_cell_detail("rk3562", "edge_v23_03b_dualffn")

@@ -166,6 +166,7 @@ def _chip_brief(chip: Dict[str, Any]) -> Dict[str, Any]:
         "price_usd": float(chip.get("price_usd") or 0.0),
         "tdp_w": float(chip.get("tdp_w") or 0.0),
         "mem_bw_eff_gbs": float(chip.get("mem_bw_eff_gbs") or 0.0),
+        "accel_bw_eff_gbs": float(chip.get("accel_bw_eff_gbs") or chip.get("mem_bw_eff_gbs") or 0.0),
         "bw_measured": bool(chip.get("bw_measured", False)),
         "ram_gb_default": float(chip.get("ram_gb_default") or 0.0),
         "npu_tops_int8": float(chip.get("npu_tops_int8") or 0.0),
@@ -229,6 +230,42 @@ def get_overview() -> Dict[str, Any]:
     }
 
 
+def _compute_open_driver_metrics(chip: Dict[str, Any], best_recipe: Dict[str, Any], tier: str) -> Tuple[int, str, bool]:
+    """Compute transparent Open-Driver & Compiler Friction Score (0-100) and CPU-fallback flag."""
+    engine = (best_recipe.get("engine") or "").lower()
+    techs = " ".join(best_recipe.get("techniques") or []).lower()
+    usage = chip.get("usage") or {}
+    runtimes = " ".join(usage.get("supported_runtimes") or []).lower()
+    gotchas = " ".join(usage.get("gotchas") or []).lower()
+    npu_tops = float(chip.get("npu_tops_int8") or 0.0)
+
+    # Detect explicit CPU fallback on chips advertising an NPU (>=2 TOPS)
+    cpu_fallback = False
+    if npu_tops >= 2.0:
+        if "npu unsupported" in engine or "cpu fallback" in techs or "cpu full load" in engine or "cpu decode" in engine:
+            cpu_fallback = True
+        elif tier != "sim_baseline" and ("hobot_llamacpp" in engine or ("llama.cpp" in engine and "cpu" in engine and "npu" not in engine)):
+            cpu_fallback = True
+        elif tier == "sim_baseline" and ("does not support llm" in gotchas or "no llm" in gotchas or "falls back to cpu" in gotchas):
+            cpu_fallback = True
+
+    combined = f"{engine} {runtimes}"
+    if any(k in engine for k in ("llama.cpp", "custom c++ neon", "mlc-llm", "mlx", "opennpu", "executorch", "vulkan", "metal", "cuda", "mnn")):
+        score, label = 90, "Open Runtime"
+    elif any(k in combined for k in ("tpu-mlir", "llm-tpu", "rknn3", "oellm", "hobot_llamacpp", "iree", "openvino")):
+        score, label = 68, "Hybrid SDK"
+    elif any(k in combined for k in ("rknn", "ax-llm", "pulsar", "neuropilot", "allwinner", "hailo", "qnn", "cix")):
+        score, label = 45, "Closed Compiler"
+    else:
+        score, label = 60, "Standard"
+
+    if cpu_fallback:
+        score = max(15, score - 20)
+        label = "CPU Fallback"
+
+    return score, label, cpu_fallback
+
+
 def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Dict[str, Any]], vdata: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     s_info = _sim_summary(chip, model)
     price = float(chip.get("price_usd") or 0.0)
@@ -278,6 +315,11 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
     tps_per_dollar = round(decode_tps / price, 3) if price > 0 and decode_tps > 0 else 0.0
     tps_per_watt = round(decode_tps / power_w, 3) if power_w > 0 and decode_tps > 0 else 0.0
     sim_ratio = round(decode_tps / s_info["sim_ar_tps"], 2) if s_info["sim_ar_tps"] > 0 and decode_tps > 0 else 0.0
+    bw_host = max(float(chip.get("mem_bw_eff_gbs") or 1.0), 0.1)
+    bw_accel = max(float(chip.get("accel_bw_eff_gbs") or bw_host), bw_host)
+    eff_upper = s_info["sim_ar_upper_tps"] * (bw_accel / bw_host) if (bw_accel > bw_host * 1.3 and decode_tps > s_info["sim_ar_upper_tps"] * 1.8) else s_info["sim_ar_upper_tps"]
+    dram_bw_util_pct = round((decode_tps / eff_upper) * 100.0, 1) if eff_upper > 0 and decode_tps > 0 and not oom else 0.0
+    open_driver_score, open_driver_label, cpu_fallback = _compute_open_driver_metrics(chip, best_recipe, tier)
     elo_score, elo_ci, votes = _compute_elo(decode_tps, tps_per_dollar, tier, chip["id"], vdata, oom)
 
     return {
@@ -294,6 +336,10 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
         "sim_ar_tps": s_info["sim_ar_tps"],
         "sim_spec3_tps": s_info["sim_spec3_tps"],
         "roofline_upper_tps": s_info["sim_ar_upper_tps"],
+        "dram_bw_util_pct": dram_bw_util_pct,
+        "open_driver_score": open_driver_score,
+        "open_driver_label": open_driver_label,
+        "cpu_fallback": cpu_fallback,
         "sim_ratio": sim_ratio,
         "bottleneck": s_info["bottleneck"],
         "ttft_ms": ttft_ms,
@@ -388,6 +434,10 @@ def get_leaderboard(
     # Sort
     if sort_by == "arena_elo":
         filtered.sort(key=lambda e: (not e["oom"], e["arena_elo"], e["decode_tps"]), reverse=True)
+    elif sort_by == "open_driver_score":
+        filtered.sort(key=lambda e: (not e["oom"], e["open_driver_score"], e["decode_tps"]), reverse=True)
+    elif sort_by == "dram_bw_util_pct":
+        filtered.sort(key=lambda e: (not e["oom"], e["dram_bw_util_pct"], e["decode_tps"]), reverse=True)
     elif sort_by == "tps_per_dollar":
         filtered.sort(key=lambda e: (not e["oom"], e["tps_per_dollar"], e["decode_tps"]), reverse=True)
     elif sort_by == "tps_per_watt":
