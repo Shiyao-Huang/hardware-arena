@@ -8,18 +8,18 @@
 
 ## Why Hardware Arena?
 
-Choosing an edge SoC for small LLMs (`0.3B–7B`) is notoriously opaque: marketing TOPS numbers rarely translate to real autoregressive decode speed, and NPU toolchains frequently fall back to CPU.
+Choosing an edge SoC for small LLMs (`0.3B–35B MoE`) is notoriously opaque: marketing TOPS numbers rarely translate to real autoregressive decode speed, and NPU toolchains frequently fall back to CPU (especially on hybrid linear-attention architectures like `Qwen3.5 GatedDeltaNet`).
 
 **Hardware Arena** brings the **LMArena + Papers With Code** model to edge hardware:
 
-- **Arena Leaderboard (Elo ± 95% CI)**: Rank **55 edge SoCs & desktop accelerators** across **9 small LLMs** (`0.3B → 7B`), with category tabs (`Overall`, `≤$10 Ultra-Budget`, `≤5W Low-Power`, `MP Ready`) and strict separation between **Lab-Verified / Vendor-Reported / Community-PR** runs vs. **Roofline Theoretical Baselines** (calibrated to `2.00% MAPE` on live RK3562 hardware).
+- **Arena Leaderboard (Elo ± 95% CI)**: Rank **82 edge SoCs & desktop accelerators** across **15 benchmark models** spanning **4 model paradigms** — **Dense GQA** (`0.3B → 7B`, incl. `Qwen3-4B`), **Hybrid `GatedDeltaNet`** (`Qwen3.5-0.8B / 2B / 4B`), **Multimodal PLE** (`Gemma 4 E2B`), and **Sparse MoE + DeltaNet** (`Qwen3.5-35B-A3B`) — with category tabs (`Overall`, `≤$10 Ultra-Budget`, `≤5W Low-Power`, `MP Ready`) and strict separation between **Lab-Verified / Vendor-Reported / Community-PR** runs vs. **Roofline Theoretical Baselines** (calibrated to `2.00% MAPE` on live RK3562 hardware).
 - **Side-by-Side Blind Battle**: Hide chip identities and watch **Chip A vs Chip B** stream tokens live at their real physical TTFT and Decode tok/s. Vote on responsiveness to reveal hardware specs, price, SOTA recipe, and update live **Bradley-Terry Elo** ratings.
-- **Per-Cell Optimization Ladder**: Click any `(Chip, Model)` cell to inspect its full acceleration progression (e.g., `RK3562 × 0.3B`: `6.0 → 24.2 → 26.2 → 43.4 tok/s`, `7.23×` speedup breaking the `32.7 tok/s` AR bandwidth Roofline via lossless Spec3) with copyable reproduction commands.
+- **Per-Cell Optimization Ladder & Schema v2.0 Multi-Link Provenance**: Click any `(Chip, Model)` cell to inspect its full acceleration progression (e.g., `RK3562 × 0.3B`: `6.0 → 24.2 → 26.2 → 43.4 tok/s`, `7.23×` speedup via lossless Spec3; `Apple M6 × Qwen3.5-2B`: `57.64 → 63.89 → 85.59 → 100.55 tok/s` via Zero-Replay DeltaNet Tap + Bit-Exact MTP-4) with copyable reproduction commands, structured `bench_protocol` tags, `Qwen3.5 GatedDeltaNet` NPU readiness badges, and clickable multi-hub link pills (**ModelScope**, **HuggingFace**, **GitHub**, **Official Benchmarks**, **Modelers**, **Gitee**). See [db/SCHEMA.md](db/SCHEMA.md) for the full **Schema v2.0** provenance contract.
 - **Visual Analytics**:
   - **Pareto Frontier Scatter Plot** (Price / TDP / Bandwidth vs. Decode tok/s / Elo / `tok/s/$` / `tok/s/W`)
-  - **55 × 9 Full-Matrix Heatmap** (sticky header, OOM & verified indicators)
+  - **82 × 15 Full-Matrix Heatmap** (`1,230` cells; sticky header, MoE/RAM OOM & verified indicators)
   - **8 × 8 Pairwise Predicted Win-Rate Matrix** & **Multi-Chip 5-Axis Radar PK**
-- **Open Community Submissions**: Submit your own benchmark or acceleration kernel via the Web UI (`POST /api/arena/submit`) or PR to `db/arena_submissions.json` — automatically sanity-checked against the hardware Roofline ceiling.
+- **Open Community Submissions**: Submit your own benchmark or acceleration kernel via the Web UI (`POST /api/arena/submit`, with structured Code, ModelScope/Weights, and Official Benchmark URLs) or PR to `db/arena_submissions.json` — automatically sanity-checked against the hardware Roofline ceiling.
 
 ## Quickstart (Zero Dependencies)
 
@@ -50,10 +50,11 @@ hardware-arena/
 ├── web/
 │   └── arena.html             # Self-contained interactive UI + inline SVG visualizations
 ├── db/
-│   ├── chips.json             # 55 chips (specs, bandwidth, TDP, price, packaging, MP status, official URLs)
-│   ├── models.json            # 9 benchmark models (0.3B -> 7B)
+│   ├── SCHEMA.md              # Authoritative Schema v2.0 contract (LinkRef, paradigms, qwen35_npu_status)
+│   ├── chips.json             # 82 chips (specs, bandwidth, TDP, price, packaging, MP/NDA status, usage.links, qwen35_npu_status)
+│   ├── models.json            # 15 benchmark models across 4 paradigms (Dense GQA, Hybrid DeltaNet, Multimodal PLE, Sparse MoE)
 │   ├── calibration.json       # Live hardware Roofline calibration anchors
-│   ├── arena_submissions.json # Verified & community Chip x Model acceleration recipes
+│   ├── arena_submissions.json # Verified & community recipes (100% multi-link provenance + bench_protocol)
 │   └── arena_votes.json       # Pairwise Blind Battle votes & Elo deltas
 ├── tests/
 │   └── test_arena.py          # Automated API & physics unit tests

@@ -19,6 +19,7 @@ import random
 import tempfile
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
 
 import sim
 
@@ -69,6 +70,149 @@ TIER_LABELS = {
     "sim_baseline": "Roofline理论基线",
 }
 
+VALID_LINK_KINDS = (
+    "modelscope",
+    "huggingface",
+    "github",
+    "benchmark",
+    "docs",
+    "paper",
+    "modelers",
+    "gitee",
+)
+
+VALID_MODEL_PARADIGMS = (
+    "dense_gqa",
+    "hybrid_deltanet",
+    "multimodal_omni",
+    "sparse_moe_hybrid",
+)
+
+VALID_QWEN35_NPU_STATUSES = (
+    "verified_native",
+    "cpu_gpu_only",
+    "partial_constrained",
+    "unsupported",
+    "nda_unverified",
+)
+
+_LINK_KIND_DEFAULT_LABELS = {
+    "modelscope": "ModelScope",
+    "huggingface": "HuggingFace",
+    "github": "GitHub",
+    "benchmark": "Benchmark",
+    "docs": "Docs",
+    "paper": "Paper",
+    "modelers": "Modelers",
+    "gitee": "Gitee",
+}
+
+
+def _infer_link_kind(url: str) -> str:
+    parsed = urlparse(url)
+    host = (parsed.netloc or "").lower()
+    path_low = (parsed.path or "").lower()
+    if "modelscope.cn" in host:
+        return "modelscope"
+    if "huggingface.co" in host or host == "hf.co" or host.endswith(".hf.co"):
+        return "huggingface"
+    if "github.com" in host or "githubusercontent.com" in host:
+        if "benchmark" in path_low:
+            return "benchmark"
+        return "github"
+    if "modelers.cn" in host:
+        return "modelers"
+    if "gitee.com" in host:
+        return "gitee"
+    if "arxiv.org" in host or "openreview.net" in host:
+        return "paper"
+    if "benchmark" in path_low or "performance" in path_low:
+        return "benchmark"
+    return "docs"
+
+
+def normalize_links(raw_links: Any, fallback_url: str = "", default_label: str = "Source / Repo") -> List[Dict[str, str]]:
+    """Normalize structured LinkRef items + optional fallback URL, deduplicating by URL and rejecting non-http(s) URLs."""
+    out: List[Dict[str, str]] = []
+    seen = set()
+
+    def _add(item: Any, fallback_lbl: str = "") -> None:
+        if isinstance(item, str):
+            url = item.strip()
+            kind = ""
+            label = fallback_lbl
+        elif isinstance(item, dict):
+            url = str(item.get("url") or "").strip()
+            kind = str(item.get("kind") or "").strip().lower()
+            label = str(item.get("label") or "").strip() or fallback_lbl
+        else:
+            return
+        if not (url.startswith("https://") or url.startswith("http://")):
+            return
+        if url in seen:
+            return
+        if kind not in VALID_LINK_KINDS:
+            kind = _infer_link_kind(url)
+        if not label:
+            label = _LINK_KIND_DEFAULT_LABELS.get(kind, default_label)
+        seen.add(url)
+        out.append({"kind": kind, "label": label, "url": url})
+
+    if isinstance(raw_links, list):
+        for entry in raw_links:
+            _add(entry)
+    elif isinstance(raw_links, (dict, str)):
+        _add(raw_links)
+
+    fb = str(fallback_url or "").strip()
+    if fb:
+        _add(fb, fallback_lbl=default_label)
+
+    return out
+
+
+def _normalize_usage(raw_usage: Any) -> Dict[str, Any]:
+    if not isinstance(raw_usage, dict) or not raw_usage:
+        return {}
+    u = dict(raw_usage)
+    u["links"] = normalize_links(
+        u.get("links"),
+        fallback_url=str(u.get("sdk_repo") or ""),
+        default_label="SDK Repo",
+    )
+    return u
+
+
+def _normalize_model_brief(m: Dict[str, Any], submission_count: Optional[int] = None) -> Dict[str, Any]:
+    out: Dict[str, Any] = {
+        "id": m["id"],
+        "name": m["name"],
+        "short": m["name"].split(" (")[0],
+        "n_layers": m["n_layers"],
+        "d_model": m["d_model"],
+        "weight_bits": m.get("weight_bits", 4),
+        "paradigm": m.get("paradigm") or m.get("architecture") or "dense_gqa",
+        "family": m.get("family", ""),
+        "modalities": list(m.get("modalities") or ["text"]),
+        "total_params_b": m.get("total_params_b"),
+        "active_params_b": m.get("active_params_b"),
+        "links": normalize_links(m.get("links")),
+    }
+    if submission_count is not None:
+        out["submission_count"] = submission_count
+    return out
+
+
+def _normalize_submission_view(sub: Dict[str, Any]) -> Dict[str, Any]:
+    item = dict(sub)
+    links = normalize_links(item.get("links"), fallback_url=str(item.get("code_url") or ""), default_label="Source / Repo")
+    item["links"] = links
+    if not item.get("code_url") and links:
+        item["code_url"] = links[0]["url"]
+    if "bench_protocol" not in item:
+        item["bench_protocol"] = None
+    return item
+
 
 def load_arena_db() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
     chips = sim.load_json(DB_DIR / "chips.json")["chips"]
@@ -82,7 +226,7 @@ def load_arena_db() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Di
 
 def _save_submissions(subs: List[Dict[str, Any]]) -> None:
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "updated_at": datetime.date.today().isoformat(),
         "description": "Hardware Arena verified & community benchmark submissions (Chip x Model x Acceleration Recipe).",
         "submissions": subs,
@@ -176,7 +320,7 @@ def _chip_brief(chip: Dict[str, Any]) -> Dict[str, Any]:
         "mp_date": supply.get("mp_date", ""),
         "package_type": pkg.get("package_type", ""),
         "memory_architecture": pkg.get("memory_architecture", ""),
-        "usage": chip.get("usage") or {},
+        "usage": _normalize_usage(chip.get("usage")),
     }
 
 
@@ -214,14 +358,7 @@ def get_overview() -> Dict[str, Any]:
         },
         "vendors": vendors,
         "models": [
-            {
-                "id": m["id"],
-                "name": m["name"],
-                "n_layers": m["n_layers"],
-                "d_model": m["d_model"],
-                "weight_bits": m.get("weight_bits", 4),
-                "submission_count": sum(1 for s in subs if s["model_id"] == m["id"]),
-            }
+            _normalize_model_brief(m, submission_count=sum(1 for s in subs if s["model_id"] == m["id"]))
             for m in models
         ],
         "chips": [_chip_brief(c) for c in chips],
@@ -280,6 +417,8 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
         ttft_ms = round(float(best["ttft_ms"]), 1) if best.get("ttft_ms") is not None else s_info["ttft_ms"]
         rss_mb = round(float(best["rss_mb"]), 1) if best.get("rss_mb") is not None else s_info["rss_mb"]
         power_w = float(best.get("power_w") or tdp or 1.0)
+        best_links = normalize_links(best.get("links"), fallback_url=str(best.get("code_url") or ""), default_label="Source / Repo")
+        best_code_url = str(best.get("code_url") or "").strip() or (best_links[0]["url"] if best_links else "")
         best_recipe = {
             "id": best["id"],
             "engine": best.get("engine", ""),
@@ -290,7 +429,9 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
             "parity": best.get("parity", ""),
             "date": best.get("date", ""),
             "repro_cmd": best.get("repro_cmd", ""),
-            "code_url": best.get("code_url", ""),
+            "code_url": best_code_url,
+            "links": best_links,
+            "bench_protocol": best.get("bench_protocol") or None,
         }
         oom = False
     else:
@@ -307,8 +448,11 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
             "author": "edge-infer-sim (MAPE 2.0%)",
             "model_reported": model["name"],
             "parity": "Analytical Baseline",
-            "date": "2026-12-06",
+            "date": "2026-12-16",
             "repro_cmd": f"python3 sim.py --chip {chip['id']} --model {model['id']}",
+            "code_url": "",
+            "links": [],
+            "bench_protocol": None,
         }
         oom = s_info["oom"]
 
@@ -475,15 +619,22 @@ def get_cell_detail(chip_id: str, model_id: str) -> Dict[str, Any]:
     if not chip or not model:
         return {"error": "chip_or_model_not_found"}
 
-    cell_subs = [s for s in subs if s["chip_id"] == chip_id and s["model_id"] == model_id]
+    cell_subs = [_normalize_submission_view(s) for s in subs if s["chip_id"] == chip_id and s["model_id"] == model_id]
     cell_subs.sort(key=lambda x: float(x.get("decode_tps", 0.0)), reverse=True)
     s_info = _sim_summary(chip, model)
 
     # Optimization ladder ascending for progression chart (naive -> best)
-    ladder = sorted(cell_subs, key=lambda x: float(x.get("decode_tps", 0.0)))
+    ladder = [dict(s) for s in sorted(cell_subs, key=lambda x: float(x.get("decode_tps", 0.0)))]
     baseline_tps = float(ladder[0]["decode_tps"]) if ladder else s_info["sim_ar_tps"]
     for item in ladder:
         item["speedup_vs_base"] = round(float(item["decode_tps"]) / baseline_tps, 2) if baseline_tps > 0 else 1.0
+
+    norm_usage = _normalize_usage(chip.get("usage"))
+    model_view = dict(model)
+    model_view["paradigm"] = model.get("paradigm") or model.get("architecture") or "dense_gqa"
+    model_view["family"] = model.get("family", "")
+    model_view["modalities"] = list(model.get("modalities") or ["text"])
+    model_view["links"] = normalize_links(model.get("links"))
 
     return {
         "chip": _chip_brief(chip),
@@ -496,10 +647,10 @@ def get_cell_detail(chip_id: str, model_id: str) -> Dict[str, Any]:
             "notes": chip.get("notes", ""),
             "supply": chip.get("supply", {}),
             "packaging": chip.get("packaging", {}),
-            "usage": chip.get("usage") or {},
+            "usage": norm_usage,
         },
-        "usage": chip.get("usage") or {},
-        "model": model,
+        "usage": norm_usage,
+        "model": model_view,
         "sim_breakdown": s_info,
         "recipes": cell_subs,
         "ladder": ladder,
@@ -557,7 +708,7 @@ def get_matrix(max_price: Optional[float] = None, vendor: str = "", verified_onl
     rows.sort(key=lambda r: (0 if r["verified_cells"] > 0 else 1, r["chip"]["price_usd"]))
 
     return {
-        "models": [{"id": m["id"], "name": m["name"], "short": m["name"].split(" (")[0]} for m in models],
+        "models": [_normalize_model_brief(m) for m in models],
         "rows": rows,
     }
 
@@ -673,6 +824,35 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
     if ratio > 2.5 and not has_spec:
         sanity_warning = f"Declared {decode_tps} tok/s is {ratio}x the single-token Roofline ceiling ({roofline_upper} tok/s); marked for reproduction audit."
 
+    raw_links_input: List[Any] = []
+    if isinstance(payload.get("links"), list):
+        raw_links_input.extend(payload["links"])
+    elif isinstance(payload.get("links"), dict):
+        raw_links_input.append(payload["links"])
+    code_url_in = str(payload.get("code_url") or "").strip()
+    modelscope_url_in = str(payload.get("modelscope_url") or "").strip()
+    benchmark_url_in = str(payload.get("benchmark_url") or "").strip()
+    if code_url_in:
+        raw_links_input.append({"url": code_url_in, "label": "Code / Repo"})
+    if modelscope_url_in:
+        raw_links_input.append({"url": modelscope_url_in, "label": "ModelScope / Weights"})
+    if benchmark_url_in:
+        raw_links_input.append({"kind": "benchmark", "url": benchmark_url_in, "label": "Official Benchmark"})
+    norm_links = normalize_links(raw_links_input, fallback_url=code_url_in, default_label="Source / Repo")
+    primary_code_url = code_url_in if (code_url_in.startswith("https://") or code_url_in.startswith("http://")) else (norm_links[0]["url"] if norm_links else "")
+
+    raw_bp = payload.get("bench_protocol")
+    bench_protocol: Optional[Dict[str, Any]] = None
+    if isinstance(raw_bp, str) and raw_bp.strip():
+        try:
+            parsed_bp = json.loads(raw_bp)
+            if isinstance(parsed_bp, dict):
+                raw_bp = parsed_bp
+        except Exception:
+            raw_bp = None
+    if isinstance(raw_bp, dict) and raw_bp:
+        bench_protocol = {k: v for k, v in raw_bp.items() if v not in (None, "")}
+
     new_sub = {
         "id": f"sub_{chip_id}_{model_id}_{uuid.uuid4().hex[:6]}",
         "chip_id": chip_id,
@@ -689,12 +869,15 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         "parity": str(payload.get("parity") or "Self-reported").strip(),
         "author": author,
         "repro_cmd": repro_cmd or "N/A",
-        "code_url": str(payload.get("code_url") or "").strip(),
+        "code_url": primary_code_url,
+        "links": norm_links,
         "date": datetime.date.today().isoformat(),
         "notes": str(payload.get("notes") or "").strip(),
         "sanity_ratio": ratio,
         "sanity_warning": sanity_warning,
     }
+    if bench_protocol:
+        new_sub["bench_protocol"] = bench_protocol
 
     subs.append(new_sub)
     _save_submissions(subs)
@@ -705,6 +888,9 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         "roofline_upper_tps": roofline_upper,
         "sanity_warning": sanity_warning,
     }
+
+
+submit_benchmark = submit_recipe
 
 
 def create_battle_match(

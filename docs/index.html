@@ -507,6 +507,43 @@
   .usage-gotchas li { margin-bottom: 3px; }
   .recipe-link { color: var(--blue); text-decoration: none; font-weight: 600; }
   .recipe-link:hover { text-decoration: underline; }
+  .link-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
+  .link-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; text-decoration: none; border: 1px solid var(--border);
+    background: var(--surface-subtle); color: var(--ink-2); transition: opacity .12s, transform .1s;
+    line-height: 1.4;
+  }
+  .link-pill:hover { opacity: 0.85; transform: translateY(-0.5px); text-decoration: none; }
+  .link-pill .lk-k { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0.78; }
+  .link-pill.lk-modelscope { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-bd); }
+  .link-pill.lk-huggingface { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+  .link-pill.lk-github { background: var(--surface-subtle); color: var(--ink); border-color: var(--border-strong); }
+  .link-pill.lk-benchmark { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+  .link-pill.lk-docs, .link-pill.lk-modelers { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+  .link-pill.lk-paper, .link-pill.lk-gitee { background: var(--rose-bg); color: var(--rose); border-color: var(--border); }
+  .paradigm-pill {
+    display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; border: 1px solid var(--border);
+    background: var(--surface-subtle); color: var(--ink-2); vertical-align: middle;
+  }
+  .paradigm-pill.p-hybrid_deltanet { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-bd); }
+  .paradigm-pill.p-multimodal_omni { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+  .paradigm-pill.p-sparse_moe_hybrid { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+  .q35-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; border: 1px solid var(--border);
+  }
+  .q35-badge.q-verified_native { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+  .q35-badge.q-cpu_gpu_only { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+  .q35-badge.q-partial_constrained { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+  .q35-badge.q-unsupported { background: var(--rose-bg); color: var(--rose); border-color: var(--border); }
+  .q35-badge.q-nda_unverified { background: var(--surface-subtle); color: var(--muted); border-color: var(--border); }
+  .proto-pill {
+    display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-family: var(--mono);
+    background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); margin: 2px 3px 0 0;
+  }
+  .sb-tag { font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 4px; margin-left: 4px; background: var(--surface-subtle); color: var(--muted); border: 1px solid var(--border); }
 
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(3px);
@@ -590,7 +627,7 @@
       <button class="btn btn-sm" style="flex:1;" onclick="toggleTheme()" id="theme-btn">Dark</button>
       <a class="btn btn-sm" style="flex:1;" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
-    <div class="sb-footer-meta" style="font-size:11px;color:var(--muted-2);text-align:center;" id="sb-meta">55 Chips · 9 Models · 2.0% MAPE</div>
+    <div class="sb-footer-meta" style="font-size:11px;color:var(--muted-2);text-align:center;" id="sb-meta">82 Chips · 15 Models · 2.0% MAPE</div>
   </div>
 </aside>
 
@@ -605,7 +642,7 @@
           <h1 id="lb-title">Hardware Arena Leaderboard</h1>
           <div class="lb-hero-meta" id="lb-meta">
             <span>Last updated Dec 2026</span><span class="meta-sep">·</span>
-            <span id="meta-chips">55 Chips</span><span class="meta-sep">·</span>
+            <span id="meta-chips">82 Chips</span><span class="meta-sep">·</span>
             <span id="meta-subs">80 Verified Runs</span><span class="meta-sep">·</span>
             <span id="meta-votes">0 Arena Votes</span>
           </div>
@@ -775,7 +812,7 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title">55 Chips × 9 Models Decode Matrix (tok/s)</div>
+          <div class="card-title" id="heatmap-title">82 Chips × 15 Models Decode Matrix (tok/s)</div>
           <div class="card-sub">Corner dot + dark border = verified hardware measurement. Click any cell for its optimization ladder.</div>
         </div>
         <div style="display:flex;gap:5px;font-size:11px;font-weight:700;">
@@ -807,7 +844,7 @@
       <div class="card-head">
         <div>
           <div class="card-title">Multi-Chip Head-to-Head Compare</div>
-          <div class="card-sub">Compare up to 4 chips across all 9 models (0.3B → 7B) and 5 capability dimensions.</div>
+          <div class="card-sub" id="compare-sub">Compare up to 4 chips across all 15 models (0.3B → 35B MoE) and 5 capability dimensions.</div>
         </div>
       </div>
       <div class="compare-picker" id="compare-picker"></div>
@@ -930,6 +967,8 @@
         <div class="form-field full"><label>Repro Command</label><input class="input mono" name="repro_cmd" placeholder="./llama-bench -m model-q4.gguf -t 4 -p 64 -n 128" /></div>
         <div class="form-field"><label>Parity / Quality</label><input class="input" name="parity" value="Greedy token parity verified" /></div>
         <div class="form-field"><label>Code / PR URL</label><input class="input" name="code_url" placeholder="https://github.com/..." /></div>
+        <div class="form-field"><label>ModelScope / Weight Repo URL</label><input class="input" name="modelscope_url" placeholder="https://modelscope.cn/models/..." /></div>
+        <div class="form-field"><label>Official Benchmark / Docs URL</label><input class="input" name="benchmark_url" placeholder="https://..." /></div>
         <div class="form-field full"><label>Notes</label><input class="input" name="notes" placeholder="Board rev, OS kernel, governor, temp" /></div>
         <div class="form-field full" id="submit-feedback" style="font-size:12.5px;"></div>
         <div class="form-field full" style="flex-direction:row;justify-content:flex-end;gap:8px;">
@@ -976,6 +1015,102 @@ function tierBadge(tier) {
   };
   const [cls, txt] = map[tier] || ["pill-sim", tier];
   return `<span class="pill ${cls}"><span class="dot"></span>${txt}</span>`;
+}
+const VALID_LINK_KINDS = new Set(["modelscope", "huggingface", "github", "benchmark", "docs", "paper", "modelers", "gitee"]);
+const LINK_KIND_TAG = {
+  modelscope: "MS", huggingface: "HF", github: "GH", benchmark: "Bench",
+  docs: "Docs", paper: "Paper", modelers: "Modelers", gitee: "Gitee",
+};
+const LINK_KIND_DEFAULT_LBL = {
+  modelscope: "ModelScope", huggingface: "HuggingFace", github: "GitHub", benchmark: "Benchmark",
+  docs: "Docs", paper: "Paper", modelers: "Modelers", gitee: "Gitee",
+};
+function inferLinkKind(url) {
+  try {
+    const u = new URL(url);
+    const host = (u.hostname || "").toLowerCase();
+    const path = (u.pathname || "").toLowerCase();
+    if (host.includes("modelscope.cn")) return "modelscope";
+    if (host.includes("huggingface.co") || host === "hf.co" || host.endsWith(".hf.co")) return "huggingface";
+    if (host.includes("github.com") || host.includes("githubusercontent.com")) return path.includes("benchmark") ? "benchmark" : "github";
+    if (host.includes("modelers.cn")) return "modelers";
+    if (host.includes("gitee.com")) return "gitee";
+    if (host.includes("arxiv.org") || host.includes("openreview.net")) return "paper";
+    if (path.includes("benchmark") || path.includes("performance")) return "benchmark";
+  } catch {}
+  return "docs";
+}
+function normalizeLinks(rawLinks, fallbackUrl = "", defaultLabel = "Source / Repo") {
+  const out = [];
+  const seen = new Set();
+  const add = (item, fbLbl = "") => {
+    let url = "", kind = "", label = fbLbl;
+    if (typeof item === "string") {
+      url = item.trim();
+    } else if (item && typeof item === "object") {
+      url = String(item.url || "").trim();
+      kind = String(item.kind || "").trim().toLowerCase();
+      label = String(item.label || "").trim() || fbLbl;
+    } else {
+      return;
+    }
+    if (!/^https?:\/\//i.test(url) || seen.has(url)) return;
+    if (!VALID_LINK_KINDS.has(kind)) kind = inferLinkKind(url);
+    if (!label) label = LINK_KIND_DEFAULT_LBL[kind] || defaultLabel;
+    seen.add(url);
+    out.push({ kind, label, url });
+  };
+  if (Array.isArray(rawLinks)) rawLinks.forEach(x => add(x));
+  else if (rawLinks) add(rawLinks);
+  if (fallbackUrl) add(fallbackUrl, defaultLabel);
+  return out;
+}
+function renderLinkPills(links) {
+  const arr = normalizeLinks(links);
+  if (!arr.length) return "";
+  return `<div class="link-pills">${arr.map(l => `<a class="link-pill lk-${esc(l.kind)}" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="lk-k">${esc(LINK_KIND_TAG[l.kind] || l.kind)}</span>${esc(l.label)} ↗</a>`).join("")}</div>`;
+}
+function paradigmBadge(paradigm) {
+  const p = String(paradigm || "dense_gqa");
+  const map = {
+    dense_gqa: "Dense GQA",
+    hybrid_deltanet: "Hybrid DeltaNet",
+    hybrid_gated_deltanet: "Hybrid DeltaNet",
+    multimodal_omni: "Multimodal PLE",
+    multimodal_ple: "Multimodal PLE",
+    sparse_moe_hybrid: "Sparse MoE",
+  };
+  const clsKey = p === "hybrid_gated_deltanet" ? "hybrid_deltanet" : p === "multimodal_ple" ? "multimodal_omni" : p;
+  return `<span class="paradigm-pill p-${esc(clsKey)}">${esc(map[p] || p)}</span>`;
+}
+function paradigmShortTag(paradigm) {
+  const p = String(paradigm || "");
+  if (p === "hybrid_deltanet" || p === "hybrid_gated_deltanet") return `<span class="sb-tag">GDN</span>`;
+  if (p === "multimodal_omni" || p === "multimodal_ple") return `<span class="sb-tag">MM</span>`;
+  if (p === "sparse_moe_hybrid") return `<span class="sb-tag">MoE</span>`;
+  return "";
+}
+function qwen35StatusBadge(status) {
+  if (!status) return "";
+  const map = {
+    verified_native: "Qwen3.5 GatedDeltaNet: Native NPU ✓",
+    cpu_gpu_only: "Qwen3.5 GatedDeltaNet: CPU / GPU Only",
+    partial_constrained: "Qwen3.5 GatedDeltaNet: Partial / Constrained",
+    unsupported: "Qwen3.5 GatedDeltaNet: NPU Unsupported",
+    nda_unverified: "Qwen3.5 GatedDeltaNet: NDA / Unverified",
+  };
+  return `<span class="q35-badge q-${esc(status)}">${esc(map[status] || `Qwen3.5: ${status}`)}</span>`;
+}
+function formatBenchProtocol(bp) {
+  if (!bp || typeof bp !== "object") return "";
+  const parts = [];
+  if (bp.prompt_tokens != null && bp.gen_tokens != null) parts.push(`${bp.prompt_tokens} in / ${bp.gen_tokens} out`);
+  else if (bp.prompt_tokens != null) parts.push(`p${bp.prompt_tokens}`);
+  if (bp.ctx_len != null) parts.push(`ctx ${bp.ctx_len}`);
+  if (bp.batch_size != null && bp.batch_size > 1) parts.push(`bs ${bp.batch_size}`);
+  if (bp.speculative) parts.push("Spec/MTP");
+  if (!parts.length) return "";
+  return `<span class="proto-pill">${esc(parts.join(" · "))}</span>`;
 }
 function copyCmd(btn) {
   const txt = btn.getAttribute("data-cmd") || "";
@@ -1071,13 +1206,15 @@ function _sBuildEntry(b, chip, model, cellSubs) {
     ttftMs = best.ttft_ms != null ? Number(Number(best.ttft_ms).toFixed(1)) : sInfo.ttft_ms;
     rssMb = best.rss_mb != null ? Number(Number(best.rss_mb).toFixed(1)) : sInfo.rss_mb;
     powerW = Number(best.power_w || tdp || 1);
-    bestRecipe = { id: best.id, engine: best.engine || "", quant: best.quant || "", techniques: best.techniques || [], author: best.author || "", model_reported: best.model_reported || model.name, parity: best.parity || "", date: best.date || "", repro_cmd: best.repro_cmd || "", code_url: best.code_url || "" };
+    const bestLinks = normalizeLinks(best.links, best.code_url || "", "Source / Repo");
+    const bestCodeUrl = (best.code_url || "").trim() || (bestLinks.length ? bestLinks[0].url : "");
+    bestRecipe = { id: best.id, engine: best.engine || "", quant: best.quant || "", techniques: best.techniques || [], author: best.author || "", model_reported: best.model_reported || model.name, parity: best.parity || "", date: best.date || "", repro_cmd: best.repro_cmd || "", code_url: bestCodeUrl, links: bestLinks, bench_protocol: best.bench_protocol || null };
     oom = false;
   } else {
     decodeTps = sInfo.oom ? 0 : sInfo.sim_ar_tps;
     tier = "sim_baseline";
     ttftMs = sInfo.ttft_ms; rssMb = sInfo.rss_mb; powerW = tdp || 1; oom = sInfo.oom;
-    bestRecipe = { id: `sim_${chip.id}_${model.id}`, engine: "Roofline Sim (W4xA8 AR)", quant: `W${model.weight_bits||4}A8_b${model.group_size||64}`, techniques: ["Open Bounty", sInfo.bottleneck], author: "Hardware Arena", model_reported: model.name, parity: "Analytical Baseline", date: "2026-12-06", repro_cmd: `python3 sim.py --chip ${chip.id} --model ${model.id}` };
+    bestRecipe = { id: `sim_${chip.id}_${model.id}`, engine: "Roofline Sim (W4xA8 AR)", quant: `W${model.weight_bits||4}A8_b${model.group_size||64}`, techniques: ["Open Bounty", sInfo.bottleneck], author: "Hardware Arena", model_reported: model.name, parity: "Analytical Baseline", date: "2026-12-16", repro_cmd: `python3 sim.py --chip ${chip.id} --model ${model.id}`, code_url: "", links: [], bench_protocol: null };
   }
   const tpsPerDollar = price > 0 && decodeTps > 0 ? Number((decodeTps / price).toFixed(3)) : 0;
   const tpsPerWatt = powerW > 0 && decodeTps > 0 ? Number((decodeTps / powerW).toFixed(3)) : 0;
@@ -1177,12 +1314,18 @@ async function staticDispatch(url, opts) {
     const cid = qs.get("chip_id"), mid = qs.get("model_id");
     const chip = chipMap[cid], model = modelMap[mid];
     if (!chip || !model) throw new Error("chip_or_model_not_found");
-    const recipes = [...(subIdx[`${cid}__${mid}`] || [])];
+    const recipes = (subIdx[`${cid}__${mid}`] || []).map(r => {
+      const links = normalizeLinks(r.links, r.code_url || "", "Source / Repo");
+      return { ...r, links, code_url: (r.code_url || "").trim() || (links[0]?.url || ""), bench_protocol: r.bench_protocol || null };
+    });
     const sInfo = b.sim_cells[`${cid}__${mid}`];
-    const ladder = [...recipes].sort((a,x) => a.decode_tps - x.decode_tps);
+    const ladder = [...recipes].sort((a,x) => a.decode_tps - x.decode_tps).map(x => ({ ...x }));
     const baseTps = ladder.length ? ladder[0].decode_tps : sInfo.sim_ar_tps;
     ladder.forEach(x => { x.speedup_vs_base = baseTps > 0 ? Number((x.decode_tps / baseTps).toFixed(2)) : 1; });
-    return { chip, chip_full: chip.chip_full || {}, usage: chip.usage || (chip.chip_full && chip.chip_full.usage) || {}, model, sim_breakdown: sInfo, recipes, ladder };
+    const rawUsage = chip.usage || (chip.chip_full && chip.chip_full.usage) || {};
+    const usage = Object.keys(rawUsage).length ? { ...rawUsage, links: normalizeLinks(rawUsage.links, rawUsage.sdk_repo || "", "SDK Repo") } : {};
+    const modelView = { ...model, paradigm: model.paradigm || model.architecture || "dense_gqa", modalities: model.modalities || ["text"], links: normalizeLinks(model.links) };
+    return { chip, chip_full: chip.chip_full || {}, usage, model: modelView, sim_breakdown: sInfo, recipes, ladder };
   }
   if (path === "/api/arena/matrix") {
     const rows = [];
@@ -1197,7 +1340,7 @@ async function staticDispatch(url, opts) {
       rows.push({ chip: c, verified_cells: vN, cells });
     });
     rows.sort((a,x) => ((a.verified_cells > 0 ? 0 : 1) - (x.verified_cells > 0 ? 0 : 1)) || ((a.chip.price_usd || 9999) - (x.chip.price_usd || 9999)));
-    return { models: b.models.map(m => ({ id: m.id, name: m.name, short: m.name.split(" (")[0] })), rows };
+    return { models: b.models.map(m => ({ id: m.id, name: m.name, short: m.name.split(" (")[0], paradigm: m.paradigm || m.architecture || "dense_gqa", modalities: m.modalities || ["text"], total_params_b: m.total_params_b, active_params_b: m.active_params_b, links: normalizeLinks(m.links) })), rows };
   }
   if (path === "/api/arena/compare") {
     const ids = (qs.get("chips") || "").split(",").filter(Boolean);
@@ -1285,13 +1428,21 @@ async function staticDispatch(url, opts) {
     const hasSpec = [...techs, p.engine || ""].some(t => /spec|draft|mtp/i.test(t));
     const ratio = Number((tps / roof).toFixed(2));
     const warn = ratio > 2.5 && !hasSpec ? `Declared ${tps} tok/s is ${ratio}x Roofline ceiling (${roof} tok/s).` : "";
+    const rawLinks = [];
+    if (Array.isArray(p.links)) rawLinks.push(...p.links);
+    if (p.code_url) rawLinks.push({ url: p.code_url, label: "Code / Repo" });
+    if (p.modelscope_url) rawLinks.push({ url: p.modelscope_url, label: "ModelScope / Weights" });
+    if (p.benchmark_url) rawLinks.push({ kind: "benchmark", url: p.benchmark_url, label: "Official Benchmark" });
+    const normLinks = normalizeLinks(rawLinks, p.code_url || "", "Source / Repo");
+    const primaryUrl = /^https?:\/\//i.test(String(p.code_url || "").trim()) ? String(p.code_url).trim() : (normLinks[0]?.url || "");
     const sub = {
       id: `sub_${chip.id}_${model.id}_${Math.random().toString(36).slice(2, 7)}`,
       chip_id: chip.id, model_id: model.id, model_reported: model.name, verification_tier: "community_pr",
       engine: p.engine, quant: p.quant || "Q4", techniques: techs.length ? techs : ["Community"],
       decode_tps: Number(tps.toFixed(2)), ttft_ms: p.ttft_ms ? Number(p.ttft_ms) : null, rss_mb: p.rss_mb ? Number(p.rss_mb) : null,
       power_w: chip.tdp_w || 0, parity: p.parity || "Self-reported", author: p.author, repro_cmd: p.repro_cmd || "N/A",
-      code_url: p.code_url || "", date: new Date().toISOString().slice(0, 10), notes: p.notes || "", sanity_warning: warn,
+      code_url: primaryUrl, links: normLinks, bench_protocol: p.bench_protocol || null,
+      date: new Date().toISOString().slice(0, 10), notes: p.notes || "", sanity_warning: warn,
     };
     STATIC_MODE.extraSubs.push(sub);
     try { localStorage.setItem("ha_subs_v1", JSON.stringify(STATIC_MODE.extraSubs)); } catch {}
@@ -1342,12 +1493,17 @@ function renderSidebarAndMeta() {
   document.getElementById("meta-subs").textContent = `${st.total_submissions} Verified Runs`;
   document.getElementById("meta-votes").textContent = `${st.total_votes ?? 0} Arena Votes`;
   document.getElementById("sb-meta").textContent = `${st.total_chips} Chips · ${st.total_models} Models · 2.0% MAPE`;
+  const hmTitle = document.getElementById("heatmap-title");
+  if (hmTitle) hmTitle.textContent = `${st.total_chips} Chips × ${st.total_models} Models Decode Matrix (tok/s)`;
+  const cmpSub = document.getElementById("compare-sub");
+  if (cmpSub) cmpSub.textContent = `Compare up to 4 chips across all ${st.total_models} models (0.3B → 35B MoE) and 5 capability dimensions.`;
 
   const wrap = document.getElementById("sb-models");
   const allBtn = `<button class="sb-model-btn ${STATE.modelId === "verified_all" ? "active" : ""}" data-model="verified_all"><span>All Verified</span><span class="sb-cnt">${st.verified_cells_count}</span></button>`;
   const mBtns = STATE.overview.models.map(m => {
     const cnt = m.submission_count > 0 ? `<span class="sb-cnt">${m.submission_count}</span>` : "";
-    return `<button class="sb-model-btn ${STATE.modelId === m.id ? "active" : ""}" data-model="${m.id}"><span>${esc(shortModelName(m.name))}</span>${cnt}</button>`;
+    const pTag = paradigmShortTag(m.paradigm || m.architecture);
+    return `<button class="sb-model-btn ${STATE.modelId === m.id ? "active" : ""}" data-model="${m.id}"><span>${esc(shortModelName(m.name))}${pTag}</span>${cnt}</button>`;
   }).join("");
   wrap.innerHTML = allBtn + mBtns;
   wrap.querySelectorAll(".sb-model-btn").forEach(btn => {
@@ -1776,7 +1932,15 @@ async function loadCompare() {
       const val = s.per_model[m.id]?.decode_tps || 0, bh = (val / maxVal) * ih;
       html += `<rect x="${gx + si * barW}" y="${pad.t + ih - bh}" width="${barW-2}" height="${bh}" rx="3" fill="${COMPARE_COLORS[si]}" opacity="0.9"><title>${esc(s.chip.name)}: ${val} tok/s</title></rect>`;
     });
-    const lbl = shortModelName(m.name).replace("Edge-v2.3 0.3B","Edge-0.3B").replace("Qwen2.5-","Q2.5-").replace("Qwen3-","Q3-").replace("Llama-3.2-","L3.2-").replace("SmolLM2-","Smol-");
+    const lbl = shortModelName(m.name)
+      .replace("Edge-v2.3 0.3B", "Edge-0.3B")
+      .replace("Qwen3.5-35B-A3B", "Q3.5-35B")
+      .replace("Qwen3.5-", "Q3.5-")
+      .replace("Qwen2.5-", "Q2.5-")
+      .replace("Qwen3-", "Q3-")
+      .replace("Gemma 4 ", "G4-")
+      .replace("Llama-3.2-", "L3.2-")
+      .replace("SmolLM2-", "Smol-");
     html += `<text x="${pad.l + mi * groupW + groupW/2}" y="${H - pad.b + 18}" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">${esc(lbl)}</text>`;
   });
   svg.innerHTML = html;
@@ -1807,8 +1971,14 @@ async function loadCompare() {
 async function openCellDrawer(chipId, modelId) {
   const data = await fetchJson(`/api/arena/cell?chip_id=${encodeURIComponent(chipId)}&model_id=${encodeURIComponent(modelId)}`);
   const c = data.chip, m = data.model, simB = data.sim_breakdown;
-  document.getElementById("drawer-title").textContent = `${c.name} × ${shortModelName(m.name)}`;
-  document.getElementById("drawer-sub").innerHTML = `${esc(c.vendor)} · ${priceFmt(c.price_usd)} · ${c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s ${c.official_url ? `· <a style="color:var(--blue);text-decoration:none;" href="${esc(c.official_url)}" target="_blank">Official Spec ↗</a>` : ""}`;
+  document.getElementById("drawer-title").innerHTML = `${esc(c.name)} × ${esc(shortModelName(m.name))} ${paradigmBadge(m.paradigm || m.architecture)}`;
+  const paramMeta = m.total_params_b != null
+    ? (m.active_params_b != null && m.active_params_b !== m.total_params_b
+        ? ` · ${m.total_params_b}B total / ${m.active_params_b}B active`
+        : ` · ${m.total_params_b}B`)
+    : "";
+  const modelLinkPills = renderLinkPills(normalizeLinks(m.links));
+  document.getElementById("drawer-sub").innerHTML = `${esc(c.vendor)} · ${priceFmt(c.price_usd)} · ${c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s${esc(paramMeta)} ${c.official_url ? `· <a style="color:var(--blue);text-decoration:none;" href="${esc(c.official_url)}" target="_blank" rel="noopener">Official Spec ↗</a>` : ""}${modelLinkPills}`;
 
   const ladderItems = data.ladder.length
     ? data.ladder.map(r => ({ label: r.engine, tps: r.decode_tps, tier: r.verification_tier, speedup: r.speedup_vs_base }))
@@ -1834,9 +2004,8 @@ async function openCellDrawer(chipId, modelId) {
 
   const recipesHtml = data.recipes.length
     ? data.recipes.map((r, idx) => {
-        const codeLink = r.code_url && /^https?:\/\//i.test(r.code_url)
-          ? ` · <a class="recipe-link" href="${esc(r.code_url)}" target="_blank" rel="noopener">Source / Repo ↗</a>`
-          : "";
+        const recLinksHtml = renderLinkPills(normalizeLinks(r.links, r.code_url || "", "Source / Repo"));
+        const protoHtml = formatBenchProtocol(r.bench_protocol);
         return `
         <div class="recipe-card ${idx === 0 ? "top1" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1847,8 +2016,9 @@ async function openCellDrawer(chipId, modelId) {
             </div>
             <div class="mono" style="font-size:17px;font-weight:800;color:var(--emerald);">${r.decode_tps} <span style="font-size:11px;color:var(--muted);">tok/s</span></div>
           </div>
-          <div style="margin-top:6px;"><span class="tag-pill">${esc(r.quant)}</span>${(r.techniques||[]).map(t=>`<span class="tag-pill">${esc(t)}</span>`).join("")}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:6px;">By <b>${esc(r.author)}</b> · ${esc(r.date)} · ${esc(r.parity || "Verified")}${codeLink}</div>
+          <div style="margin-top:6px;"><span class="tag-pill">${esc(r.quant)}</span>${protoHtml}${(r.techniques||[]).map(t=>`<span class="tag-pill">${esc(t)}</span>`).join("")}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">By <b>${esc(r.author)}</b> · ${esc(r.date)} · ${esc(r.parity || "Verified")}</div>
+          ${recLinksHtml}
           ${r.notes ? `<div style="font-size:12.5px;color:var(--ink-2);margin-top:5px;">${esc(r.notes)}</div>` : ""}
           <div class="code-box"><code>${esc(r.repro_cmd || "N/A")}</code><button type="button" class="btn btn-sm" style="padding:2px 9px;" data-cmd="${esc(r.repro_cmd || "")}" onclick="copyCmd(this)">Copy</button></div>
         </div>
@@ -1862,19 +2032,18 @@ async function openCellDrawer(chipId, modelId) {
 
   const u = (data.usage && Object.keys(data.usage).length ? data.usage : c.usage) || {};
   const hasUsage = Boolean(u.sdk_name || u.sdk_repo || (u.supported_runtimes && u.supported_runtimes.length));
-  const sdkRepoLink = u.sdk_repo && /^https?:\/\//i.test(u.sdk_repo)
-    ? `<a class="btn btn-sm" href="${esc(u.sdk_repo)}" target="_blank" rel="noopener">SDK Repo ↗</a>`
-    : "";
+  const usageLinksHtml = renderLinkPills(normalizeLinks(u.links, u.sdk_repo || "", "SDK Repo"));
+  const q35BadgeHtml = qwen35StatusBadge(u.qwen35_npu_status);
   const usageHtml = hasUsage ? `
     <div style="font-weight:700;font-size:14px;margin:18px 0 8px;">Developer SDK &amp; Usage Guide</div>
     <div class="usage-card">
       <div class="usage-head">
         <div>
           <div style="font-weight:700;font-size:13.5px;color:var(--ink);">${esc(u.sdk_name || "Vendor SDK")}</div>
-          ${u.sdk_repo ? `<div style="font-size:11.5px;color:var(--muted);word-break:break-all;">${esc(u.sdk_repo)}</div>` : ""}
+          ${q35BadgeHtml ? `<div style="margin-top:4px;">${q35BadgeHtml}</div>` : ""}
         </div>
-        ${sdkRepoLink}
       </div>
+      ${usageLinksHtml ? `<div style="margin-bottom:10px;">${usageLinksHtml}</div>` : ""}
       <div class="usage-grid">
         <div>
           <div class="usage-label">Supported Runtimes</div>
@@ -1934,6 +2103,11 @@ function closeSubmitModal() { document.getElementById("submit-modal").classList.
 async function handleSubmit(ev) {
   ev.preventDefault();
   const payload = Object.fromEntries(new FormData(ev.target).entries());
+  const linkDraft = [];
+  if (payload.code_url) linkDraft.push({ url: payload.code_url, label: "Code / Repo" });
+  if (payload.modelscope_url) linkDraft.push({ url: payload.modelscope_url, label: "ModelScope / Weights" });
+  if (payload.benchmark_url) linkDraft.push({ kind: "benchmark", url: payload.benchmark_url, label: "Official Benchmark" });
+  payload.links = normalizeLinks(linkDraft, payload.code_url || "", "Source / Repo");
   const fb = document.getElementById("submit-feedback");
   try {
     const res = await fetchJson("/api/arena/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });

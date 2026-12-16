@@ -1,9 +1,19 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
+  "updated_at": "2026-12-16",
   "models": [
     {
       "id": "edge_v23_03b_dualffn",
       "name": "Edge-v2.3 DualFFN 0.3B + 6L Audio Encoder",
+      "paradigm": "multimodal_omni",
+      "architecture": "dense_gqa",
+      "family": "Rush / MNN-Pocket",
+      "modalities": [
+        "text",
+        "audio"
+      ],
+      "total_params_b": 0.36,
+      "active_params_b": 0.32,
       "n_layers": 28,
       "d_model": 896,
       "ff_dim": 3072,
@@ -19,11 +29,36 @@
       "audio_enc_mb": 67.0,
       "default_prefill_tokens": 15,
       "default_kv_len": 48,
-      "notes": "MNN-Pocket-0.3B base + 28L audio_mlps + 6L W8 audio encoder (conv100 + trans6L)."
+      "notes": "MNN-Pocket-0.3B base + 28L audio_mlps + 6L W8 audio encoder (conv100 + trans6L).",
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "Rush-0.3B (HF)",
+          "url": "https://huggingface.co/swmt/Rush-0.3B"
+        },
+        {
+          "kind": "github",
+          "label": "Rush Repo",
+          "url": "https://github.com/Shiyao-Huang/rush"
+        },
+        {
+          "kind": "modelscope",
+          "label": "MNN-Pocket-0.3B (MS)",
+          "url": "https://www.modelscope.cn/models/MNN/MNN-Pocket-0.3B-MNN"
+        }
+      ]
     },
     {
       "id": "smollm2_360m",
       "name": "SmolLM2-360M (Q4_b64)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "SmolLM2",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 0.36,
+      "active_params_b": 0.36,
       "n_layers": 32,
       "d_model": 960,
       "ff_dim": 2560,
@@ -38,11 +73,31 @@
       "audio_enc_gmac": 0.0,
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
-      "default_kv_len": 128
+      "default_kv_len": 128,
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "SmolLM2-360M (HF)",
+          "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"
+        },
+        {
+          "kind": "modelscope",
+          "label": "SmolLM2-360M (MS)",
+          "url": "https://www.modelscope.cn/models/HuggingFaceTB/SmolLM2-360M-Instruct"
+        }
+      ]
     },
     {
       "id": "qwen25_05b",
       "name": "Qwen2.5-0.5B (Q4_b64)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "Qwen2.5",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 0.49,
+      "active_params_b": 0.49,
       "n_layers": 24,
       "d_model": 896,
       "ff_dim": 4864,
@@ -57,11 +112,31 @@
       "audio_enc_gmac": 0.0,
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
-      "default_kv_len": 128
+      "default_kv_len": 128,
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen2.5-0.5B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen2.5-0.5B-Instruct"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen2.5-0.5B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"
+        }
+      ]
     },
     {
       "id": "qwen3_06b",
       "name": "Qwen3-0.6B (Q4_b64)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "Qwen3",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 0.6,
+      "active_params_b": 0.6,
       "n_layers": 28,
       "d_model": 1024,
       "ff_dim": 3072,
@@ -76,11 +151,31 @@
       "audio_enc_gmac": 0.0,
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
-      "default_kv_len": 128
+      "default_kv_len": 128,
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen3-0.6B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3-0.6B"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen3-0.6B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3-0.6B"
+        }
+      ]
     },
     {
       "id": "llama32_1b",
       "name": "Llama-3.2-1B (Q4_b64)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "Llama 3.2",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 1.24,
+      "active_params_b": 1.24,
       "n_layers": 16,
       "d_model": 2048,
       "ff_dim": 8192,
@@ -95,11 +190,31 @@
       "audio_enc_gmac": 0.0,
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
-      "default_kv_len": 256
+      "default_kv_len": 256,
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "Llama-3.2-1B (HF)",
+          "url": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct"
+        },
+        {
+          "kind": "modelscope",
+          "label": "Llama-3.2-1B (MS)",
+          "url": "https://www.modelscope.cn/models/LLM-Research/Llama-3.2-1B-Instruct"
+        }
+      ]
     },
     {
       "id": "qwen25_15b",
       "name": "Qwen2.5-1.5B (Q4_b64)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "Qwen2.5",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 1.54,
+      "active_params_b": 1.54,
       "n_layers": 28,
       "d_model": 1536,
       "ff_dim": 8960,
@@ -114,11 +229,31 @@
       "audio_enc_gmac": 0.0,
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
-      "default_kv_len": 256
+      "default_kv_len": 256,
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen2.5-1.5B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen2.5-1.5B-Instruct"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen2.5-1.5B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct"
+        }
+      ]
     },
     {
       "id": "qwen3_17b",
       "name": "Qwen3-1.7B (Q4_b64)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "Qwen3",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 1.72,
+      "active_params_b": 1.72,
       "n_layers": 28,
       "d_model": 2048,
       "ff_dim": 6144,
@@ -133,11 +268,31 @@
       "audio_enc_gmac": 0.0,
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
-      "default_kv_len": 256
+      "default_kv_len": 256,
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen3-1.7B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3-1.7B"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen3-1.7B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3-1.7B"
+        }
+      ]
     },
     {
       "id": "qwen25_3b",
       "name": "Qwen2.5-3B (Q4_b64)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "Qwen2.5",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 3.09,
+      "active_params_b": 3.09,
       "n_layers": 36,
       "d_model": 2048,
       "ff_dim": 11008,
@@ -152,11 +307,31 @@
       "audio_enc_gmac": 0.0,
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
-      "default_kv_len": 256
+      "default_kv_len": 256,
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen2.5-3B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen2.5-3B-Instruct"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen2.5-3B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct"
+        }
+      ]
     },
     {
       "id": "qwen25_7b",
       "name": "Qwen2.5-7B (Q4_b64)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "Qwen2.5",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 7.62,
+      "active_params_b": 7.62,
       "n_layers": 28,
       "d_model": 3584,
       "ff_dim": 18944,
@@ -171,7 +346,315 @@
       "audio_enc_gmac": 0.0,
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
-      "default_kv_len": 512
+      "default_kv_len": 512,
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen2.5-7B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen2.5-7B-Instruct"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen2.5-7B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct"
+        }
+      ]
+    },
+    {
+      "id": "qwen35_08b",
+      "name": "Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet)",
+      "paradigm": "hybrid_deltanet",
+      "architecture": "hybrid_gated_deltanet",
+      "family": "Qwen3.5",
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "total_params_b": 0.87,
+      "active_params_b": 0.75,
+      "n_layers": 24,
+      "full_attention_interval": 4,
+      "d_model": 1024,
+      "ff_dim": 3584,
+      "n_heads": 8,
+      "n_kv_heads": 2,
+      "head_dim": 256,
+      "linear_num_key_heads": 16,
+      "linear_num_value_heads": 16,
+      "linear_key_head_dim": 128,
+      "linear_value_head_dim": 128,
+      "linear_conv_kernel_dim": 4,
+      "vocab_size": 248320,
+      "tied_embeddings": true,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 140.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Hybrid 3:1 GatedDeltaNet (18L linear_attn + 6L full_attn, head_dim=256, attn_output_gate=true); ~0.50B backbone + 0.25B tied emb (248320 vocab; 0.87B incl. vision encoder).",
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen3.5-0.8B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-0.8B"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen3.5-0.8B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+        }
+      ]
+    },
+    {
+      "id": "qwen35_2b",
+      "name": "Qwen3.5-2B (Q4_b64, Hybrid GatedDeltaNet)",
+      "paradigm": "hybrid_deltanet",
+      "architecture": "hybrid_gated_deltanet",
+      "family": "Qwen3.5",
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "total_params_b": 2.27,
+      "active_params_b": 1.88,
+      "n_layers": 24,
+      "full_attention_interval": 4,
+      "d_model": 2048,
+      "ff_dim": 6144,
+      "n_heads": 8,
+      "n_kv_heads": 2,
+      "head_dim": 256,
+      "linear_num_key_heads": 16,
+      "linear_num_value_heads": 16,
+      "linear_key_head_dim": 128,
+      "linear_value_head_dim": 128,
+      "linear_conv_kernel_dim": 4,
+      "vocab_size": 248320,
+      "tied_embeddings": true,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 220.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Hybrid 3:1 GatedDeltaNet (18L linear_attn + 6L full_attn, head_dim=256, attn_output_gate=true); fixed ~18.8 MiB DeltaNet state + 6L KV cache; ~1.37B backbone + 0.51B tied emb (2.27B incl. vision encoder).",
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen3.5-2B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-2B"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen3.5-2B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B"
+        }
+      ]
+    },
+    {
+      "id": "qwen35_4b",
+      "name": "Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)",
+      "paradigm": "hybrid_deltanet",
+      "architecture": "hybrid_gated_deltanet",
+      "family": "Qwen3.5",
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "total_params_b": 4.66,
+      "active_params_b": 4.21,
+      "n_layers": 32,
+      "full_attention_interval": 4,
+      "d_model": 2560,
+      "ff_dim": 9216,
+      "n_heads": 16,
+      "n_kv_heads": 4,
+      "head_dim": 256,
+      "linear_num_key_heads": 16,
+      "linear_num_value_heads": 32,
+      "linear_key_head_dim": 128,
+      "linear_value_head_dim": 128,
+      "linear_conv_kernel_dim": 4,
+      "vocab_size": 248320,
+      "tied_embeddings": true,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 320.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Hybrid 3:1 GatedDeltaNet (24L linear_attn + 8L full_attn, 16k/32v linear heads, head_dim=256, attn_output_gate=true); ~3.57B backbone + 0.64B tied emb (4.66B incl. vision encoder).",
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen3.5-4B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-4B"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen3.5-4B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B"
+        }
+      ]
+    },
+    {
+      "id": "qwen3_4b",
+      "name": "Qwen3-4B (Q4_b64, Dense Baseline)",
+      "paradigm": "dense_gqa",
+      "architecture": "dense_gqa",
+      "family": "Qwen3",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 4.02,
+      "active_params_b": 4.02,
+      "n_layers": 36,
+      "d_model": 2560,
+      "ff_dim": 9728,
+      "n_heads": 32,
+      "n_kv_heads": 8,
+      "head_dim": 128,
+      "vocab_size": 151936,
+      "tied_embeddings": true,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 260.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Official Qwen/Qwen3-4B dense GQA baseline (36L, d=2560, ff=9728, 32Q/8KV, hd=128, V=151936, 4.02B exact BF16 safetensors).",
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen3-4B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3-4B"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen3-4B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3-4B"
+        }
+      ]
+    },
+    {
+      "id": "gemma4_e2b",
+      "name": "Gemma 4 E2B (Q4_b64, Multimodal PLE)",
+      "paradigm": "multimodal_omni",
+      "architecture": "multimodal_ple",
+      "family": "Gemma 4",
+      "modalities": [
+        "text",
+        "vision",
+        "audio"
+      ],
+      "total_params_b": 5.12,
+      "active_params_b": 2.3,
+      "n_layers": 35,
+      "full_attention_interval": 5,
+      "d_model": 1536,
+      "ff_dim": 6144,
+      "n_heads": 8,
+      "n_kv_heads": 1,
+      "head_dim": 256,
+      "global_head_dim": 512,
+      "sliding_window": 512,
+      "num_kv_shared_layers": 20,
+      "use_double_wide_mlp": true,
+      "vocab_size": 262144,
+      "tied_embeddings": true,
+      "ple_config": {
+        "vocab_size_per_layer_input": 262144,
+        "hidden_size_per_layer_input": 256,
+        "full_attention_layers": 7,
+        "sliding_attention_layers": 28,
+        "num_kv_shared_layers": 20,
+        "sliding_window": 512,
+        "global_head_dim": 512,
+        "vision_enc_params_m": 150.0,
+        "audio_enc_params_m": 300.0
+      },
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 650.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Official google/gemma-4-E2B-it: 5.12B total (2.3B effective text + 2.35B Per-Layer Embeddings + 150M vision + 300M audio), 35L (28 sliding_window=512 + 7 global hd=512; 20 KV-shared layers w/ double-wide MLP). Q4_0 GGUF ~3.12 GiB, Vulkan RSS ~4.08 GiB.",
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "Gemma-4-E2B-it (HF)",
+          "url": "https://huggingface.co/google/gemma-4-E2B-it"
+        },
+        {
+          "kind": "modelscope",
+          "label": "Gemma-4-E2B-it (MS)",
+          "url": "https://www.modelscope.cn/models/google/gemma-4-E2B-it"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Gemma-4-E2B Q4_0 GGUF (HF)",
+          "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf"
+        }
+      ]
+    },
+    {
+      "id": "qwen35_35b_a3b",
+      "name": "Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet)",
+      "paradigm": "sparse_moe_hybrid",
+      "architecture": "sparse_moe_hybrid",
+      "family": "Qwen3.5",
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "total_params_b": 35.95,
+      "active_params_b": 3.0,
+      "n_layers": 40,
+      "full_attention_interval": 4,
+      "d_model": 2048,
+      "ff_dim": 512,
+      "moe_intermediate_size": 512,
+      "shared_expert_intermediate_size": 512,
+      "num_experts": 256,
+      "num_experts_per_tok": 8,
+      "n_heads": 16,
+      "n_kv_heads": 2,
+      "head_dim": 256,
+      "linear_num_key_heads": 16,
+      "linear_num_value_heads": 32,
+      "linear_key_head_dim": 128,
+      "linear_value_head_dim": 128,
+      "linear_conv_kernel_dim": 4,
+      "vision_enc_params_m": 400.0,
+      "vocab_size": 248320,
+      "tied_embeddings": false,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 600.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Official Qwen/Qwen3.5-35B-A3B: 35.95B total / ~3.0B active per token; 40L (30L GatedDeltaNet + 10L full_attn, interval=4), 256 routed experts (top-8, ff=512) + 1 shared expert (ff=512), untied V=248320. Requires >=24-32GB RAM in Q4; OOMs on <=16GB boards.",
+      "links": [
+        {
+          "kind": "modelscope",
+          "label": "Qwen3.5-35B-A3B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-35B-A3B"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen3.5-35B-A3B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B"
+        }
+      ]
     }
   ]
 }

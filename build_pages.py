@@ -24,8 +24,21 @@ def build():
         for m in models:
             sim_cells[f"{c['id']}__{m['id']}"] = arena._sim_summary(c, m)
 
+    bundle_models = []
+    for m in models:
+        mv = dict(m)
+        mv["paradigm"] = m.get("paradigm") or m.get("architecture") or "dense_gqa"
+        mv["family"] = m.get("family", "")
+        mv["modalities"] = list(m.get("modalities") or ["text"])
+        mv["total_params_b"] = m.get("total_params_b")
+        mv["active_params_b"] = m.get("active_params_b")
+        mv["links"] = arena.normalize_links(m.get("links"))
+        bundle_models.append(mv)
+
+    bundle_subs = [arena._normalize_submission_view(s) for s in subs]
+
     bundle = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "chips": [
             {
                 **arena._chip_brief(c),
@@ -38,15 +51,15 @@ def build():
                     "notes": c.get("notes", ""),
                     "supply": c.get("supply", {}),
                     "packaging": c.get("packaging", {}),
-                    "usage": c.get("usage") or {},
+                    "usage": arena._normalize_usage(c.get("usage")),
                 },
             }
             for c in chips
         ],
-        "models": models,
+        "models": bundle_models,
         "vendors": sorted({c.get("vendor", "Unknown") for c in chips}),
         "prompts": arena.BATTLE_PROMPTS,
-        "submissions": subs,
+        "submissions": bundle_subs,
         "sim_cells": sim_cells,
     }
 

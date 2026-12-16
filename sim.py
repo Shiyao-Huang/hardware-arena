@@ -20,6 +20,7 @@ ARCH_PERF = {
     "Cortex-A53":      {"smlal": 8.0,  "sdot": 8.0,  "i8mm": 8.0,   "fp32": 4.0,  "scalar_scale": 1.0},
     "Cortex-A55":      {"smlal": 8.0,  "sdot": 16.0, "i8mm": 16.0,  "fp32": 4.0,  "scalar_scale": 0.82},
     "Cortex-A72":      {"smlal": 16.0, "sdot": 16.0, "i8mm": 16.0,  "fp32": 8.0,  "scalar_scale": 0.55},
+    "Cortex-A73":      {"smlal": 16.0, "sdot": 16.0, "i8mm": 16.0,  "fp32": 8.0,  "scalar_scale": 0.52},
     "Cortex-A76":      {"smlal": 16.0, "sdot": 32.0, "i8mm": 32.0,  "fp32": 8.0,  "scalar_scale": 0.42},
     "Cortex-A78":      {"smlal": 16.0, "sdot": 32.0, "i8mm": 32.0,  "fp32": 8.0,  "scalar_scale": 0.38},
     "Cortex-A78AE":    {"smlal": 16.0, "sdot": 32.0, "i8mm": 32.0,  "fp32": 8.0,  "scalar_scale": 0.38},
@@ -27,15 +28,28 @@ ARCH_PERF = {
     "Cortex-A520":     {"smlal": 8.0,  "sdot": 16.0, "i8mm": 32.0,  "fp32": 4.0,  "scalar_scale": 0.68},
     "Cortex-A715":     {"smlal": 16.0, "sdot": 32.0, "i8mm": 64.0,  "fp32": 8.0,  "scalar_scale": 0.34},
     "Cortex-A720":     {"smlal": 16.0, "sdot": 32.0, "i8mm": 64.0,  "fp32": 8.0,  "scalar_scale": 0.32},
+    "Cortex-A725":     {"smlal": 16.0, "sdot": 32.0, "i8mm": 64.0,  "fp32": 12.0, "scalar_scale": 0.28},
     "Cortex-X3":       {"smlal": 24.0, "sdot": 48.0, "i8mm": 96.0,  "fp32": 16.0, "scalar_scale": 0.25},
     "Cortex-X4":       {"smlal": 24.0, "sdot": 48.0, "i8mm": 96.0,  "fp32": 16.0, "scalar_scale": 0.22},
+    "Cortex-X925":     {"smlal": 32.0, "sdot": 64.0, "i8mm": 128.0, "fp32": 24.0, "scalar_scale": 0.18},
+    "Neoverse-V3AE":   {"smlal": 32.0, "sdot": 64.0, "i8mm": 128.0, "fp32": 24.0, "scalar_scale": 0.18},
+    "Oryon":           {"smlal": 32.0, "sdot": 64.0, "i8mm": 128.0, "fp32": 24.0, "scalar_scale": 0.15},
     "Apple-Firestorm": {"smlal": 32.0, "sdot": 64.0, "i8mm": 128.0, "fp32": 16.0, "scalar_scale": 0.18},
     "Apple-Icestorm":  {"smlal": 16.0, "sdot": 32.0, "i8mm": 32.0,  "fp32": 8.0,  "scalar_scale": 0.40},
     "Apple-M4-P":      {"smlal": 32.0, "sdot": 64.0, "i8mm": 192.0, "fp32": 32.0, "scalar_scale": 0.12},
     "Apple-M4-E":      {"smlal": 16.0, "sdot": 32.0, "i8mm": 64.0,  "fp32": 16.0, "scalar_scale": 0.30},
+    "Apple-M5-P":      {"smlal": 32.0, "sdot": 64.0, "i8mm": 224.0, "fp32": 32.0, "scalar_scale": 0.11},
+    "Apple-M5-E":      {"smlal": 16.0, "sdot": 32.0, "i8mm": 64.0,  "fp32": 16.0, "scalar_scale": 0.27},
+    "Apple-M6-P":      {"smlal": 32.0, "sdot": 64.0, "i8mm": 256.0, "fp32": 32.0, "scalar_scale": 0.10},
+    "Apple-M6-E":      {"smlal": 16.0, "sdot": 32.0, "i8mm": 64.0,  "fp32": 16.0, "scalar_scale": 0.25},
     "x86-Gracemont":   {"smlal": 16.0, "sdot": 32.0, "i8mm": 32.0,  "fp32": 16.0, "scalar_scale": 0.30},
+    "x86-Skymont":     {"smlal": 16.0, "sdot": 32.0, "i8mm": 48.0,  "fp32": 16.0, "scalar_scale": 0.22},
+    "x86-Darkmont":    {"smlal": 16.0, "sdot": 32.0, "i8mm": 48.0,  "fp32": 16.0, "scalar_scale": 0.21},
+    "x86-LionCove":    {"smlal": 24.0, "sdot": 48.0, "i8mm": 64.0,  "fp32": 24.0, "scalar_scale": 0.16},
+    "x86-CougarCove":  {"smlal": 24.0, "sdot": 48.0, "i8mm": 64.0,  "fp32": 24.0, "scalar_scale": 0.15},
     "x86-Zen5":        {"smlal": 32.0, "sdot": 64.0, "i8mm": 128.0, "fp32": 32.0, "scalar_scale": 0.14},
     "x86-Zen5c":       {"smlal": 32.0, "sdot": 64.0, "i8mm": 128.0, "fp32": 32.0, "scalar_scale": 0.16},
+    "RISC-V-RV64":     {"smlal": 8.0,  "sdot": 16.0, "i8mm": 16.0,  "fp32": 8.0,  "scalar_scale": 0.75},
 }
 
 
@@ -67,27 +81,165 @@ def model_footprint(model: Dict[str, Any], kv_len: Optional[int] = None) -> Dict
     bpw = bytes_per_weight(model["weight_bits"], model.get("group_size", 64))
     kv = kv_len if kv_len is not None else model.get("default_kv_len", 128)
 
-    attn_params = d * (nh * hd + 2 * nkv * hd) + (nh * hd) * d
+    arch = model.get("architecture", "dense_gqa")
     mlp_params = 3 * d * ff
-    active_params = L * (attn_params + mlp_params)
+    moe_active_ffn_bytes = 0.0
+    extra_stored_bytes = 0.0
 
-    weights_bytes = active_params * bpw
-    embed_bytes = vocab * d * bpw
-    head_q4_bytes = embed_bytes
-    head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw
-    kv_bytes = L * kv * 2.0 * (nkv * hd) * 4.0  # FP32 KV cache
+    if arch == "hybrid_gated_deltanet":
+        interval = max(int(model.get("full_attention_interval", 4)), 1)
+        L_full = L // interval
+        L_lin = L - L_full
+
+        nk = int(model.get("linear_num_key_heads", 16))
+        nv = int(model.get("linear_num_value_heads", 16))
+        kd = int(model.get("linear_key_head_dim", 128))
+        vd = int(model.get("linear_value_head_dim", 128))
+        conv_k = int(model.get("linear_conv_kernel_dim", 4))
+
+        k_total = nk * kd
+        v_total = nv * vd
+        conv_dim = 2 * k_total + v_total
+
+        # Full-attention layers (GQA + attn_output_gate doubles q_proj output dim)
+        full_attn_params = d * (2 * nh * hd + 2 * nkv * hd) + (nh * hd) * d
+        # GatedDeltaNet layers: in_proj_qkv + in_proj_z + in_proj_a/b + conv1d + out_proj
+        lin_attn_params = d * (conv_dim + v_total + 2 * nv) + conv_dim * conv_k + v_total * d
+        active_params = L_full * full_attn_params + L_lin * lin_attn_params + L * mlp_params
+        total_params = active_params
+
+        weights_bytes = active_params * bpw
+        total_weights_bytes = weights_bytes
+        embed_bytes = vocab * d * bpw
+        head_q4_bytes = embed_bytes
+        head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw
+
+        # Only L_full layers scale KV cache with kv_len; L_lin layers hold fixed recurrent + conv state
+        full_kv_bytes = L_full * kv * 2.0 * (nkv * hd) * 4.0
+        recurrent_state_bytes = L_lin * (nv * kd * vd * 4.0)
+        conv_state_bytes = L_lin * (conv_k * conv_dim * 2.0)
+        kv_bytes = full_kv_bytes + recurrent_state_bytes + conv_state_bytes
+
+    elif arch == "multimodal_ple":
+        ple_cfg = model.get("ple_config") or {}
+        interval = max(int(model.get("full_attention_interval", 5)), 1)
+        L_global = int(ple_cfg.get("full_attention_layers", L // interval))
+        L_sliding = max(0, L - L_global)
+        ghd = int(model.get("global_head_dim", ple_cfg.get("global_head_dim", hd * 2)))
+        sw = int(model.get("sliding_window", ple_cfg.get("sliding_window", 512)))
+        n_kv_shared = int(model.get("num_kv_shared_layers", ple_cfg.get("num_kv_shared_layers", 0)))
+        double_wide = bool(model.get("use_double_wide_mlp", False))
+
+        ple_vocab = int(ple_cfg.get("vocab_size_per_layer_input", vocab))
+        ple_dim = int(ple_cfg.get("hidden_size_per_layer_input", 256))
+        vis_params = float(ple_cfg.get("vision_enc_params_m", 0.0)) * 1e6
+        aud_params = float(ple_cfg.get("audio_enc_params_m", 0.0)) * 1e6
+
+        sliding_attn_params = d * (nh * hd + 2 * nkv * hd) + (nh * hd) * d
+        global_attn_params = d * (nh * ghd + 2 * nkv * ghd) + (nh * ghd) * d
+        attn_total = L_sliding * sliding_attn_params + L_global * global_attn_params
+
+        if double_wide and n_kv_shared > 0:
+            mlp_total = (L - n_kv_shared) * (3 * d * ff) + n_kv_shared * (3 * d * (2 * ff))
+        else:
+            mlp_total = L * mlp_params
+
+        # Per-layer PLE projection (gate/proj) is active per token; huge PLE table is lookup-only
+        ple_proj_params = L * (2 * d * ple_dim)
+        ple_table_params = L * ple_vocab * ple_dim
+
+        active_params = attn_total + mlp_total + ple_proj_params
+        total_params = active_params + ple_table_params + vis_params + aud_params
+
+        # Active decode reads only active backbone; stored RAM holds PLE table (Q4) + multimodal encoders (W8)
+        weights_bytes = active_params * bpw
+        ple_table_bytes = ple_table_params * bpw
+        enc_bytes = (vis_params + aud_params) * bytes_per_weight(8, model.get("group_size", 64))
+        total_weights_bytes = weights_bytes + ple_table_bytes + enc_bytes
+        embed_bytes = vocab * d * bpw
+        head_q4_bytes = embed_bytes
+        head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw
+
+        # Only non-KV-shared layers own KV cache; sliding layers cap at sliding_window
+        L_kv_active = max(1, L - n_kv_shared)
+        L_global_kv = max(1, round(L_kv_active * (L_global / max(L, 1))))
+        L_sliding_kv = max(0, L_kv_active - L_global_kv)
+        kv_global_bytes = L_global_kv * kv * 2.0 * (nkv * ghd) * 4.0
+        kv_sliding_bytes = L_sliding_kv * min(kv, sw) * 2.0 * (nkv * hd) * 4.0
+        kv_bytes = kv_global_bytes + kv_sliding_bytes
+
+    elif arch == "sparse_moe_hybrid":
+        interval = max(int(model.get("full_attention_interval", 4)), 1)
+        L_full = L // interval
+        L_lin = L - L_full
+
+        nk = int(model.get("linear_num_key_heads", 16))
+        nv = int(model.get("linear_num_value_heads", 32))
+        kd = int(model.get("linear_key_head_dim", 128))
+        vd = int(model.get("linear_value_head_dim", 128))
+        conv_k = int(model.get("linear_conv_kernel_dim", 4))
+
+        k_total = nk * kd
+        v_total = nv * vd
+        conv_dim = 2 * k_total + v_total
+
+        full_attn_params = d * (2 * nh * hd + 2 * nkv * hd) + (nh * hd) * d
+        lin_attn_params = d * (conv_dim + v_total + 2 * nv) + conv_dim * conv_k + v_total * d
+        attn_total = L_full * full_attn_params + L_lin * lin_attn_params
+
+        n_exp = int(model.get("num_experts", 256))
+        n_act = int(model.get("num_experts_per_tok", 8))
+        moe_ff = int(model.get("moe_intermediate_size", ff))
+        shared_ff = int(model.get("shared_expert_intermediate_size", moe_ff))
+        vis_params = float(model.get("vision_enc_params_m", 0.0)) * 1e6
+
+        router_params = L * d * n_exp
+        shared_ffn_params = L * (3 * d * shared_ff)
+        routed_active_ffn_params = L * n_act * (3 * d * moe_ff)
+        routed_total_ffn_params = L * n_exp * (3 * d * moe_ff)
+
+        active_params = attn_total + router_params + shared_ffn_params + routed_active_ffn_params
+        total_params = attn_total + router_params + shared_ffn_params + routed_total_ffn_params + vis_params
+
+        weights_bytes = active_params * bpw
+        moe_active_ffn_bytes = routed_active_ffn_params * bpw
+        total_weights_bytes = (total_params - vis_params) * bpw + vis_params * bytes_per_weight(8, model.get("group_size", 64))
+        embed_bytes = vocab * d * bpw
+        head_q4_bytes = embed_bytes
+        head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw
+
+        full_kv_bytes = L_full * kv * 2.0 * (nkv * hd) * 4.0
+        recurrent_state_bytes = L_lin * (nv * kd * vd * 4.0)
+        conv_state_bytes = L_lin * (conv_k * conv_dim * 2.0)
+        kv_bytes = full_kv_bytes + recurrent_state_bytes + conv_state_bytes
+
+    else:
+        attn_params = d * (nh * hd + 2 * nkv * hd) + (nh * hd) * d
+        active_params = L * (attn_params + mlp_params)
+        total_params = active_params
+
+        weights_bytes = active_params * bpw
+        total_weights_bytes = weights_bytes
+        embed_bytes = vocab * d * bpw
+        head_q4_bytes = embed_bytes
+        head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw
+        kv_bytes = L * kv * 2.0 * (nkv * hd) * 4.0  # FP32 KV cache
 
     total_model_mb = (
-        weights_bytes
+        total_weights_bytes
         + embed_bytes * (1.0 if model.get("tied_embeddings", True) else 2.0)
         + head_1bit_bytes
         + kv_bytes
+        + extra_stored_bytes
     ) / (1024.0 * 1024.0)
     rss_mb = total_model_mb + model.get("extra_ram_mb", 80.0)
 
     return {
         "active_params": float(active_params),
+        "total_params": float(total_params),
         "weights_mb": weights_bytes / 1e6,
+        "total_weights_mb": total_weights_bytes / 1e6,
+        "moe_active_ffn_mb": moe_active_ffn_bytes / 1e6,
         "head_q4_mb": head_q4_bytes / 1e6,
         "head_1bit_mb": head_1bit_bytes / 1e6,
         "kv_mb": kv_bytes / 1e6,
@@ -146,6 +298,13 @@ def simulate_strategies(
 
     L = model["n_layers"]
     ff = model["ff_dim"]
+    if model.get("architecture") == "sparse_moe_hybrid":
+        eff_ff = (
+            int(model.get("num_experts_per_tok", 8)) * int(model.get("moe_intermediate_size", ff))
+            + int(model.get("shared_expert_intermediate_size", ff))
+        )
+    else:
+        eff_ff = ff
     nh = model["n_heads"]
     nkv = model["n_kv_heads"]
     # Calibrated scalar overhead anchored to RK3562 (28L, ff=3072, 4c A53 @ 2.016 GHz):
@@ -153,7 +312,7 @@ def simulate_strategies(
     # - single-threaded SwiGLU expf: ~2.6 ms/tok (parallel 4c: ~0.7 ms/tok)
     # - OpenMP barriers + quantize: ~1.8 ms/tok
     layer_ratio = (L * (nh + nkv)) / (28.0 * 16.0)
-    ff_ratio = (L * ff) / (28.0 * 3072.0)
+    ff_ratio = (L * eff_ff) / (28.0 * 3072.0)
     sc = comp["scalar_factor"]
     cores_eff = min(comp["total_cores"], 8.0)
 
@@ -214,6 +373,15 @@ def simulate_strategies(
     bytes_q4_fullhead = fp["weights_mb"] + fp["kv_mb"] + fp["head_q4_mb"]
     bytes_q4_bithead = fp["weights_mb"] + fp["kv_mb"] + fp["head_1bit_mb"]
 
+    # For Sparse MoE M=4 speculative verification, 4 tokens activate a union of distinct
+    # routed experts (~2.6x active routed FFN weight bytes, capped by total experts).
+    moe_m4_mult = 1.0
+    if model.get("architecture") == "sparse_moe_hybrid" and fp.get("moe_active_ffn_mb", 0.0) > 0:
+        n_exp = max(int(model.get("num_experts", 1)), 1)
+        n_act = max(int(model.get("num_experts_per_tok", 1)), 1)
+        moe_m4_mult = min(float(n_exp) / float(n_act), 2.6)
+    spec_weights_mb = fp["weights_mb"] + (moe_m4_mult - 1.0) * fp.get("moe_active_ffn_mb", 0.0)
+
     strategies = [
         eval_strategy(
             "naive_fp32_dequant",
@@ -251,7 +419,7 @@ def simulate_strategies(
         eval_strategy(
             "spec3_m4_mid",
             "Lossless Spec3 (M=4, mid hit ~2.2 tok/step)",
-            bytes_mb=fp["weights_mb"] + fp["kv_mb"] + 2.5 * fp["head_1bit_mb"],
+            bytes_mb=spec_weights_mb + fp["kv_mb"] + 2.5 * fp["head_1bit_mb"],
             mac_gmac=gmac_1tok * 4.0,
             tokens_per_step=2.2,
             bw_util=0.72 if not comp["has_sdot"] else 0.82,
@@ -263,7 +431,7 @@ def simulate_strategies(
         eval_strategy(
             "spec3_m4_high",
             "Lossless Spec3 (M=4, high hit ~3.2 tok/step)",
-            bytes_mb=fp["weights_mb"] + fp["kv_mb"] + 3.2 * fp["head_1bit_mb"],
+            bytes_mb=spec_weights_mb + fp["kv_mb"] + 3.2 * fp["head_1bit_mb"],
             mac_gmac=gmac_1tok * 4.0,
             tokens_per_step=3.2,
             bw_util=0.72 if not comp["has_sdot"] else 0.82,
@@ -405,7 +573,8 @@ def main() -> int:
     models = {m["id"]: m for m in load_json(DB_DIR / "models.json")["models"]}
 
     p = argparse.ArgumentParser(description="Edge LLM Inference Hardware Simulator")
-    sub = p.add_subparsers(dest="cmd", required=True)
+    p.add_argument("--calibrate", action="store_true", help="Alias for the calibrate subcommand")
+    sub = p.add_subparsers(dest="cmd", required=False)
 
     sub.add_parser("list-chips", help="List all chips in database")
     sub.add_parser("list-models", help="List all models in database")
@@ -428,6 +597,10 @@ def main() -> int:
     pc.add_argument("--model-json", default=None)
 
     args = p.parse_args()
+    if args.calibrate:
+        args.cmd = "calibrate"
+    if not args.cmd:
+        p.error("the following arguments are required: cmd (or --calibrate)")
     if args.cmd == "list-chips":
         for cid, c in chips.items():
             print(f"{cid:<24} | {c['vendor']:<10} | {c['mem_bw_eff_gbs']:>5.1f} GB/s | NPU {c['npu_tops_int8']:>5.1f}T | {c['name']}")

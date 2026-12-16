@@ -1,43 +1,107 @@
 # Contributing to Hardware Arena
 
-We welcome benchmark submissions, faster inference kernels, and new edge SoC profiles from developers, open-source engine authors, and silicon vendors!
+We welcome benchmark submissions, faster inference kernels, new model paradigms, and new edge SoC profiles from developers, open-source engine authors, and silicon vendors!
+
+> **Authoritative Schema Reference**: All database files (`db/chips.json`, `db/models.json`, `db/arena_submissions.json`) follow **Schema v2.0** documented in [db/SCHEMA.md](db/SCHEMA.md).
+
+---
 
 ## 1. Submitting a New Acceleration Recipe / Benchmark
 
-You can submit via the Web UI (`+ 提交加速方案`) or open a Pull Request editing `db/arena_submissions.json`:
+You can submit via the Web UI (`+ 提交加速方案`, supporting structured `Code / PR URL`, `ModelScope / Weight Repo URL`, and `Official Benchmark / Docs URL` fields) or open a Pull Request editing `db/arena_submissions.json`:
 
 ```json
 {
   "id": "sub_<chip_id>_<model_id>_<short_tag>",
   "chip_id": "rk3576",
-  "model_id": "qwen25_15b",
-  "model_reported": "Qwen2.5-1.5B-Instruct",
+  "model_id": "qwen35_2b",
+  "model_reported": "Qwen3.5-2B",
   "verification_tier": "community_pr",
-  "engine": "llama.cpp + NEON SDOT",
-  "quant": "Q4_0",
-  "techniques": ["NEON SDOT", "RoPE LUT"],
-  "decode_tps": 18.5,
-  "ttft_ms": 420.0,
-  "rss_mb": 1180.0,
-  "power_w": 5.0,
-  "parity": "Greedy token parity verified",
+  "engine": "RKLLM v1.3.1 (NPU W4A16)",
+  "quant": "W4A16",
+  "techniques": ["Linear Attention Cache Reuse", "Fixed Freq Lock"],
+  "decode_tps": 11.03,
+  "ttft_ms": 1661.0,
+  "rss_mb": 1236.0,
+  "power_w": 7.0,
+  "parity": "Vendor official benchmark.md verified",
   "author": "@your-github-handle",
-  "repro_cmd": "./llama-bench -m qwen2.5-1.5b-q4_0.gguf -t 8 -p 64 -n 128",
-  "code_url": "https://github.com/...",
-  "date": "2026-12-06",
-  "notes": "Board revision, OS kernel, CPU/NPU governor, ambient temp."
+  "repro_cmd": "./llm_demo Qwen3.5-2B_w4a16_rk3576.rkllm 128 64",
+  "code_url": "https://github.com/airockchip/rknn-llm/blob/main/benchmark.md",
+  "links": [
+    {
+      "kind": "benchmark",
+      "label": "RKLLM v1.3.1 Benchmark",
+      "url": "https://github.com/airockchip/rknn-llm/blob/main/benchmark.md"
+    },
+    {
+      "kind": "github",
+      "label": "airockchip/rknn-llm",
+      "url": "https://github.com/airockchip/rknn-llm"
+    },
+    {
+      "kind": "modelscope",
+      "label": "ModelScope t-firefly",
+      "url": "https://modelscope.cn/models/t-firefly/qwen3.5-2b-rkllm-rk3576"
+    }
+  ],
+  "bench_protocol": {
+    "prompt_tokens": 128,
+    "gen_tokens": 64,
+    "ctx_len": 2048,
+    "batch_size": 1,
+    "speculative": false
+  },
+  "date": "2026-12-16",
+  "notes": "Board revision, OS kernel, CPU/NPU/DDR governor, ambient temp."
 }
 ```
 
-### Verification Rules
-1. **Reproducibility**: Include exact `repro_cmd`, quantization format, and engine commit/version.
-2. **Parity / Quality**: Speculative decoding or quantization speedups must state output parity or perplexity impact.
-3. **Roofline Physics Sanity Check**: Any single-token autoregressive claim exceeding `2.5×` the hardware memory-bandwidth ceiling without speculative/MTP decoding is flagged for reproduction audit.
+### Mandatory Schema v2.0 Verification Rules
+1. **100% Live External Link Provenance (`code_url` + `links[]`)**:
+   - `code_url` **must** be a non-empty `https://` primary reference URL (zero blank strings allowed).
+   - `links` **must** be a non-empty array of `LinkRef` objects (`{"kind", "label", "url"}`) where `kind` is one of `modelscope`, `huggingface`, `github`, `benchmark`, `docs`, `paper`, `modelers`, `gitee`.
+   - Include ModelScope / HuggingFace pre-converted weight links alongside GitHub / official benchmark pages whenever available. Never fabricate repos for closed-NDA SDKs (use the vendor portal with `kind: "docs"` and an explicit NDA label).
+2. **Reproducibility & `bench_protocol`**:
+   - Include exact `repro_cmd`, quantization format, and engine commit/version.
+   - Populate `bench_protocol` (`prompt_tokens`, `gen_tokens`, `ctx_len`, `batch_size`, `speculative`) whenever known so TTFT and long-context decode numbers remain comparable.
+   - Never report prompt-prefill throughput in `decode_tps`.
+3. **Parity / Quality & Architecture Honesty**:
+   - Speculative/MTP decoding or aggressive quantization speedups must state exact output parity or benchmark score (e.g., GSM8K, bit-exact match).
+   - For hybrid `GatedDeltaNet` (`qwen35_*`) and sparse MoE (`qwen35_35b_a3b`) models, explicitly state whether execution runs natively on NPU/GPU, via CPU/GPU fallback, or across multi-card cascades (e.g., `5x RK1828`).
+4. **Roofline Physics Sanity Check**:
+   - Any single-token autoregressive claim exceeding `2.5×` the hardware memory-bandwidth ceiling without speculative/MTP decoding is flagged for reproduction audit.
 
-## 2. Adding a New Chip
+---
 
-Add an entry to `db/chips.json` with `id`, `name`, `vendor`, `cpu_clusters`, `mem_bw_eff_gbs`, `ram_gb_default`, `tdp_w`, `price_usd`, `official_url`, and `supply.status` (`MP` / `ES_Sample` / `Roadmap`), then run:
+## 2. Adding or Updating a Chip (`db/chips.json`)
+
+Follow the full `Chip` & `ChipUsage` contract in [db/SCHEMA.md](db/SCHEMA.md#2-dbchipsjson-schema_version-20):
+1. Include `id`, `name`, `vendor`, `category`, `process_nm`, `cpu_clusters` (every `arch` must exist in `sim.ARCH_PERF`), `isa`, memory bandwidth (`mem_bw_peak_gbs`, `mem_bw_eff_gbs`, `accel_bw_eff_gbs`), RAM options, TOPS (clearly distinguish sparse vs. dense), `tdp_w`, `official_url`, `source` (`public_vendor_spec` vs. `nda_vendor_briefing`), and `supply.status` (`MP` / `ES_Sample` / `Roadmap`).
+2. Populate `usage` with `links: LinkRef[]` (live-verified SDK, ModelScope/HF org, benchmark, and docs links) and `qwen35_npu_status` (`verified_native` | `partial_constrained` | `cpu_gpu_only` | `unsupported` | `nda_unverified`).
+3. Do **not** alter calibration anchor hardware parameters (`rk3562`).
+
+---
+
+## 3. Adding a New Model (`db/models.json`)
+
+Follow [db/SCHEMA.md](db/SCHEMA.md#3-dbmodelsjson-schema_version-20):
+- Populate `paradigm` (`dense_gqa` | `hybrid_deltanet` | `multimodal_omni` | `sparse_moe_hybrid`), `architecture`, `family`, `modalities`, `total_params_b`, `active_params_b`, exact geometry from the official `config.json`, and live-verified `links[]` (ModelScope + HuggingFace).
+- If adding a new architecture paradigm, extend `model_footprint()` / `simulate_strategies()` in `sim.py` without changing dense-model calibration.
+
+---
+
+## 4. Required Pre-PR Checks
+
+Run all three verification commands before opening a Pull Request:
 
 ```bash
+# 1. Verify calibration invariant (must remain MAPE <= 2.00%)
+python3 sim.py --calibrate
+
+# 2. Run full Schema v2.0, physics, and URL integrity test suite
 python3 -m unittest discover -s tests -v
+
+# 3. Rebuild static GitHub Pages bundle (docs/index.html + docs/data/arena_bundle.json)
+python3 build_pages.py
 ```
