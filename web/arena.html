@@ -1348,6 +1348,23 @@ async function staticDispatch(url, opts) {
   const chipMap = Object.fromEntries(b.chips.map(c => [c.id, c]));
   const modelMap = Object.fromEntries(b.models.map(m => [m.id, m]));
 
+  const _sParseBool = v => ["1", "true", "yes"].includes(String(v || "").trim().toLowerCase());
+  const _sParseOptFloat = key => {
+    const raw = (qs.get(key) || "").trim();
+    if (!raw) return null;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) throw new Error(`Invalid numeric parameter ${key}: ${raw}`);
+    return n;
+  };
+  const _sParseInt = (key, def, minV = 1, maxV = 100) => {
+    const raw = (qs.get(key) || "").trim();
+    if (!raw) return def;
+    const n = Number(raw);
+    if (!Number.isInteger(n)) throw new Error(`Invalid integer parameter ${key}: ${raw}`);
+    if (n < minV || n > maxV) throw new Error(`Parameter ${key} must be between ${minV} and ${maxV}`);
+    return n;
+  };
+
   if (path === "/api/arena/overview") {
     const vChips = new Set(subs.map(s => s.chip_id));
     const vCells = new Set(subs.map(s => `${s.chip_id}__${s.model_id}`));
@@ -1365,7 +1382,7 @@ async function staticDispatch(url, opts) {
         verified_chips_count: vChips.size, verified_cells_count: vCells.size, total_votes: (STATIC_MODE.votes.votes || []).length,
       },
       vendors: b.vendors,
-      models: b.models.map(m => ({ ...m, submission_count: subs.filter(s => s.model_id === m.id).length })),
+      models: b.models.map(m => ({ ...m, short: m.short || m.name.split(" (")[0], submission_count: subs.filter(s => s.model_id === m.id).length })),
       chips: b.chips,
       top_submission: topSub,
       recent_submissions: recentSubs,
@@ -1376,9 +1393,9 @@ async function staticDispatch(url, opts) {
     const category = qs.get("category") || "overall";
     const vendor = (qs.get("vendor") || "").toLowerCase();
     const supplyStatus = (qs.get("supply_status") || "").toLowerCase();
-    const verifiedOnly = qs.get("verified_only") === "1";
-    const maxPrice = qs.get("max_price") ? Number(qs.get("max_price")) : null;
-    const maxTdp = qs.get("max_tdp") ? Number(qs.get("max_tdp")) : null;
+    const verifiedOnly = _sParseBool(qs.get("verified_only"));
+    const maxPrice = _sParseOptFloat("max_price");
+    const maxTdp = _sParseOptFloat("max_tdp");
     const qLow = (qs.get("q") || "").trim().toLowerCase();
     const sortBy = qs.get("sort") || "arena_elo";
 
@@ -1444,9 +1461,9 @@ async function staticDispatch(url, opts) {
     return { chip, chip_full: chip.chip_full || {}, usage, model: modelView, sim_breakdown: sInfo, recipes, ladder };
   }
   if (path === "/api/arena/matrix") {
-    const maxPrice = qs.get("max_price") ? Number(qs.get("max_price")) : null;
+    const maxPrice = _sParseOptFloat("max_price");
     const vendor = (qs.get("vendor") || "").toLowerCase();
-    const verifiedOnly = qs.get("verified_only") === "1";
+    const verifiedOnly = _sParseBool(qs.get("verified_only"));
     const vChipSet = new Set(subs.map(s => s.chip_id));
     const rows = [];
     b.chips.forEach(c => {
@@ -1506,7 +1523,7 @@ async function staticDispatch(url, opts) {
   }
   if (path === "/api/arena/winrate") {
     const mId = qs.get("model_id") === "verified_all" ? "qwen25_15b" : (qs.get("model_id") || "qwen25_15b");
-    const limit = Number(qs.get("limit") || 8);
+    const limit = _sParseInt("limit", 8, 1, 100);
     const lb = await staticDispatch(`/api/arena/leaderboard?model_id=${encodeURIComponent(mId)}&sort=arena_elo`);
     const valid = lb.entries.filter(e => !e.oom && e.decode_tps > 0);
     const picked = [...valid.filter(e => e.verification_tier !== "sim_baseline"), ...valid.filter(e => e.verification_tier === "sim_baseline")].slice(0, limit);
@@ -1582,8 +1599,9 @@ async function staticDispatch(url, opts) {
     if (!chip || !model) throw new Error("Unknown chip or model");
     const engine = String(p.engine || "").trim(), author = String(p.author || "").trim();
     if (!engine || !author) throw new Error("engine and author are required");
+    if (typeof p.decode_tps === "boolean") throw new Error("decode_tps must be a finite positive number");
     const tps = Number(p.decode_tps);
-    if (!Number.isFinite(tps) || tps <= 0 || tps > 5000) throw new Error("decode_tps must be between 0 and 5000");
+    if (!Number.isFinite(tps) || tps <= 0 || tps > 5000) throw new Error("decode_tps must be a finite number between 0 and 5000");
     let chipCount = 1;
     if ("chip_count" in p && p.chip_count !== null && p.chip_count !== "") {
       if (typeof p.chip_count === "boolean") throw new Error("chip_count must be a positive integer");
@@ -1594,14 +1612,17 @@ async function staticDispatch(url, opts) {
     if (chipCount < 1 || chipCount > 64) throw new Error("chip_count must be between 1 and 64");
     const parseOptNum = (v, name) => {
       if (v === undefined || v === null || v === "") return null;
+      if (typeof v === "boolean") throw new Error(`${name} must be numeric`);
       const n = Number(v);
       if (!Number.isFinite(n)) throw new Error(`${name} must be numeric`);
       return n;
     };
     const ttftVal = parseOptNum(p.ttft_ms, "ttft_ms");
+    if (ttftVal !== null && ttftVal < 0) throw new Error("ttft_ms must be a finite non-negative number");
     const rssVal = parseOptNum(p.rss_mb, "rss_mb");
+    if (rssVal !== null && rssVal <= 0) throw new Error("rss_mb must be a finite positive number");
     const powerVal = parseOptNum(p.power_w, "power_w");
-    if (powerVal !== null && powerVal < 0) throw new Error("power_w must be non-negative");
+    if (powerVal !== null && powerVal <= 0) throw new Error("power_w must be a finite positive number");
     const rawLinks = [];
     if (Array.isArray(p.links)) rawLinks.push(...p.links);
     else if (p.links && typeof p.links === "object") rawLinks.push(p.links);
@@ -1613,8 +1634,8 @@ async function staticDispatch(url, opts) {
     const primaryUrl = safeHttpsUrl(p.code_url || "") || normLinks[0].url;
     const sInfo = b.sim_cells[`${chip.id}__${model.id}`];
     const effRamGb = Number((Number(chip.ram_gb_default || 0) * chipCount).toFixed(2));
-    if (effRamGb > 0 && Number(sInfo.rss_mb) > effRamGb * 1024 * 0.90) {
-      throw new Error(`Model RSS (${sInfo.rss_mb} MB) exceeds effective RAM capacity (${effRamGb} GB = ram_gb_default * chip_count)`);
+    if (effRamGb > 0 && Number(sInfo.rss_mb) > effRamGb * 1024 * 0.85) {
+      throw new Error(`Model RSS (${sInfo.rss_mb} MB) exceeds effective RAM capacity (${effRamGb} GB * 85% usable cap)`);
     }
     const roof = Number((Math.max(sInfo.sim_ar_upper_tps, sInfo.sim_accel_upper_tps || 0, 1) * chipCount).toFixed(2));
     const techs = Array.isArray(p.techniques)

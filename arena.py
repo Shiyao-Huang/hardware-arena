@@ -160,7 +160,7 @@ def _canonicalize_https_url(url: str) -> str:
         return ""
     if host == "modelscope.cn":
         host = "www.modelscope.cn"
-    netloc = f"{host}:{port}" if port is not None else host
+    netloc = f"{host}:{port}" if (port is not None and port != 443) else host
     rebuilt = f"https://{netloc}{parsed.path or ''}"
     if parsed.params:
         rebuilt += f";{parsed.params}"
@@ -274,7 +274,7 @@ def _save_submissions(subs: List[Dict[str, Any]]) -> None:
     fd, tmp_path = tempfile.mkstemp(prefix=".arena_subs_", suffix=".json", dir=str(SUBMISSIONS_PATH.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(payload, f, ensure_ascii=False, indent=2)
+            json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
         os.replace(tmp_path, SUBMISSIONS_PATH)
     except Exception:
         if os.path.exists(tmp_path):
@@ -296,7 +296,7 @@ def _save_votes(vdata: Dict[str, Any]) -> None:
     fd, tmp_path = tempfile.mkstemp(prefix=".arena_votes_", suffix=".json", dir=str(VOTES_PATH.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(vdata, f, ensure_ascii=False, indent=2)
+            json.dump(vdata, f, ensure_ascii=False, indent=2, allow_nan=False)
         os.replace(tmp_path, VOTES_PATH)
     except Exception:
         if os.path.exists(tmp_path):
@@ -941,26 +941,41 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
     if not engine or not author:
         return 400, {"error": "engine and author are required"}
 
+    raw_tps = payload.get("decode_tps", 0)
+    if isinstance(raw_tps, bool):
+        return 400, {"error": "decode_tps must be a finite positive number"}
     try:
-        decode_tps = float(payload.get("decode_tps", 0))
+        decode_tps = float(raw_tps)
     except (TypeError, ValueError):
-        return 400, {"error": "decode_tps must be a positive number"}
-    if decode_tps <= 0 or decode_tps > 5000:
-        return 400, {"error": "decode_tps must be between 0 and 5000"}
+        return 400, {"error": "decode_tps must be a finite positive number"}
+    if not math.isfinite(decode_tps) or decode_tps <= 0 or decode_tps > 5000:
+        return 400, {"error": "decode_tps must be a finite number between 0 and 5000"}
 
     ttft_ms = None
     if payload.get("ttft_ms") not in (None, ""):
+        raw_ttft = payload["ttft_ms"]
+        if isinstance(raw_ttft, bool):
+            return 400, {"error": "ttft_ms must be a finite non-negative number"}
         try:
-            ttft_ms = round(float(payload["ttft_ms"]), 1)
+            f_ttft = float(raw_ttft)
         except (TypeError, ValueError):
             return 400, {"error": "ttft_ms must be numeric"}
+        if not math.isfinite(f_ttft) or f_ttft < 0:
+            return 400, {"error": "ttft_ms must be a finite non-negative number"}
+        ttft_ms = round(f_ttft, 1)
 
     rss_mb = None
     if payload.get("rss_mb") not in (None, ""):
+        raw_rss = payload["rss_mb"]
+        if isinstance(raw_rss, bool):
+            return 400, {"error": "rss_mb must be a finite positive number"}
         try:
-            rss_mb = round(float(payload["rss_mb"]), 1)
+            f_rss = float(raw_rss)
         except (TypeError, ValueError):
             return 400, {"error": "rss_mb must be numeric"}
+        if not math.isfinite(f_rss) or f_rss <= 0:
+            return 400, {"error": "rss_mb must be a finite positive number"}
+        rss_mb = round(f_rss, 1)
 
     raw_techs = payload.get("techniques", [])
     if isinstance(raw_techs, str):
@@ -990,12 +1005,16 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
 
     power_w_val: Optional[float] = None
     if payload.get("power_w") not in (None, ""):
+        raw_pw = payload["power_w"]
+        if isinstance(raw_pw, bool):
+            return 400, {"error": "power_w must be a finite positive number"}
         try:
-            power_w_val = round(float(payload["power_w"]), 2)
+            f_pw = float(raw_pw)
         except (TypeError, ValueError):
             return 400, {"error": "power_w must be numeric"}
-        if power_w_val < 0:
-            return 400, {"error": "power_w must be non-negative"}
+        if not math.isfinite(f_pw) or f_pw <= 0:
+            return 400, {"error": "power_w must be a finite positive number"}
+        power_w_val = round(f_pw, 2)
 
     raw_links_input: List[Any] = []
     if isinstance(payload.get("links"), list):
@@ -1018,9 +1037,9 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
 
     s_info = _sim_summary(chip, model)
     eff_ram_gb = round(float(chip.get("ram_gb_default") or 0.0) * chip_count, 2)
-    if eff_ram_gb > 0 and float(s_info["rss_mb"]) > (eff_ram_gb * 1024.0 * 0.90):
+    if eff_ram_gb > 0 and float(s_info["rss_mb"]) > (eff_ram_gb * 1024.0 * 0.85):
         return 400, {
-            "error": f"Model RSS ({s_info['rss_mb']} MB) exceeds effective RAM capacity ({eff_ram_gb} GB = ram_gb_default * chip_count)"
+            "error": f"Model RSS ({s_info['rss_mb']} MB) exceeds effective RAM capacity ({eff_ram_gb} GB * 85% usable cap)"
         }
     roofline_upper = round(max(s_info["sim_ar_upper_tps"], s_info.get("sim_accel_upper_tps", 0.0), 1.0) * chip_count, 2)
     has_spec = any("spec" in t.lower() or "draft" in t.lower() or "mtp" in t.lower() for t in techniques + [engine])

@@ -526,7 +526,7 @@
       "power_w": 25.0,
       "parity": "Vendor Repo Reference (CIX ai_model_hub_26_Q2 Q4_0; kept separate from local lab runs)",
       "author": "CIX (ModelScope ai_model_hub_26_Q2)",
-      "repro_cmd": "llama-bench -m Qwen3.5-2B-Q4_0.gguf -ngl 0 -p 512 -n 128 # CIX ai_model_hub_26_Q2",
+      "repro_cmd": "CIX official ModelScope ai_model_hub_26_Q2 llama-bench Q4_0; exact prompt/gen lengths not specified in summary table",
       "code_url": "https://www.modelscope.cn/models/cix/ai_model_hub_26_Q2",
       "date": "2026-08-18",
       "notes": "Official CIX ai_model_hub_26_Q2 benchmark on Orange Pi 6 Plus (CIX P1, llama.cpp Q4_0): CPU 21.78 tok/s decode / 35.69 tok/s prefill; Mali-G720 Vulkan 19.89 tok/s decode / 25.81 tok/s prefill. P1 Zhouyi NPU does not support autoregressive LLM decode. Kept strictly separate from local lab Iter3_Merged runs.",
@@ -548,8 +548,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 512,
-        "gen_tokens": 128,
         "batch_size": 1,
         "speculative": false
       }

@@ -293,12 +293,16 @@ class TestHardwareArena(unittest.TestCase):
         self.assertEqual(kinds["https://developer.d-robotics.cc/oe_llm_doc/guide/benchmark/s600/llm_benchmark"], "benchmark")
         self.assertTrue(hasattr(arena, "submit_benchmark"))
 
-        # Strict https:// netloc validation
+        # Strict https:// netloc validation & :443 canonicalization
         for bad_url in ("https://", "https:///etc/passwd", "https://no-dot-host", "http://example.com", "javascript:alert(1)", "https://user:pass@github.com/a/b"):
             self.assertEqual(arena._canonicalize_https_url(bad_url), "", f"Should reject malformed/unsafe URL: {bad_url!r}")
         self.assertEqual(
             arena._canonicalize_https_url("HTTPS://ModelScope.CN/models/Qwen/Qwen3-4B"),
             "https://www.modelscope.cn/models/Qwen/Qwen3-4B",
+        )
+        self.assertEqual(
+            arena._canonicalize_https_url("https://github.com:443/a/b"),
+            "https://github.com/a/b",
         )
 
         # Test submit_recipe validation & persistence on an isolated temp copy (never mutate disk DB)
@@ -332,6 +336,33 @@ class TestHardwareArena(unittest.TestCase):
                 for bad_cc in (0, -1, 1.5, True, "abc"):
                     code, body = arena.submit_recipe({**base_payload, **valid_link, "chip_count": bad_cc})
                     self.assertEqual(code, 400, f"Expected 400 for chip_count={bad_cc!r}, got {code}: {body}")
+
+                # M-R3-1: NaN/Infinity & negative/non-positive numeric floats -> 400
+                for bad_num in (
+                    {"decode_tps": "NaN"},
+                    {"decode_tps": "Infinity"},
+                    {"decode_tps": "-Infinity"},
+                    {"ttft_ms": "Infinity"},
+                    {"ttft_ms": -5},
+                    {"rss_mb": "NaN"},
+                    {"rss_mb": -1},
+                    {"rss_mb": 0},
+                    {"power_w": "Infinity"},
+                    {"power_w": 0},
+                    {"power_w": -2},
+                ):
+                    code, body = arena.submit_recipe({**base_payload, **valid_link, **bad_num})
+                    self.assertEqual(code, 400, f"Expected 400 for {bad_num}, got {code}: {body}")
+
+                # M-R3-3: Unified 0.85 OOM cap (4GB rk3572 x gemma4_e2b 3497.4 MB > 3481.6 MB -> 400; zero dead-zone)
+                code, body = arena.submit_recipe({
+                    **base_payload,
+                    **valid_link,
+                    "chip_id": "rk3572",
+                    "model_id": "gemma4_e2b",
+                    "decode_tps": 8.0,
+                })
+                self.assertEqual(code, 400, f"Expected 400 for 4GB rk3572 x gemma4_e2b (0.85 OOM cap), got {code}: {body}")
 
                 # Impossible single-chip OOM (2GB rk3562 on 18.7GB 35B MoE) -> 400
                 code, body = arena.submit_recipe({
@@ -458,6 +489,9 @@ class TestHardwareArena(unittest.TestCase):
         self.assertIn("sub_cix_p1_qwen35_2b_lab_vulkan", sub_map)
         self.assertAlmostEqual(sub_map["sub_cix_p1_qwen35_2b_official_cpu"]["decode_tps"], 21.78, places=2)
         self.assertEqual(sub_map["sub_cix_p1_qwen35_2b_official_cpu"]["verification_tier"], "vendor_repo")
+        cix_off_bp = sub_map["sub_cix_p1_qwen35_2b_official_cpu"].get("bench_protocol") or {}
+        self.assertIsNone(cix_off_bp.get("prompt_tokens"), "cix official table does not state prompt_tokens")
+        self.assertIsNone(cix_off_bp.get("gen_tokens"), "cix official table does not state gen_tokens")
         self.assertAlmostEqual(sub_map["sub_cix_p1_qwen35_2b_lab_vulkan"]["decode_tps"], 22.52, places=2)
         self.assertEqual(sub_map["sub_cix_p1_qwen35_2b_lab_vulkan"]["verification_tier"], "lab_verified")
         self.assertNotIn("16-23 tok/s", chip_map["cix_p1"].get("notes", ""))

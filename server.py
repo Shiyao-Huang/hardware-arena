@@ -32,7 +32,7 @@ class ArenaHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _send_json(self, code: int, obj):
-        self._send(code, "application/json; charset=utf-8", json.dumps(obj, ensure_ascii=False).encode("utf-8"))
+        self._send(code, "application/json; charset=utf-8", json.dumps(obj, ensure_ascii=False, allow_nan=False).encode("utf-8"))
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -167,8 +167,11 @@ class ArenaHandler(BaseHTTPRequestHandler):
         if clen < 0 or clen > 1_048_576:
             return self._send_json(400, {"error": f"Content-Length out of range: {clen}"})
         raw = self.rfile.read(clen) if clen > 0 else b"{}"
+        def _reject_nan_const(c):
+            raise ValueError(f"Non-RFC-8259 JSON constant not allowed: {c}")
+
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            payload = json.loads(raw.decode("utf-8"), parse_constant=_reject_nan_const)
         except Exception as e:
             return self._send_json(400, {"error": f"bad_json: {e}"})
         if not isinstance(payload, dict):
