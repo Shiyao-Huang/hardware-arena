@@ -197,17 +197,17 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 
 ### 4.3 `verification_tier` Priority, Labels & Elo CI Semantics
 
-All 6 verified submission tiers (plus `sim_baseline`) are wired identically across `arena.py` and `web/arena.html`, and the 6 per-tier counts in `/api/arena/overview` sum **exactly** to `total_submissions`:
+All 6 verified submission tiers (plus `sim_baseline`) are wired identically across `arena.py` (`TIER_PRIORITY`, `TIER_LABELS`) and `web/arena.html` (`TIER_PRI`, `TIER_LBL`, `tierBadge()`), and the 6 per-tier counts in `/api/arena/overview` sum **exactly** to `total_submissions`:
 
-| `verification_tier` | Priority | UI Label | Elo Base CI | Meaning |
-| :--- | :---: | :--- | :---: | :--- |
-| `lab_verified` | `4` | `实机实测` | `14` | Directly measured in-house on physical hardware with full logs & parity audit. |
-| `vendor_reported` | `3` | `厂商实测` | `19` | First-party benchmark published in official vendor docs, release notes, or benchmark tables. |
-| `vendor_repo` | `3` | `厂商仓库` | `20` | Official vendor model repository / README measurement (ModelScope, HuggingFace, GitHub). |
-| `community_verified` | `2` | `社区实测` | `21` | Independently reproduced community benchmark with public methodology & logs. |
-| `community_pr` | `1` | `社区提交` | `22` | Developer-submitted PR / Web UI benchmark passing physics & link checks. |
-| `community_repo` | `1` | `社区仓库` | `23` | Public third-party community repository benchmark (e.g., open-source SBC benchmark repos). |
-| `sim_baseline` | `0` | `理论仿真` | `32` | Analytical roofline estimate from `sim.py` (no hardware submission yet). |
+| `verification_tier` | Priority | API `tier_label` | UI Pill Badge | Elo Base CI | Meaning |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| `lab_verified` | `4` | `实机实测` | `Lab Verified` | `14` | Directly measured in-house on physical hardware with full logs & parity audit. |
+| `vendor_reported` | `3` | `厂商实测` | `Vendor Reported` | `19` | First-party benchmark published in official vendor docs, release notes, or benchmark tables. |
+| `vendor_repo` | `3` | `厂商仓库` | `Vendor Repo` | `20` | Official vendor model repository / README measurement (ModelScope, HuggingFace, GitHub). |
+| `community_verified` | `2` | `社区实测` | `Community Verified` | `21` | Independently reproduced community benchmark with public methodology & logs. |
+| `community_pr` | `1` | `社区提交` | `Community PR` | `22` | Developer-submitted PR / Web UI benchmark passing physics & link checks. |
+| `community_repo` | `1` | `社区仓库` | `Community Repo` | `23` | Public third-party community repository benchmark (e.g., open-source SBC benchmark repos). |
+| `sim_baseline` | `0` | `理论仿真` | `Sim Baseline` | `32` | Analytical roofline estimate from `sim.py` (no hardware submission yet). |
 
 ---
 
