@@ -3537,8 +3537,8 @@
         "quickstart_cmd": "git clone https://github.com/airockchip/rknn3-model-zoo && ./build-linux.sh -t rk3588 -a aarch64 -d Qwen2_5",
         "gotchas": [
           "Actual on-die CPU is 3x 64-bit RISC-V (1x SRV + 2x VRV 128-bit vector); pairs with external host SoC (RK3562/RK3576/RK3588/x86) via PCIe/USB/Ethernet + rknn3_transfer_proxy.",
-          "Official RKNN3 v1.2.0 W4A16 G32 benchmarks (RK182X): Qwen3.5-0.8B 134.40 tok/s (52.9ms TTFT), Qwen3.5-2B 109.53 tok/s (76.3ms), Qwen3-0.6B 183.13 tok/s, Qwen3-1.7B 139.76 tok/s, Qwen3-VL-2B 143.95 tok/s, Gemma-4-E2B 75.12 tok/s.",
-          "2.5 GB in-package 3D-stacked DRAM fits <=2B-3B W4A16 single-chip; 4B+ models require RK1828 (5 GB). Ready-to-pull Qwen3 prebuilts on ModelScope RKNNAI & t-firefly (Qwen3.5-0.8B/2B compiled via rknn3-model-zoo/examples/Qwen3_5)."
+          "Official RKNN3 v1.2.0 W4A16 G32 benchmarks (RK182X, models fitting <=2.5 GB): Qwen3.5-0.8B 134.40 tok/s (52.9ms TTFT), Qwen3.5-2B 109.53 tok/s (76.3ms), Qwen3-0.6B 183.13 tok/s, Qwen3-1.7B 139.76 tok/s, Qwen3-VL-2B 143.95 tok/s.",
+          "2.5 GB in-package 3D-stacked DRAM fits <=2B W4A16 single-chip; Gemma-4-E2B (~3.5 GB RSS) and 4B+ models OOM on RK1820 (2.5 GB) and require RK1828 (5 GB, where Gemma-4-E2B reaches 75.12 tok/s). Ready-to-pull Qwen3 prebuilts on ModelScope RKNNAI & t-firefly (Qwen3.5-0.8B/2B compiled via rknn3-model-zoo/examples/Qwen3_5)."
         ],
         "qwen35_npu_status": "verified_native",
         "links": [
@@ -5172,7 +5172,7 @@
       "tdp_w": 20.0,
       "price_usd": 148.0,
       "source": "public_vendor_spec",
-      "notes": "12-core ARMv9.2, 30T NPU (45T total); NPU does NOT currently support LLM (CPU Qwen3.5-2B Q4: 16-23 tok/s, GPU ~16 tok/s).",
+      "notes": "12-core ARMv9.2, 30T NPU (45T total); NPU does NOT currently support LLM. Official cix/ai_model_hub_26_Q2 (Orange Pi 6 Plus, Qwen3.5-2B Q4_0): 21.78 tok/s CPU / 19.89 tok/s Vulkan; separate Orange Pi 6 Plus lab direct (Iter3_Merged Q4_K_M): 16.47 tok/s CPU / 22.49-22.52 tok/s Vulkan (Q8_0: 16.61 tok/s Vulkan) — do not merge across quant/build.",
       "packaging": {
         "data_grade": "vendor_spec",
         "package_type": "FCBGA (Exposed-Die, Non-PoP)",

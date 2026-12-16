@@ -1,13 +1,20 @@
-import unittest
+import json
 import pathlib
+import re
 import shutil
 import sys
 import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import arena
+import server
 import sim
 
 
@@ -154,11 +161,13 @@ class TestHardwareArena(unittest.TestCase):
         self.assertAlmostEqual(cell["ladder"][-1]["decode_tps"], 85.59, places=1)
         for rung in cell["ladder"]:
             self.assertEqual(rung["verification_tier"], "lab_verified")
-        ranges = [r.get("decode_tps_range") for r in cell["ladder"] if r.get("decode_tps_range")]
-        self.assertTrue(
-            any(abs(float(x) - 100.55) < 0.05 for rng in ranges for x in rng),
-            f"Expected single-prompt peak 100.55 preserved in decode_tps_range, got {ranges}",
-        )
+        by_id = {r["id"]: r for r in cell["recipes"]}
+        mtp4 = by_id["sub_apple_m6_qwen35_2b_mtp4_zeroreplay"]
+        self.assertAlmostEqual(mtp4["decode_tps"], 84.55, places=2)
+        self.assertIsNone(mtp4.get("decode_tps_range"), "mtp4_v2 must not carry cross-version mtp4_v1 decode_tps_range")
+        self.assertIn("100.55", mtp4.get("notes", ""))
+        mtp3 = by_id["sub_apple_m6_qwen35_2b_mtp3_zeroreplay"]
+        self.assertEqual(mtp3.get("decode_tps_range"), [80.95, 98.68])
 
     def test_ax8860_qwen35_08b_benchmark(self):
         cell = arena.get_cell_detail("ax8860", "qwen35_08b")
@@ -284,6 +293,14 @@ class TestHardwareArena(unittest.TestCase):
         self.assertEqual(kinds["https://developer.d-robotics.cc/oe_llm_doc/guide/benchmark/s600/llm_benchmark"], "benchmark")
         self.assertTrue(hasattr(arena, "submit_benchmark"))
 
+        # Strict https:// netloc validation
+        for bad_url in ("https://", "https:///etc/passwd", "https://no-dot-host", "http://example.com", "javascript:alert(1)", "https://user:pass@github.com/a/b"):
+            self.assertEqual(arena._canonicalize_https_url(bad_url), "", f"Should reject malformed/unsafe URL: {bad_url!r}")
+        self.assertEqual(
+            arena._canonicalize_https_url("HTTPS://ModelScope.CN/models/Qwen/Qwen3-4B"),
+            "https://www.modelscope.cn/models/Qwen/Qwen3-4B",
+        )
+
         # Test submit_recipe validation & persistence on an isolated temp copy (never mutate disk DB)
         with tempfile.TemporaryDirectory() as td:
             tmp_subs = pathlib.Path(td) / "arena_submissions.json"
@@ -299,15 +316,44 @@ class TestHardwareArena(unittest.TestCase):
                     "decode_tps": 5.5,
                     "author": "@unit-test",
                 }
-                # 0 links -> 400
-                code, body = arena.submit_recipe(dict(base_payload))
-                self.assertEqual(code, 400, f"Expected 400 for 0 links, got {code}: {body}")
-                # http:// only -> 400
-                code, body = arena.submit_recipe({**base_payload, "code_url": "http://example.com/repo"})
-                self.assertEqual(code, 400, f"Expected 400 for http:// link, got {code}: {body}")
-                # javascript: only -> 400
-                code, body = arena.submit_recipe({**base_payload, "links": [{"url": "javascript:alert(1)"}]})
-                self.assertEqual(code, 400, f"Expected 400 for javascript: link, got {code}: {body}")
+                # 0 links / http:// / javascript: / malformed https:// -> 400
+                for bad_extra in (
+                    {},
+                    {"code_url": "http://example.com/repo"},
+                    {"code_url": "https://"},
+                    {"code_url": "https:///etc/passwd"},
+                    {"links": [{"url": "javascript:alert(1)"}]},
+                ):
+                    code, body = arena.submit_recipe({**base_payload, **bad_extra})
+                    self.assertEqual(code, 400, f"Expected 400 for {bad_extra}, got {code}: {body}")
+
+                # Invalid chip_count (0, -1, 1.5, bool) -> 400 (0 must NOT coerce to 1)
+                valid_link = {"code_url": "https://github.com/airockchip/rknn-llm"}
+                for bad_cc in (0, -1, 1.5, True, "abc"):
+                    code, body = arena.submit_recipe({**base_payload, **valid_link, "chip_count": bad_cc})
+                    self.assertEqual(code, 400, f"Expected 400 for chip_count={bad_cc!r}, got {code}: {body}")
+
+                # Impossible single-chip OOM (2GB rk3562 on 18.7GB 35B MoE) -> 400
+                code, body = arena.submit_recipe({
+                    **base_payload,
+                    **valid_link,
+                    "chip_id": "rk3562",
+                    "model_id": "qwen35_35b_a3b",
+                    "decode_tps": 10.0,
+                })
+                self.assertEqual(code, 400, f"Expected 400 for single-chip OOM, got {code}: {body}")
+
+                # 5x rk1828 cascade (25 GB effective RAM) on 35B MoE -> 201
+                code, body = arena.submit_recipe({
+                    **base_payload,
+                    **valid_link,
+                    "chip_id": "rk1828",
+                    "model_id": "qwen35_35b_a3b",
+                    "chip_count": 5,
+                    "decode_tps": 28.0,
+                })
+                self.assertEqual(code, 201, f"Expected 201 for 5x rk1828 cascade, got {code}: {body}")
+
                 # Valid https:// modelscope URL -> 201 + canonicalized to www.modelscope.cn
                 code, body = arena.submit_recipe({
                     **base_payload,
@@ -394,9 +440,98 @@ class TestHardwareArena(unittest.TestCase):
         rk1828 = next(e for e in lb["entries"] if e["chip_id"] == "rk1828")
         self.assertEqual(rk1828["chip_count"], 5)
         self.assertAlmostEqual(rk1828["effective_price_usd"], 800.0, places=2)
+        self.assertAlmostEqual(rk1828["effective_ram_gb"], 25.0, places=2)
+        self.assertFalse(rk1828["oom"])
+        self.assertNotEqual(rk1828["bottleneck"], "OOM")
         self.assertLess(abs(rk1828["tps_per_dollar"] - (28.86 / 800.0)), 0.005)
         self.assertNotIn("rk1828", lb["pareto_chip_ids"], "5x multi-chip cascade must be excluded from single-chip Pareto frontier")
         self.assertFalse(rk1828["is_pareto"])
+
+    def test_phase5_m1_m2_m6_primary_source_hygiene(self):
+        chips, _, subs = arena.load_arena_db()
+        chip_map = {c["id"]: c for c in chips}
+        sub_map = {s["id"]: s for s in subs}
+
+        # M1: cix_p1 x qwen35_2b strict primary-source separation & no stale qwen3_17b slugs on qwen35_2b
+        self.assertNotIn("sub_cix_p1_qwen3_17b", sub_map)
+        self.assertIn("sub_cix_p1_qwen35_2b_official_cpu", sub_map)
+        self.assertIn("sub_cix_p1_qwen35_2b_lab_vulkan", sub_map)
+        self.assertAlmostEqual(sub_map["sub_cix_p1_qwen35_2b_official_cpu"]["decode_tps"], 21.78, places=2)
+        self.assertEqual(sub_map["sub_cix_p1_qwen35_2b_official_cpu"]["verification_tier"], "vendor_repo")
+        self.assertAlmostEqual(sub_map["sub_cix_p1_qwen35_2b_lab_vulkan"]["decode_tps"], 22.52, places=2)
+        self.assertEqual(sub_map["sub_cix_p1_qwen35_2b_lab_vulkan"]["verification_tier"], "lab_verified")
+        self.assertNotIn("16-23 tok/s", chip_map["cix_p1"].get("notes", ""))
+        self.assertIn("sub_am810x_qwen35_2b_nda", sub_map)
+        self.assertEqual(sub_map["sub_am810x_qwen35_2b_nda"]["verification_tier"], "vendor_reported")
+        self.assertIn("sub_genio720_qwen35_2b_neuropilot", sub_map)
+        for s in subs:
+            if s["model_id"] == "qwen35_2b":
+                self.assertNotIn("qwen3_17b", s["id"], f"Stale qwen3_17b ID on qwen35_2b: {s['id']}")
+
+        # M2: ax8860 35B MTP honest 4-category mean 86.53 + [77.9, 97.4]; no 4K AR prompt_tokens contamination
+        ax35 = sub_map["sub_ax8860_qwen35_35b_a3b_llamacpp_mtp"]
+        self.assertAlmostEqual(ax35["decode_tps"], 86.53, places=2)
+        self.assertEqual(ax35.get("decode_tps_range"), [77.9, 97.4])
+        self.assertIsNone((ax35.get("bench_protocol") or {}).get("prompt_tokens"))
+        for sid in ("sub_ax8860_qwen35_2b_llamacpp_mtp", "sub_ax8860_qwen35_4b_llamacpp_mtp"):
+            self.assertIsNone(sub_map[sid].get("decode_tps_range"), f"{sid} must not mix plain-AR into decode_tps_range")
+
+        # M6: rk1820 (2.5GB) gotchas must not advertise OOM-invalid Gemma-4-E2B 75.12 tok/s
+        rk1820_gotchas = " ".join((chip_map["rk1820"].get("usage") or {}).get("gotchas") or [])
+        self.assertNotIn("Gemma-4-E2B 75.12", rk1820_gotchas)
+
+    def test_phase5_m7_verified_all_pareto_and_tier_label_parity(self):
+        # M7: verified_all Pareto must be per-(chip_id, model_id), NOT chip-wide across models
+        lb_all = arena.get_leaderboard(model_id="verified_all", sort_by="arena_elo")
+        rk3562_rows = {e["model_id"]: e for e in lb_all["entries"] if e["chip_id"] == "rk3562"}
+        self.assertTrue(rk3562_rows["edge_v23_03b_dualffn"]["is_pareto"])
+        for mid in ("qwen35_08b", "qwen3_06b", "qwen25_05b"):
+            if mid in rk3562_rows:
+                self.assertFalse(rk3562_rows[mid]["is_pareto"], f"rk3562 must NOT be Pareto on {mid} in verified_all")
+
+        # Unknown sort_by falls back to arena_elo
+        lb_unk = arena.get_leaderboard(model_id="qwen35_2b", sort_by="nonexistent_sort_key")
+        lb_elo = arena.get_leaderboard(model_id="qwen35_2b", sort_by="arena_elo")
+        self.assertEqual([e["chip_id"] for e in lb_unk["entries"]], [e["chip_id"] for e in lb_elo["entries"]])
+
+        # M3/M8: TIER_LBL in web/arena.html must match arena.TIER_LABELS verbatim
+        html = (ROOT / "web" / "arena.html").read_text(encoding="utf-8")
+        m = re.search(r"const TIER_LBL\s*=\s*\{([\s\S]*?)\};", html)
+        self.assertIsNotNone(m, "TIER_LBL block not found in web/arena.html")
+        js_pairs = dict(re.findall(r'(\w+)\s*:\s*"([^"]+)"', m.group(1)))
+        self.assertEqual(js_pairs, arena.TIER_LABELS)
+
+    def test_phase5_m9_server_invalid_numeric_params(self):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), server.ArenaHandler)
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            def _get(path):
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as r:
+                        return r.status, r.headers.get("Content-Type", ""), json.loads(r.read().decode("utf-8"))
+                except urllib.error.HTTPError as e:
+                    return e.code, e.headers.get("Content-Type", ""), json.loads(e.read().decode("utf-8"))
+
+            for bad_path in (
+                "/api/arena/leaderboard?model_id=qwen35_2b&max_price=notanumber",
+                "/api/arena/leaderboard?model_id=qwen35_2b&max_tdp=nan",
+                "/api/arena/matrix?max_price=badfloat",
+                "/api/arena/winrate?limit=notanint",
+            ):
+                code, ctype, body = _get(bad_path)
+                self.assertEqual(code, 400, f"Expected HTTP 400 for {bad_path}, got {code}: {body}")
+                self.assertIn("application/json", ctype)
+                self.assertIn("error", body)
+
+            code, ctype, body = _get("/api/arena/cell?chip_id=nonexistent&model_id=qwen35_2b")
+            self.assertEqual(code, 404)
+            self.assertIn("application/json", ctype)
+            self.assertIn("error", body)
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":

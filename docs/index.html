@@ -643,7 +643,7 @@
           <div class="lb-hero-meta" id="lb-meta">
             <span>Last updated Dec 2026</span><span class="meta-sep">·</span>
             <span id="meta-chips">82 Chips</span><span class="meta-sep">·</span>
-            <span id="meta-subs">162 Verified Runs</span><span class="meta-sep">·</span>
+            <span id="meta-subs">163 Verified Runs</span><span class="meta-sep">·</span>
             <span id="meta-votes">0 Arena Votes</span>
           </div>
         </div>
@@ -1040,15 +1040,16 @@ const LINK_KIND_DEFAULT_LBL = {
 };
 function safeHttpsUrl(rawUrl) {
   const s = String(rawUrl || "").trim();
-  if (!/^https:\/\//i.test(s)) return "";
+  if (!s || /\s/.test(s) || !/^https:\/\/[^\/\s?#]+/i.test(s)) return "";
   try {
     const u = new URL(s);
-    if (u.protocol !== "https:" || !u.hostname) return "";
-    if (u.hostname.toLowerCase() === "modelscope.cn") {
-      u.hostname = "www.modelscope.cn";
-      return u.toString();
-    }
-    return s;
+    if (u.protocol !== "https:" || u.username || u.password) return "";
+    let host = (u.hostname || "").toLowerCase();
+    if (!host || host.startsWith(".") || host.endsWith(".") || host.includes("..")) return "";
+    if (!host.includes(".") && host !== "localhost") return "";
+    if (host === "modelscope.cn") host = "www.modelscope.cn";
+    const afterAuth = s.replace(/^https:\/\/[^\/?#]+/i, "");
+    return `https://${host}${u.port ? ":" + u.port : ""}${afterAuth}`;
   } catch {
     return "";
   }
@@ -1136,6 +1137,7 @@ function formatBenchProtocol(bp) {
   const parts = [];
   if (bp.prompt_tokens != null && bp.gen_tokens != null) parts.push(`${bp.prompt_tokens} in / ${bp.gen_tokens} out`);
   else if (bp.prompt_tokens != null) parts.push(`p${bp.prompt_tokens}`);
+  else if (bp.gen_tokens != null) parts.push(`tg${bp.gen_tokens}`);
   if (bp.ctx_len != null) parts.push(`ctx ${bp.ctx_len}`);
   if (bp.batch_size != null && bp.batch_size > 1) parts.push(`bs ${bp.batch_size}`);
   if (bp.speculative) parts.push("Spec/MTP");
@@ -1187,13 +1189,13 @@ const TIER_PRI = {
   sim_baseline: 0,
 };
 const TIER_LBL = {
-  lab_verified: "Lab Verified",
-  vendor_reported: "Vendor Reported",
-  vendor_repo: "Vendor Repo",
-  community_verified: "Community Verified",
-  community_pr: "Community PR",
-  community_repo: "Community Repo",
-  sim_baseline: "Sim Baseline",
+  lab_verified: "实机实测",
+  vendor_reported: "厂商实测",
+  vendor_repo: "厂商仓库",
+  community_verified: "社区实测",
+  community_pr: "社区提交",
+  community_repo: "社区仓库",
+  sim_baseline: "理论仿真",
 };
 const _ACCEL_ENGINE_KW = [
   "npu", "bpu", "gpu", "metal", "mlx", "cuda", "tensorrt", "trt",
@@ -1216,6 +1218,14 @@ function _sIndexSubs(subs) {
   Object.values(idx).forEach(arr => arr.sort((a,b) => (b.decode_tps - a.decode_tps) || ((TIER_PRI[b.verification_tier]||0) - (TIER_PRI[a.verification_tier]||0))));
   return idx;
 }
+function _pyRound(val, dec = 0) {
+  if (Number.isInteger(val * Math.pow(2, dec + 1))) {
+    const f = Math.pow(10, dec);
+    const s = val * f, fl = Math.floor(s);
+    if (s - fl === 0.5) return Number(((fl % 2 === 0 ? fl : fl + 1) / f).toFixed(dec));
+  }
+  return Number(val.toFixed(dec));
+}
 function _sComputeElo(decodeTps, tpsPerDollar, tier, chipId, oom) {
   const votes = Number((STATIC_MODE.votes.vote_counts || {})[chipId] || 0);
   if (oom || decodeTps <= 0) return [700, 40, votes];
@@ -1231,7 +1241,7 @@ function _sComputeElo(decodeTps, tpsPerDollar, tier, chipId, oom) {
     community_pr: 22,
     community_repo: 23,
   })[tier] || 32;
-  return [Math.round(prior + delta), Math.max(6, Math.round(baseCi / Math.sqrt(1 + votes / 4))), votes];
+  return [_pyRound(prior + delta, 0), Math.max(6, _pyRound(baseCi / Math.sqrt(1 + votes / 4), 0)), votes];
 }
 function _sUsesAccelerator(bestRecipe, cpuFallback) {
   if (cpuFallback) return false;
@@ -1293,32 +1303,41 @@ function _sBuildEntry(b, chip, model, cellSubs) {
     ttftMs = sInfo.ttft_ms; rssMb = sInfo.rss_mb; powerW = tdp || 1; oom = sInfo.oom;
     bestRecipe = { id: `sim_${chip.id}_${model.id}`, engine: "Roofline Sim (W4xA8 AR 理论基线)", quant: `W${model.weight_bits||4}A8_b${model.group_size||64}`, techniques: ["待实测悬赏", sInfo.bottleneck], author: "edge-infer-sim (MAPE 2.0%)", model_reported: model.name, parity: "Analytical Baseline", date: "2026-12-16", repro_cmd: `python3 sim.py run --chip ${chip.id} --model ${model.id}`, code_url: "", links: [], bench_protocol: null, chip_count: 1 };
   }
-  const effPrice = price > 0 ? Number((price * chipCount).toFixed(2)) : 0;
-  const tpsPerDollar = effPrice > 0 && decodeTps > 0 ? Number((decodeTps / effPrice).toFixed(3)) : 0;
-  const tpsPerWatt = powerW > 0 && decodeTps > 0 ? Number((decodeTps / powerW).toFixed(3)) : 0;
-  const simRatio = sInfo.sim_ar_tps > 0 && decodeTps > 0 ? Number((decodeTps / sInfo.sim_ar_tps).toFixed(2)) : 0;
+  const effRamGb = Number((Number(chip.ram_gb_default || 0) * chipCount).toFixed(2));
+  const effOom = effRamGb > 0 ? (Number(sInfo.rss_mb) > effRamGb * 1024 * 0.85) : Boolean(sInfo.oom);
+  oom = effOom;
+  if (oom && !(cellSubs && cellSubs.length)) decodeTps = 0;
+  let bottleneck = sInfo.bottleneck;
+  if (!oom && bottleneck === "OOM") bottleneck = chipCount > 1 ? "MEMORY (Multi-Chip)" : "MEMORY";
+  const effPrice = price > 0 ? _pyRound(price * chipCount, 2) : 0;
+  const tpsPerDollar = effPrice > 0 && decodeTps > 0 && !oom ? _pyRound(decodeTps / effPrice, 3) : 0;
+  const tpsPerWatt = powerW > 0 && decodeTps > 0 && !oom ? _pyRound(decodeTps / powerW, 3) : 0;
+  const simRatio = sInfo.sim_ar_tps > 0 && decodeTps > 0 && !oom ? _pyRound(decodeTps / sInfo.sim_ar_tps, 2) : 0;
   const [openDriverScore, openDriverLabel, cpuFallback] = _sOpenDriverMetrics(chip, bestRecipe, tier, model.id);
   const simAccelUpper = Number(sInfo.sim_accel_upper_tps || sInfo.sim_ar_upper_tps);
   const useAccelCeil = _sUsesAccelerator(bestRecipe, cpuFallback);
   const baseUpper = useAccelCeil ? Math.max(sInfo.sim_ar_upper_tps, simAccelUpper) : sInfo.sim_ar_upper_tps;
-  const effUpper = Number((baseUpper * chipCount).toFixed(2));
-  const dramBwUtilPct = effUpper > 0 && decodeTps > 0 && !oom ? Number(((decodeTps / effUpper) * 100).toFixed(1)) : 0;
+  const effUpper = _pyRound(baseUpper * chipCount, 2);
+  const dramBwUtilPct = effUpper > 0 && decodeTps > 0 && !oom ? _pyRound((decodeTps / effUpper) * 100, 1) : 0;
   const [elo, ci, votes] = _sComputeElo(decodeTps, tpsPerDollar, tier, chip.id, oom);
   return {
-    chip_id: chip.id, model_id: model.id, model_name: model.name, chip, chip_count: chipCount, effective_price_usd: effPrice,
+    chip_id: chip.id, model_id: model.id, model_name: model.name, chip, chip_count: chipCount, effective_price_usd: effPrice, effective_ram_gb: effRamGb,
     verification_tier: tier, tier_label: TIER_LBL[tier] || tier, arena_elo: elo, elo_ci: ci, votes, decode_tps: decodeTps,
     sim_ar_tps: sInfo.sim_ar_tps, sim_spec3_tps: sInfo.sim_spec3_tps, roofline_upper_tps: effUpper,
     dram_bw_util_pct: dramBwUtilPct, open_driver_score: openDriverScore, open_driver_label: openDriverLabel, cpu_fallback: cpuFallback,
-    sim_ratio: simRatio, bottleneck: sInfo.bottleneck, ttft_ms: ttftMs, rss_mb: rssMb, oom, power_w: Number(powerW.toFixed(2)),
+    sim_ratio: simRatio, bottleneck, ttft_ms: ttftMs, rss_mb: rssMb, oom, power_w: Number(powerW.toFixed(2)),
     tps_per_dollar: tpsPerDollar, tps_per_watt: tpsPerWatt, recipe_count: (cellSubs || []).length, best_recipe: bestRecipe,
   };
 }
-function _sPareto(entries) {
+function _sParetoKeys(entries) {
   const valid = entries.filter(e => !e.oom && e.decode_tps > 0 && (e.chip_count || 1) === 1 && (e.effective_price_usd || e.chip.price_usd) > 0)
     .sort((a,b) => ((a.effective_price_usd || a.chip.price_usd) - (b.effective_price_usd || b.chip.price_usd)) || (b.decode_tps - a.decode_tps));
   const out = []; let maxT = -1;
-  valid.forEach(e => { if (e.decode_tps > maxT) { out.push(e.chip_id); maxT = e.decode_tps; } });
+  valid.forEach(e => { if (e.decode_tps > maxT) { out.push(`${e.chip_id}::${e.model_id}`); maxT = e.decode_tps; } });
   return out;
+}
+function _sPareto(entries) {
+  return [...new Set(_sParetoKeys(entries).map(k => k.split("::")[0]))];
 }
 
 async function staticDispatch(url, opts) {
@@ -1333,6 +1352,7 @@ async function staticDispatch(url, opts) {
     const vChips = new Set(subs.map(s => s.chip_id));
     const vCells = new Set(subs.map(s => `${s.chip_id}__${s.model_id}`));
     const topSub = [...subs].sort((a,x) => x.decode_tps - a.decode_tps)[0] || null;
+    const recentSubs = [...subs].sort((a,x) => String(x.date || "").localeCompare(String(a.date || ""))).slice(0, 8);
     const cntTier = t => subs.filter(s => s.verification_tier === t).length;
     const labCnt = cntTier("lab_verified"), vrCnt = cntTier("vendor_reported"), vrepoCnt = cntTier("vendor_repo");
     const cvCnt = cntTier("community_verified"), cprCnt = cntTier("community_pr"), crepoCnt = cntTier("community_repo");
@@ -1348,6 +1368,7 @@ async function staticDispatch(url, opts) {
       models: b.models.map(m => ({ ...m, submission_count: subs.filter(s => s.model_id === m.id).length })),
       chips: b.chips,
       top_submission: topSub,
+      recent_submissions: recentSubs,
     };
   }
   if (path === "/api/arena/leaderboard") {
@@ -1374,8 +1395,8 @@ async function staticDispatch(url, opts) {
     entries = entries.filter(e => {
       const c = e.chip;
       const effP = e.effective_price_usd || c.price_usd || 0;
-      if (category === "ultra_budget" && !(effP > 0 && effP <= 10)) return false;
-      if (category === "low_power" && !(c.tdp_w > 0 && e.power_w > 0 && e.power_w <= 5)) return false;
+      if ((category === "ultra_budget" || category === "budget_10") && !(effP > 0 && effP <= 10)) return false;
+      if ((category === "low_power" || category === "low_power_5w") && !(c.tdp_w > 0 && e.power_w > 0 && e.power_w <= 5)) return false;
       if (category === "mp_ready" && c.supply_status !== "MP") return false;
       if (verifiedOnly && e.verification_tier === "sim_baseline") return false;
       if (vendor && c.vendor.toLowerCase() !== vendor) return false;
@@ -1400,8 +1421,9 @@ async function staticDispatch(url, opts) {
       decode_tps: (a,x) => (Number(!x.oom) - Number(!a.oom)) || (x.decode_tps - a.decode_tps) || ((TIER_PRI[x.verification_tier]||0) - (TIER_PRI[a.verification_tier]||0)),
     };
     entries.sort(cmpMap[sortBy] || cmpMap.arena_elo);
-    const pIds = _sPareto(entries), pSet = new Set(pIds);
-    entries.forEach((e, i) => { e.rank = i + 1; e.is_pareto = pSet.has(e.chip_id); });
+    const pKeys = _sParetoKeys(entries), pKeySet = new Set(pKeys);
+    const pIds = [...new Set(pKeys.map(k => k.split("::")[0]))];
+    entries.forEach((e, i) => { e.rank = i + 1; e.is_pareto = (e.chip_count || 1) === 1 && pKeySet.has(`${e.chip_id}::${e.model_id}`); });
     return { model_id: modelId, count: entries.length, verified_count: entries.filter(e => e.verification_tier !== "sim_baseline").length, pareto_chip_ids: pIds, entries };
   }
   if (path === "/api/arena/cell") {
@@ -1432,14 +1454,24 @@ async function staticDispatch(url, opts) {
       if (maxPrice !== null && price > maxPrice) return;
       if (vendor && (c.vendor || "").toLowerCase() !== vendor) return;
       if (verifiedOnly && !vChipSet.has(c.id)) return;
-      let vN = 0;
+      let vN = 0, bestTps = 0;
       const cells = b.models.map(m => {
         const cs = subIdx[`${c.id}__${m.id}`] || [];
         const sInfo = b.sim_cells[`${c.id}__${m.id}`];
-        if (cs.length) { vN++; return { model_id: m.id, decode_tps: Number(cs[0].decode_tps.toFixed(1)), oom: false, verification_tier: cs[0].verification_tier }; }
-        return { model_id: m.id, decode_tps: sInfo.oom ? 0 : Number(sInfo.sim_ar_tps.toFixed(1)), oom: sInfo.oom, verification_tier: "sim_baseline" };
+        if (cs.length) {
+          vN++;
+          const cc = Math.max(1, parseInt(cs[0].chip_count || 1, 10) || 1);
+          const effRam = Number((Number(c.ram_gb_default || 0) * cc).toFixed(2));
+          const oom = effRam > 0 ? (Number(sInfo.rss_mb) > effRam * 1024 * 0.85) : Boolean(sInfo.oom);
+          const tps = oom ? 0 : Number(cs[0].decode_tps.toFixed(1));
+          bestTps = Math.max(bestTps, tps);
+          return { model_id: m.id, decode_tps: tps, oom, verification_tier: cs[0].verification_tier, recipe_count: cs.length };
+        }
+        const tps = sInfo.oom ? 0 : Number(sInfo.sim_ar_tps.toFixed(1));
+        bestTps = Math.max(bestTps, tps);
+        return { model_id: m.id, decode_tps: tps, oom: sInfo.oom, verification_tier: "sim_baseline", recipe_count: 0 };
       });
-      rows.push({ chip: c, verified_cells: vN, cells });
+      rows.push({ chip: c, verified_cells: vN, max_tps: bestTps, cells });
     });
     rows.sort((a,x) => ((a.verified_cells > 0 ? 0 : 1) - (x.verified_cells > 0 ? 0 : 1)) || ((a.chip.price_usd || 0) - (x.chip.price_usd || 0)));
     return { models: b.models.map(m => ({ id: m.id, name: m.name, short: m.name.split(" (")[0], paradigm: m.paradigm || m.architecture || "dense_gqa", modalities: m.modalities || ["text"], total_params_b: m.total_params_b, active_params_b: m.active_params_b, links: normalizeLinks(m.links) })), rows };
@@ -1480,17 +1512,22 @@ async function staticDispatch(url, opts) {
     const picked = [...valid.filter(e => e.verification_tier !== "sim_baseline"), ...valid.filter(e => e.verification_tier === "sim_baseline")].slice(0, limit);
     picked.sort((a,x) => x.arena_elo - a.arena_elo);
     const matrix = picked.map(a => picked.map(x => a.chip_id === x.chip_id ? null : Number((100 / (1 + Math.pow(10, (x.arena_elo - a.arena_elo) / 400))).toFixed(1))));
-    return { model_id: mId, chips: picked.map(e => ({ id: e.chip_id, name: e.chip.name, arena_elo: e.arena_elo })), matrix };
+    return {
+      model_id: mId,
+      chips: picked.map(e => ({ id: e.chip_id, name: e.chip.name, arena_elo: e.arena_elo, decode_tps: e.decode_tps, price_usd: e.chip.price_usd, verification_tier: e.verification_tier })),
+      matrix,
+    };
   }
   if (path === "/api/arena/battle/match") {
     const mId = qs.get("model_id") || "qwen25_15b";
     const category = qs.get("category") || "overall";
-    const m = modelMap[mId] || b.models[0];
+    const m = modelMap[mId] || modelMap.qwen25_15b || b.models[0];
     const allEligible = b.chips.map(c => _sBuildEntry(b, c, m, subIdx[`${c.id}__${m.id}`] || [])).filter(e => !e.oom && e.decode_tps > 0);
     let pool = allEligible.filter(e => {
       const c = e.chip;
-      if (category === "ultra_budget") return c.price_usd > 0 && c.price_usd <= 10;
-      if (category === "low_power") return c.tdp_w > 0 && c.tdp_w <= 5;
+      const effP = e.effective_price_usd || c.price_usd || 0;
+      if (category === "ultra_budget" || category === "budget_10") return effP > 0 && effP <= 10;
+      if (category === "low_power" || category === "low_power_5w") return c.tdp_w > 0 && e.power_w > 0 && e.power_w <= 5;
       if (category === "mp_ready") return c.supply_status === "MP";
       return true;
     });
@@ -1535,8 +1572,8 @@ async function staticDispatch(url, opts) {
     }
     return {
       match_id: match.match_id, winner: w, total_votes: STATIC_MODE.votes.votes.length,
-      reveal_a: { ...a, elo_after: Math.round(a.arena_elo + dA), elo_delta: dA },
-      reveal_b: { ...bb, elo_after: Math.round(bb.arena_elo + dB), elo_delta: dB },
+      reveal_a: { ...a, elo_before: a.arena_elo, elo_after: Math.round(a.arena_elo + dA), elo_delta: dA },
+      reveal_b: { ...bb, elo_before: bb.arena_elo, elo_after: Math.round(bb.arena_elo + dB), elo_delta: dB },
     };
   }
   if (path === "/api/arena/submit") {
@@ -1546,11 +1583,28 @@ async function staticDispatch(url, opts) {
     const engine = String(p.engine || "").trim(), author = String(p.author || "").trim();
     if (!engine || !author) throw new Error("engine and author are required");
     const tps = Number(p.decode_tps);
-    if (!tps || tps <= 0 || tps > 5000) throw new Error("decode_tps must be between 0 and 5000");
-    const chipCount = parseInt(p.chip_count || 1, 10);
-    if (!Number.isFinite(chipCount) || chipCount < 1 || chipCount > 64) throw new Error("chip_count must be between 1 and 64");
+    if (!Number.isFinite(tps) || tps <= 0 || tps > 5000) throw new Error("decode_tps must be between 0 and 5000");
+    let chipCount = 1;
+    if ("chip_count" in p && p.chip_count !== null && p.chip_count !== "") {
+      if (typeof p.chip_count === "boolean") throw new Error("chip_count must be a positive integer");
+      const nCc = Number(p.chip_count);
+      if (!Number.isInteger(nCc)) throw new Error("chip_count must be a positive integer");
+      chipCount = nCc;
+    }
+    if (chipCount < 1 || chipCount > 64) throw new Error("chip_count must be between 1 and 64");
+    const parseOptNum = (v, name) => {
+      if (v === undefined || v === null || v === "") return null;
+      const n = Number(v);
+      if (!Number.isFinite(n)) throw new Error(`${name} must be numeric`);
+      return n;
+    };
+    const ttftVal = parseOptNum(p.ttft_ms, "ttft_ms");
+    const rssVal = parseOptNum(p.rss_mb, "rss_mb");
+    const powerVal = parseOptNum(p.power_w, "power_w");
+    if (powerVal !== null && powerVal < 0) throw new Error("power_w must be non-negative");
     const rawLinks = [];
     if (Array.isArray(p.links)) rawLinks.push(...p.links);
+    else if (p.links && typeof p.links === "object") rawLinks.push(p.links);
     if (p.code_url) rawLinks.push({ url: p.code_url, label: "Code / Repo" });
     if (p.modelscope_url) rawLinks.push({ url: p.modelscope_url, label: "ModelScope / Weights" });
     if (p.benchmark_url) rawLinks.push({ kind: "benchmark", url: p.benchmark_url, label: "Official Benchmark" });
@@ -1558,19 +1612,25 @@ async function staticDispatch(url, opts) {
     if (!normLinks.length) throw new Error("At least one valid https:// link is required");
     const primaryUrl = safeHttpsUrl(p.code_url || "") || normLinks[0].url;
     const sInfo = b.sim_cells[`${chip.id}__${model.id}`];
+    const effRamGb = Number((Number(chip.ram_gb_default || 0) * chipCount).toFixed(2));
+    if (effRamGb > 0 && Number(sInfo.rss_mb) > effRamGb * 1024 * 0.90) {
+      throw new Error(`Model RSS (${sInfo.rss_mb} MB) exceeds effective RAM capacity (${effRamGb} GB = ram_gb_default * chip_count)`);
+    }
     const roof = Number((Math.max(sInfo.sim_ar_upper_tps, sInfo.sim_accel_upper_tps || 0, 1) * chipCount).toFixed(2));
-    const techs = String(p.techniques || "").split(",").map(x => x.trim()).filter(Boolean);
+    const techs = Array.isArray(p.techniques)
+      ? p.techniques.map(x => String(x).trim()).filter(Boolean)
+      : String(p.techniques || "").split(",").map(x => x.trim()).filter(Boolean);
     const hasSpec = [...techs, engine].some(t => /spec|draft|mtp/i.test(t));
     const ratio = Number((tps / roof).toFixed(2));
     const warn = ratio > 2.5 && !hasSpec ? `Declared ${tps} tok/s is ${ratio}x Roofline ceiling (${roof} tok/s).` : "";
     const sub = {
       id: `sub_${chip.id}_${model.id}_${Math.random().toString(36).slice(2, 7)}`,
-      chip_id: chip.id, model_id: model.id, model_reported: model.name, verification_tier: "community_pr",
-      engine, quant: p.quant || "Q4", techniques: techs.length ? techs : ["Community"],
-      decode_tps: Number(tps.toFixed(2)), ttft_ms: p.ttft_ms ? Number(p.ttft_ms) : null, rss_mb: p.rss_mb ? Number(p.rss_mb) : null,
-      power_w: Number(p.power_w || ((chip.tdp_w || 0) * chipCount)), parity: p.parity || "Self-reported", author, repro_cmd: p.repro_cmd || "N/A",
+      chip_id: chip.id, model_id: model.id, model_reported: String(p.model_reported || model.name).trim(), verification_tier: "community_pr",
+      engine, quant: p.quant || "Q4", techniques: techs.length ? techs : ["Community Acceleration"],
+      decode_tps: Number(tps.toFixed(2)), ttft_ms: ttftVal !== null ? Number(ttftVal.toFixed(1)) : null, rss_mb: rssVal !== null ? Number(rssVal.toFixed(1)) : null,
+      power_w: powerVal !== null ? Number(powerVal.toFixed(2)) : Number(((chip.tdp_w || 0) * chipCount).toFixed(2)), parity: p.parity || "Self-reported", author, repro_cmd: p.repro_cmd || "N/A",
       code_url: primaryUrl, links: normLinks, bench_protocol: p.bench_protocol || null,
-      date: new Date().toISOString().slice(0, 10), notes: p.notes || "", sanity_warning: warn,
+      date: new Date().toISOString().slice(0, 10), notes: p.notes || "", sanity_ratio: ratio, sanity_warning: warn,
     };
     if (chipCount > 1) sub.chip_count = chipCount;
     STATIC_MODE.extraSubs.push(sub);
@@ -1580,6 +1640,7 @@ async function staticDispatch(url, opts) {
   throw new Error("Unsupported static route: " + path);
 }
 
+let LIVE_API_READY = false;
 async function fetchJson(url, opts) {
   if (STATIC_MODE.enabled) return staticDispatch(url, opts);
   const method = String((opts && opts.method) || "GET").toUpperCase();
@@ -1587,19 +1648,22 @@ async function fetchJson(url, opts) {
   try {
     res = await fetch(url, opts);
   } catch (netErr) {
-    if (url.startsWith("/api/arena/")) {
+    if (!LIVE_API_READY && url.startsWith("/api/arena/")) {
       STATIC_MODE.enabled = true;
       return staticDispatch(url, opts);
     }
     throw netErr;
   }
-  if (res.status === 404 && method === "GET" && url.startsWith("/api/arena/")) {
+  const ctype = (res.headers && typeof res.headers.get === "function" ? (res.headers.get("content-type") || "") : "").toLowerCase();
+  const isJson = ctype.includes("application/json");
+  if (res.status === 404 && method === "GET" && url.startsWith("/api/arena/") && !LIVE_API_READY && !isJson) {
     STATIC_MODE.enabled = true;
     return staticDispatch(url, opts);
   }
   let data = {};
   try { data = await res.json(); } catch {}
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  if (url.startsWith("/api/arena/")) LIVE_API_READY = true;
   return data;
 }
 
@@ -1890,7 +1954,10 @@ async function castVote(winner) {
 
   const renderReveal = (side, rev, isWin) => {
     if (isWin) document.getElementById("bcard-" + side).classList.add("winner");
-    document.getElementById("btitle-" + side).innerHTML = `${esc(rev.chip.name)} <span style="font-size:12px;color:var(--muted);font-weight:500;">(${priceFmt(rev.chip.price_usd)})</span>`;
+    const cc = rev.chip_count || 1;
+    const effP = rev.effective_price_usd || rev.chip.price_usd;
+    const effW = cc > 1 ? rev.power_w : rev.chip.tdp_w;
+    document.getElementById("btitle-" + side).innerHTML = `${esc(rev.chip.name)}${cc > 1 ? ` <span class="pill pill-sim" style="font-size:10px;padding:1px 6px;">${cc}×</span>` : ""} <span style="font-size:12px;color:var(--muted);font-weight:500;">(${priceFmt(effP)}${cc > 1 ? ` · ${cc}×` : ""})</span>`;
     const stBadge = document.getElementById("bstatus-" + side);
     stBadge.className = isWin ? "pill pill-lab" : "pill pill-sim";
     stBadge.innerHTML = `<span class="dot"></span>${isWin ? "Winner" : "Revealed"}`;
@@ -1906,7 +1973,7 @@ async function castVote(winner) {
         <div>${tierBadge(rev.verification_tier)} <span class="mono" style="font-weight:700;margin-left:6px;">Elo ${rev.elo_after} <span style="color:${deltaCol};">(${deltaSign})</span></span></div>
         <button class="btn btn-sm" data-chip="${esc(rev.chip_id)}" data-model="${esc(rev.model_id)}" onclick="openCellDrawer(this.dataset.chip,this.dataset.model)">Optimization Ladder →</button>
       </div>
-      <div style="color:var(--muted);">${esc(rev.best_recipe.engine)} · ${rev.chip.tdp_w}W · ${rev.chip.mem_bw_eff_gbs} GB/s</div>
+      <div style="color:var(--muted);">${esc(rev.best_recipe.engine)} · ${effW}W · ${rev.chip.mem_bw_eff_gbs} GB/s</div>
     `;
   };
   renderReveal("A", res.reveal_a, winner === "A");
@@ -2130,16 +2197,19 @@ async function openCellDrawer(chipId, modelId) {
   const safeOfficial = safeHttpsUrl(c.official_url);
   document.getElementById("drawer-sub").innerHTML = `${esc(c.vendor)} · ${priceFmt(c.price_usd)} · ${c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s${esc(paramMeta)} ${safeOfficial ? `· <a style="color:var(--blue);text-decoration:none;" href="${esc(safeOfficial)}" target="_blank" rel="noopener">Official Spec ↗</a>` : ""}${modelLinkPills}`;
 
+  const bestChipCount = data.recipes.length ? (data.recipes[0].chip_count || 1) : 1;
+  const ceilTps = Number((Math.max(simB.sim_ar_upper_tps || 0, simB.sim_accel_upper_tps || 0) * (bestChipCount || 1)).toFixed(2));
+  const ceilLabel = bestChipCount > 1 ? `${bestChipCount}× Roofline Cap` : (ceilTps > (simB.sim_ar_upper_tps || 0) ? "Accel Ceiling" : "AR Ceiling");
   const ladderItems = data.ladder.length
     ? data.ladder.map(r => ({ label: r.engine, tps: r.decode_tps, tier: r.verification_tier, speedup: r.speedup_vs_base }))
     : simB.strategies.map(s => ({ label: s.label, tps: s.tps_expected, tier: "sim_baseline", speedup: null }));
-  const maxBar = Math.max(10, simB.sim_ar_upper_tps, ...ladderItems.map(x => x.tps)) * 1.2;
+  const maxBar = Math.max(10, ceilTps, ...ladderItems.map(x => x.tps)) * 1.2;
   const barH = 34, gap = 10, padL = 195, padR = 110, svgW = 630, svgH = ladderItems.length * (barH + gap) + 44;
-  const roofX = padL + (simB.sim_ar_upper_tps / maxBar) * (svgW - padL - padR);
+  const roofX = padL + (ceilTps / maxBar) * (svgW - padL - padR);
 
   let ladderSvg = `<svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;height:auto;display:block;background:var(--sidebar-bg);border-radius:10px;border:1px solid var(--border);margin-bottom:16px;">`;
   ladderSvg += `<line x1="${roofX}" y1="22" x2="${roofX}" y2="${svgH-12}" stroke="var(--ink)" stroke-dasharray="4,4" stroke-width="1.4" opacity="0.4" />`;
-  ladderSvg += `<text x="${Math.min(svgW-10, roofX)}" y="15" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">AR Ceiling ${simB.sim_ar_upper_tps} tok/s</text>`;
+  ladderSvg += `<text x="${Math.min(svgW-10, roofX)}" y="15" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">${ceilLabel} ${ceilTps} tok/s</text>`;
   ladderItems.forEach((it, i) => {
     const y = 26 + i * (barH + gap), w = Math.max(4, (it.tps / maxBar) * (svgW - padL - padR));
     const fill = tierColorHex(it.tier);
@@ -2151,6 +2221,9 @@ async function openCellDrawer(chipId, modelId) {
     ladderSvg += `<text x="${tx+2}" y="${y+20}" font-size="11.5" font-weight="700" font-family="monospace" fill="var(--ink)">${spdTxt}</text>`;
   });
   ladderSvg += `</svg>`;
+  const oomBannerHtml = (simB.oom && (!data.recipes || data.recipes.length === 0))
+    ? `<div style="padding:10px 14px;border-radius:8px;background:var(--rose-bg);color:var(--rose);font-size:12.5px;font-weight:600;margin-bottom:14px;">Single-Chip OOM: Estimated RSS (${simB.rss_mb} MB) exceeds ${c.ram_gb_default} GB default RAM usable cap (85%). Requires higher-RAM SKU or multi-chip cascade.</div>`
+    : "";
 
   const recipesHtml = data.recipes.length
     ? data.recipes.map((r, idx) => {
@@ -2234,6 +2307,7 @@ async function openCellDrawer(chipId, modelId) {
         <button class="btn btn-sm btn-primary" data-chip="${esc(c.id)}" data-model="${esc(m.id)}" onclick="openSubmitModal(this.dataset.chip,this.dataset.model)">+ Submit Recipe</button>
       </div>
     </div>
+    ${oomBannerHtml}
     ${ladderSvg}
     <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Submitted Recipes (${data.recipes.length})</div>
     ${recipesHtml}

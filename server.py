@@ -7,6 +7,7 @@ Pareto Scatter, 82x15 Heatmap, Pairwise Win-Rate Matrix, and Community Submissio
 
 import argparse
 import json
+import math
 import pathlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -40,6 +41,30 @@ class ArenaHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
+    def _parse_opt_float(self, qs, key):
+        v = (qs.get(key) or [""])[0].strip()
+        if not v:
+            return None, None
+        try:
+            f = float(v)
+        except ValueError:
+            return None, f"Invalid numeric parameter {key}: {v!r}"
+        if not math.isfinite(f):
+            return None, f"Non-finite numeric parameter {key}: {v!r}"
+        return f, None
+
+    def _parse_int(self, qs, key, default: int, min_v: int = 1, max_v: int = 200):
+        v = (qs.get(key) or [""])[0].strip()
+        if not v:
+            return default, None
+        try:
+            n = int(v)
+        except ValueError:
+            return None, f"Invalid integer parameter {key}: {v!r}"
+        if n < min_v or n > max_v:
+            return None, f"Parameter {key} must be between {min_v} and {max_v}"
+        return n, None
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
@@ -52,14 +77,12 @@ class ArenaHandler(BaseHTTPRequestHandler):
             return self._send_json(200, arena.get_overview())
 
         if path == "/api/arena/leaderboard":
-            def _opt_float(key):
-                v = (qs.get(key) or [""])[0].strip()
-                if not v:
-                    return None
-                try:
-                    return float(v)
-                except ValueError:
-                    return None
+            max_price, err = self._parse_opt_float(qs, "max_price")
+            if err:
+                return self._send_json(400, {"error": err})
+            max_tdp, err = self._parse_opt_float(qs, "max_tdp")
+            if err:
+                return self._send_json(400, {"error": err})
 
             res = arena.get_leaderboard(
                 model_id=(qs.get("model_id") or ["qwen25_15b"])[0],
@@ -67,8 +90,8 @@ class ArenaHandler(BaseHTTPRequestHandler):
                 vendor=(qs.get("vendor") or [""])[0],
                 verified_only=(qs.get("verified_only") or ["0"])[0].lower() in ("1", "true", "yes"),
                 supply_status=(qs.get("supply_status") or [""])[0],
-                max_price=_opt_float("max_price"),
-                max_tdp=_opt_float("max_tdp"),
+                max_price=max_price,
+                max_tdp=max_tdp,
                 query=(qs.get("q") or [""])[0],
                 sort_by=(qs.get("sort") or ["arena_elo"])[0],
             )
@@ -81,8 +104,9 @@ class ArenaHandler(BaseHTTPRequestHandler):
             return self._send_json(404 if "error" in res else 200, res)
 
         if path == "/api/arena/matrix":
-            max_price_s = (qs.get("max_price") or [""])[0].strip()
-            max_price = float(max_price_s) if max_price_s else None
+            max_price, err = self._parse_opt_float(qs, "max_price")
+            if err:
+                return self._send_json(400, {"error": err})
             vendor = (qs.get("vendor") or [""])[0]
             verified_only = (qs.get("verified_only") or ["0"])[0].lower() in ("1", "true", "yes")
             return self._send_json(200, arena.get_matrix(max_price=max_price, vendor=vendor, verified_only=verified_only))
@@ -99,12 +123,15 @@ class ArenaHandler(BaseHTTPRequestHandler):
                 chip_a_id=(qs.get("chip_a") or [""])[0],
                 chip_b_id=(qs.get("chip_b") or [""])[0],
             )
-            return self._send_json(200, res)
+            return self._send_json(400 if "error" in res else 200, res)
 
         if path == "/api/arena/winrate":
+            limit, err = self._parse_int(qs, "limit", default=8, min_v=1, max_v=100)
+            if err:
+                return self._send_json(400, {"error": err})
             res = arena.get_winrate_matrix(
                 model_id=(qs.get("model_id") or ["qwen25_15b"])[0],
-                limit=int((qs.get("limit") or ["8"])[0]),
+                limit=limit,
             )
             return self._send_json(200, res)
 
@@ -132,12 +159,20 @@ class ArenaHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        clen = int(self.headers.get("Content-Length", "0"))
+        raw_clen = self.headers.get("Content-Length", "0")
+        try:
+            clen = int(raw_clen)
+        except (TypeError, ValueError):
+            return self._send_json(400, {"error": f"Invalid Content-Length: {raw_clen!r}"})
+        if clen < 0 or clen > 1_048_576:
+            return self._send_json(400, {"error": f"Content-Length out of range: {clen}"})
         raw = self.rfile.read(clen) if clen > 0 else b"{}"
         try:
             payload = json.loads(raw.decode("utf-8"))
         except Exception as e:
             return self._send_json(400, {"error": f"bad_json: {e}"})
+        if not isinstance(payload, dict):
+            return self._send_json(400, {"error": "JSON body must be an object"})
 
         if path == "/api/arena/submit":
             code, res = arena.submit_recipe(payload)

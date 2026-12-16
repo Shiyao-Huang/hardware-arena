@@ -27,12 +27,12 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 | :--- | :--- | :---: | :--- |
 | `kind` | `string` (enum) | Yes | Must be one of `VALID_LINK_KINDS`: `modelscope`, `huggingface`, `github`, `benchmark`, `docs`, `paper`, `modelers`, `gitee`. |
 | `label` | `string` | Yes | Non-empty concise label shown on UI link pills (e.g., `"ModelScope AXERA-TECH"`, `"RKNN3 v1.2.0 Benchmark"`). |
-| `url` | `string` | Yes | **Strictly `https://` ONLY** (`http://`, `javascript:`, `data:` rejected), live-verified (`HTTP 200`), and never pointing to dead `404` repos, placeholder directories, or wrong vendors. Canonicalize ModelScope URLs to `https://www.modelscope.cn/...`. |
+| `url` | `string` | Yes | **Strictly `https://` ONLY with a valid non-empty netloc/hostname** (`"." in host` or `localhost`, no whitespace; rejects `http://`, `javascript:`, `data:`, `https://`, `https:///etc/passwd`), live-verified (`HTTP 200`), and never pointing to dead `404` repos, placeholder directories, or wrong vendors. Canonicalize ModelScope URLs to `https://www.modelscope.cn/...`. |
 
 **Normalization (`arena.normalize_links`)**:
 - Auto-infers `kind` from hostname when omitted during API submission (`modelscope.cn` → `modelscope`, `huggingface.co` → `huggingface`, `github.com` → `github`, `modelers.cn` → `modelers`, `gitee.com` → `gitee`, `arxiv.org` → `paper`, otherwise `docs` / `benchmark`).
-- Canonicalizes bare `modelscope.cn` hosts to `www.modelscope.cn` before deduplicating by `url` while preserving order.
-- Drops any URL that does not start with `https://` (rejecting `http://`, `javascript:`, `data:`, etc.).
+- Parses via `urlparse` (`https://` scheme + valid hostname required), lowercases scheme/host, and canonicalizes bare `modelscope.cn` hosts to `www.modelscope.cn` before deduplicating by `url` while preserving order.
+- Drops any URL failing strict `https://` + valid hostname validation (identically in Python `arena.py` and JS `safeHttpsUrl()`).
 - External portals hosted on GitCode (e.g., `https://gitcode.com/cann`, `https://gitcode.com/Ascend`) map to `kind: "docs"` with explicit labels (`"GitCode CANN"`, `"GitCode Ascend"`).
 
 ---
@@ -177,7 +177,7 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 | `model_id` | `string` | Yes | Foreign key into `db/models.json` (`15` canonical IDs). |
 | `model_reported` | `string` | Yes | Exact checkpoint name benchmarked (e.g., `Qwen3.5-4B (MXFP4 + MTP)`). |
 | `verification_tier` | `string` (enum) | Yes | One of the 6 verified tiers (`lab_verified`, `vendor_reported`, `vendor_repo`, `community_verified`, `community_pr`, `community_repo`) — see §4.3 below (`sim_baseline` is reserved for unverified Roofline entries). |
-| `chip_count` | `int` | No | Optional positive integer (`>= 1`, default `1`) for multi-chip cascade runs (e.g., `5` for `5x RK1828` running `qwen35_35b_a3b`). In `arena.py` & `web/arena.html`, `chip_count > 1` scales effective system price (`price_usd * chip_count`), power (`power_w` or `tdp_w * chip_count`), and memory capacity (`ram_gb_default * chip_count`), and excludes multi-chip cascades from the single-chip Pareto frontier. |
+| `chip_count` | `int` | No | Optional positive integer (`>= 1`, default `1`) for multi-chip cascade runs (e.g., `5` for `5x RK1828` running `qwen35_35b_a3b`). In `arena.py` & `web/arena.html`, `chip_count` scales effective price (`effective_price_usd = price_usd * chip_count`), power (`power_w` or `tdp_w * chip_count`), roofline ceiling (`roofline_upper_tps * chip_count`), and RAM capacity (`effective_ram_gb = round(ram_gb_default * chip_count, 2)`). Effective OOM is computed genuinely from `rss_mb > effective_ram_gb * 1024 * 0.85`; when multi-chip RAM fits (`not eff_oom`) on a single-chip-OOM model, `bottleneck` becomes `"MEMORY (Multi-Chip)"` (never `oom: false` with `bottleneck: "OOM"`). Multi-chip cascades (`chip_count > 1`) are excluded from the single-chip Pareto frontier. On `POST /api/arena/submit`, non-integer or `<= 0` `chip_count` and impossible OOM runs (`rss_mb > effective_ram_gb * 1024 * 0.90`) are rejected with HTTP `400`. |
 | `engine` | `string` | Yes | Runtime/backend string (explicitly note CPU fallback or multi-card cascade, e.g., `5x RK1828`, `GENIEX_LLAMACPP q4_0`). |
 | `quant` | `string` | Yes | Exact quantization & KV format (e.g., `W4A16_G32 + INT4 KV`, `Q4_0`, `MXFP4`). |
 | `techniques` | `string[]` | Yes | List of acceleration techniques (e.g., `["MTP-4", "Zero-Replay Tap"]`). |
@@ -201,13 +201,13 @@ All 6 verified submission tiers (plus `sim_baseline`) are wired identically acro
 
 | `verification_tier` | Priority | UI Label | Elo Base CI | Meaning |
 | :--- | :---: | :--- | :---: | :--- |
-| `lab_verified` | `4` | `实机实测` | Tightest (`14`) | Directly measured in-house on physical hardware with full logs & parity audit. |
-| `vendor_reported` | `3` | `厂商/Wiki实测` | Tight (`19`) | First-party benchmark published in official vendor docs, release notes, or benchmark tables. |
-| `vendor_repo` | `3` | `厂商仓库基准` | Tight (`19`) | Official vendor model repository / README measurement (ModelScope, HuggingFace, GitHub). |
-| `community_verified` | `2` | `社区复现验证` | Moderate (`21`) | Independently reproduced community benchmark with public methodology & logs. |
-| `community_pr` | `1` | `社区提交` | Standard (`22`) | Developer-submitted PR / Web UI benchmark passing physics & link checks. |
-| `community_repo` | `1` | `社区仓库基准` | Standard (`22`) | Public third-party community repository benchmark (e.g., open-source SBC benchmark repos). |
-| `sim_baseline` | `0` | `Roofline理论基线` | Widest (`32`) | Analytical roofline estimate from `sim.py` (no hardware submission yet). |
+| `lab_verified` | `4` | `实机实测` | `14` | Directly measured in-house on physical hardware with full logs & parity audit. |
+| `vendor_reported` | `3` | `厂商实测` | `19` | First-party benchmark published in official vendor docs, release notes, or benchmark tables. |
+| `vendor_repo` | `3` | `厂商仓库` | `20` | Official vendor model repository / README measurement (ModelScope, HuggingFace, GitHub). |
+| `community_verified` | `2` | `社区实测` | `21` | Independently reproduced community benchmark with public methodology & logs. |
+| `community_pr` | `1` | `社区提交` | `22` | Developer-submitted PR / Web UI benchmark passing physics & link checks. |
+| `community_repo` | `1` | `社区仓库` | `23` | Public third-party community repository benchmark (e.g., open-source SBC benchmark repos). |
+| `sim_baseline` | `0` | `理论仿真` | `32` | Analytical roofline estimate from `sim.py` (no hardware submission yet). |
 
 ---
 

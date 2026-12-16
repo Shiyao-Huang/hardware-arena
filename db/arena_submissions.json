@@ -432,7 +432,7 @@
       ]
     },
     {
-      "id": "sub_genio720_qwen3_17b",
+      "id": "sub_genio720_qwen35_2b_neuropilot",
       "chip_id": "mtk_genio_720",
       "model_id": "qwen35_2b",
       "model_reported": "Qwen3.5 (1.7B-2B)",
@@ -464,11 +464,11 @@
       ]
     },
     {
-      "id": "sub_am810x_qwen3_17b",
+      "id": "sub_am810x_qwen35_2b_nda",
       "chip_id": "amicro_am810x",
       "model_id": "qwen35_2b",
       "model_reported": "Qwen3.5-2B (Multimodal 2K ctx)",
-      "verification_tier": "lab_verified",
+      "verification_tier": "vendor_reported",
       "engine": "llama.cpp 4T CPU Decode + NPU FFN Prefill",
       "quant": "Q4_0",
       "techniques": [
@@ -484,9 +484,9 @@
       "prefill_tps": 84.07,
       "ttft_ms": 30490.0,
       "power_w": 5.0,
-      "parity": "Lab Verified",
-      "author": "Amicro / Community Lab",
-      "repro_cmd": "llama-cli -m qwen3.5-2b-q4_0.gguf -t 4 -c 2048 --npu-prefill",
+      "parity": "NDA Vendor Briefing (2K-16K ctx profiling report)",
+      "author": "Amicro (NDA Vendor Briefing)",
+      "repro_cmd": "NDA Amicro AM810x SDK benchmark (2K ctx W4A16; binary not publicly released)",
       "code_url": "https://www.amicro.com.cn/",
       "date": "2026-10-10",
       "notes": "AM810X test report (2026-10-10): 10.75 tok/s @ 2K ctx, 7.77 @ 4K, 5.43 @ 8K, 3.52 @ 16K; prefill 84.07 tok/s.",
@@ -509,29 +509,27 @@
       }
     },
     {
-      "id": "sub_cix_p1_qwen3_17b",
+      "id": "sub_cix_p1_qwen35_2b_official_cpu",
       "chip_id": "cix_p1",
       "model_id": "qwen35_2b",
-      "model_reported": "Qwen3.5-2B",
-      "verification_tier": "vendor_reported",
-      "engine": "CPU 12-core (NPU unsupported for LLM)",
-      "quant": "Q4",
+      "model_reported": "Qwen3.5-2B (CIX Official Q4_0)",
+      "verification_tier": "vendor_repo",
+      "engine": "llama.cpp CPU (CIX Official Q4_0)",
+      "quant": "Q4_0",
       "techniques": [
-        "ARMv9 CPU Q4",
+        "ARMv9 12-Core CPU",
+        "llama.cpp Q4_0",
         "LPDDR5 128-bit"
       ],
-      "decode_tps": 19.5,
-      "decode_tps_range": [
-        16.0,
-        23.0
-      ],
+      "decode_tps": 21.78,
+      "prefill_tps": 35.69,
       "power_w": 25.0,
-      "parity": "Verified",
-      "author": "CIX (Public Benchmark)",
-      "repro_cmd": "llama-cli -m qwen3.5-2b-q4.gguf -t 8",
+      "parity": "Vendor Repo Reference (CIX ai_model_hub_26_Q2 Q4_0; kept separate from local lab runs)",
+      "author": "CIX (ModelScope ai_model_hub_26_Q2)",
+      "repro_cmd": "llama-bench -m Qwen3.5-2B-Q4_0.gguf -ngl 0 -p 512 -n 128 # CIX ai_model_hub_26_Q2",
       "code_url": "https://www.modelscope.cn/models/cix/ai_model_hub_26_Q2",
       "date": "2026-08-18",
-      "notes": "16-23 tok/s on CPU; GPU ~16 tok/s; P1 NPU does not support LLM decode.",
+      "notes": "Official CIX ai_model_hub_26_Q2 benchmark on Orange Pi 6 Plus (CIX P1, llama.cpp Q4_0): CPU 21.78 tok/s decode / 35.69 tok/s prefill; Mali-G720 Vulkan 19.89 tok/s decode / 25.81 tok/s prefill. P1 Zhouyi NPU does not support autoregressive LLM decode. Kept strictly separate from local lab Iter3_Merged runs.",
       "links": [
         {
           "kind": "modelscope",
@@ -540,7 +538,7 @@
         },
         {
           "kind": "github",
-          "label": "llama.cpp Runtime",
+          "label": "ggml-org/llama.cpp",
           "url": "https://github.com/ggml-org/llama.cpp"
         },
         {
@@ -548,7 +546,63 @@
           "label": "CIX Official Portal",
           "url": "https://www.cixtech.com/"
         }
-      ]
+      ],
+      "bench_protocol": {
+        "prompt_tokens": 512,
+        "gen_tokens": 128,
+        "batch_size": 1,
+        "speculative": false
+      }
+    },
+    {
+      "id": "sub_cix_p1_qwen35_2b_lab_vulkan",
+      "chip_id": "cix_p1",
+      "model_id": "qwen35_2b",
+      "model_reported": "Qwen3.5-2B (Iter3_Merged Q4_K_M GGUF)",
+      "verification_tier": "lab_verified",
+      "engine": "llama.cpp Mali-G720 Vulkan (Iter3_Merged Q4_K_M)",
+      "quant": "Q4_K_M",
+      "techniques": [
+        "Mali-G720 Vulkan Full Offload",
+        "coopmat",
+        "GGUF Q4_K_M"
+      ],
+      "decode_tps": 22.52,
+      "decode_tps_range": [
+        22.49,
+        22.52
+      ],
+      "prefill_tps": 19.59,
+      "power_w": 25.0,
+      "parity": "Lab Verified (Orange Pi 6 Plus direct SSH run, Iter3_Merged Q4_K_M GGUF; no runtime --adapter)",
+      "author": "NovOS Edge Lab (Orange Pi 6 Plus)",
+      "repro_cmd": "llama-bench -m qwen3.5-2b-iter3-merged-q4_k_m.gguf -ngl 99 -p 512 -n 128 # Mali-G720 Vulkan coopmat",
+      "code_url": "https://github.com/ggml-org/llama.cpp",
+      "date": "2026-08-13",
+      "notes": "Direct lab run on Orange Pi 6 Plus (CIX P1 CD8180, 16GB, Ubuntu 24.04, llama.cpp Mali-G720 Vulkan full offload, Iter3_Merged single-file Q4_K_M GGUF without --adapter): 22.52 tg128 / 19.59 pp512 with coopmat on (22.49 tg128 coopmat off); same board measures 16.47 tok/s CPU Q4_K_M (12T) and 16.61 tok/s Vulkan Q8_0 (tg64). Kept strictly separate from CIX official ai_model_hub_26_Q2 Q4_0 reference.",
+      "links": [
+        {
+          "kind": "github",
+          "label": "ggml-org/llama.cpp",
+          "url": "https://github.com/ggml-org/llama.cpp"
+        },
+        {
+          "kind": "modelscope",
+          "label": "CIX ModelScope Hub (26 Q2)",
+          "url": "https://www.modelscope.cn/models/cix/ai_model_hub_26_Q2"
+        },
+        {
+          "kind": "huggingface",
+          "label": "Qwen/Qwen3.5-2B",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-2B"
+        }
+      ],
+      "bench_protocol": {
+        "prompt_tokens": 512,
+        "gen_tokens": 128,
+        "batch_size": 1,
+        "speculative": false
+      }
     },
     {
       "id": "sub_cix_p2_qwen25_3b",
@@ -3222,7 +3276,7 @@
       "code_url": "https://github.com/geerlingguy/ai-benchmarks",
       "date": "2025-08-01",
       "notes": "Measured on Raspberry Pi 5 16GB (BCM2712): 4.88 tok/s @ 11.9W peak (Pi 5 8GB: 4.61 tok/s @ 13.9W; original geerlingguy/ai-benchmarks #70).",
-      "parity": "Vendor Published",
+      "parity": "Community Repo Benchmark (geerlingguy/ai-benchmarks llama.cpp Q4_K_M)",
       "links": [
         {
           "kind": "benchmark",
@@ -3258,7 +3312,7 @@
       "code_url": "https://github.com/geerlingguy/ai-benchmarks/commit/96bab78f2a8e6c996c6810c5e2119274e3eb401a",
       "date": "2025-01-15",
       "notes": "Measured on Raspberry Pi 400 4GB (BCM2711 4xA72): 1.60 tok/s @ 6W peak on Llama-3.2-3B Q4_K_M.",
-      "parity": "Vendor Published",
+      "parity": "Community Repo Benchmark (geerlingguy/ai-benchmarks llama.cpp Q4_K_M)",
       "links": [
         {
           "kind": "benchmark",
@@ -3549,10 +3603,6 @@
         "Parallel L=4 Verify (+3.3% vs L=1)"
       ],
       "decode_tps": 84.55,
-      "decode_tps_range": [
-        73.61,
-        100.55
-      ],
       "rss_mb": 2276.0,
       "power_w": 22.0,
       "parity": "18/18 (100%) Bit-Exact vs L=1 AR (replay_ms=0.0)",
@@ -3560,7 +3610,7 @@
       "repro_cmd": "python3 async-duplex-engine/mlx_mtp_speculative.py --model weights/qwen35-2b-v7a-fused-8bit --mtp weights/mtp4_v2 --k 3 --zero-replay",
       "code_url": "https://github.com/ml-explore/mlx-lm",
       "date": "2026-12-11",
-      "notes": "Rung 3 on copizza5 Apple M6 (mtp4_v2 + MTP-4 K=3 + Zero-Replay DeltaNet Tap, 6-prompt OOD zh/en mean, max_new=80): 84.55 tok/s mean (1.32x vs 63.96 AR, 1.50 tok/step, replay_ms=0.0 ms, 6/6 bit-exact vs L=1 AR); single-prompt en_coding peaks at 100.55 tok/s (1.57x).",
+      "notes": "Rung 3 on copizza5 Apple M6 (mtp4_v2 + MTP-4 K=3 + Zero-Replay DeltaNet Tap, max_new=80, replay_ms=0.0 ms, 6/6 bit-exact vs L=1 AR): mtp4_v2+MTP-4 6-prompt mean 84.55 tok/s (1.32x vs 63.96 AR, 1.50 tok/step), single-prompt peak 100.55 tok/s (en_coding, 1.57x); mtp4_v2+MTP-4 per-prompt min unpublished (prior mtp4_v1 min was 73.61).",
       "links": [
         {
           "kind": "github",
@@ -3707,10 +3757,6 @@
         "273 GB/s 256-bit LPDDR5X"
       ],
       "decode_tps": 128.5,
-      "decode_tps_range": [
-        76.2,
-        128.5
-      ],
       "prefill_tps": 6774.0,
       "ttft_ms": 580.0,
       "power_w": 40.0,
@@ -3719,7 +3765,7 @@
       "repro_cmd": "sh bench.sh --mtp # AXERA-TECH/Qwen3.5-2B-AX8860-llama.cpp",
       "code_url": "https://huggingface.co/AXERA-TECH/Qwen3.5-2B-AX8860-llama.cpp",
       "date": "2026-11-24",
-      "notes": "Official AXERA-TECH AX8860 llama.cpp + ggml-axera with MTP speculative decoding: up to 128.5 tok/s (1.69x vs 76.2 tok/s AR).",
+      "notes": "Official AXERA-TECH AX8860 llama.cpp + ggml-axera with adaptive MTP speculative decoding: Adaptive MTP peak up to 128.5 tok/s vs 76.2 AR baseline (1.69x; per-prompt mean/min unpublished).",
       "links": [
         {
           "kind": "huggingface",
@@ -3738,7 +3784,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 3908,
         "ctx_len": 16384,
         "batch_size": 1,
         "speculative": true
@@ -3806,10 +3851,6 @@
         "273 GB/s 256-bit LPDDR5X"
       ],
       "decode_tps": 128.0,
-      "decode_tps_range": [
-        62.3,
-        128.0
-      ],
       "prefill_tps": 5040.0,
       "ttft_ms": 780.0,
       "power_w": 40.0,
@@ -3818,7 +3859,7 @@
       "repro_cmd": "sh bench.sh --mtp # AXERA-TECH/Qwen3.5-4B-AX8860-llama.cpp",
       "code_url": "https://huggingface.co/AXERA-TECH/Qwen3.5-4B-AX8860-llama.cpp",
       "date": "2026-11-24",
-      "notes": "Official AXERA-TECH AX8860 llama.cpp + ggml-axera MXFP4 with MTP speculative decoding: up to 128.0 tok/s (2.05x vs 62.3 tok/s AR).",
+      "notes": "Official AXERA-TECH AX8860 llama.cpp + ggml-axera MXFP4 with adaptive MTP speculative decoding: Adaptive MTP peak up to 128.0 tok/s vs 62.3 AR baseline (2.05x; per-prompt mean/min unpublished).",
       "links": [
         {
           "kind": "huggingface",
@@ -3837,7 +3878,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 3908,
         "ctx_len": 16384,
         "batch_size": 1,
         "speculative": true
@@ -6832,7 +6872,7 @@
       "model_reported": "Qwen3.5-35B-A3B (NVFP4 + Adaptive MTP)",
       "engine": "llama.cpp + ggml-axera + Adaptive MTP (AX8860 NPU)",
       "quant": "NVFP4",
-      "decode_tps": 97.4,
+      "decode_tps": 86.53,
       "prefill_tps": 5221.0,
       "rss_mb": 21888.0,
       "techniques": [
@@ -6863,15 +6903,18 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 3908,
         "gen_tokens": 256,
         "ctx_len": 16384,
         "batch_size": 1,
         "speculative": true
       },
-      "notes": "Official AXERA-TECH AX8860 adaptive MTP decode (greedy, up to 256 tokens): up to 97.4 tok/s (1.26x on Markdown tables, 78.9% accept; 86.8 tok/s code, 84.0 tok/s maths, 77.9 tok/s zh essay; forced MTP peaks at 100.5 tok/s).",
+      "notes": "Official AXERA-TECH AX8860 adaptive MTP decode (greedy, up to 256 tokens): 4-category mean 86.53 tok/s across Markdown table (97.4, 1.26x, 78.9% accept), code (86.8), maths (84.0), and zh essay (77.9), range [77.9, 97.4] tok/s (translation 75.9 & en story 76.5 also listed in README, 6-task greedy mean 83.08; forced MTP peaks at 100.5 tok/s).",
       "parity": "Official Vendor Benchmark (greedy lossless adaptive MTP)",
-      "repro_cmd": "sh bench.sh # AXERA-TECH/Qwen3.5-35B-A3B-AX8860-llama.cpp (adaptive MTP)"
+      "repro_cmd": "sh bench.sh # AXERA-TECH/Qwen3.5-35B-A3B-AX8860-llama.cpp (adaptive MTP)",
+      "decode_tps_range": [
+        77.9,
+        97.4
+      ]
     },
     {
       "id": "sub_jetson_agx_thor_qwen35_35b_a3b_vllm_nvfp4",
