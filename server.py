@@ -2,7 +2,7 @@
 """
 Hardware Arena — Zero-dependency HTTP server.
 Serves the interactive LMArena-style Edge AI Hardware Leaderboard, Blind Battle,
-Pareto Scatter, 55x9 Heatmap, Pairwise Win-Rate Matrix, and Community Submission APIs.
+Pareto Scatter, 82x15 Heatmap, Pairwise Win-Rate Matrix, and Community Submission APIs.
 """
 
 import argparse

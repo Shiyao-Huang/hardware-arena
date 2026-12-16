@@ -46,9 +46,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2048,
+        "prompt_tokens": 15,
         "batch_size": 1,
         "speculative": true
       }
@@ -95,9 +93,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2048,
+        "prompt_tokens": 15,
         "batch_size": 1,
         "speculative": false
       }
@@ -137,9 +133,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2048,
+        "prompt_tokens": 15,
         "batch_size": 1,
         "speculative": false
       }
@@ -178,9 +172,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2048,
+        "prompt_tokens": 15,
         "batch_size": 1,
         "speculative": false
       }
@@ -223,7 +215,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -405,14 +396,14 @@
     },
     {
       "id": "sub_rdk_s100_qwen25_15b",
-      "chip_id": "rdk_s100",
+      "chip_id": "rdk_s100p",
       "model_id": "qwen25_15b",
       "model_reported": "1.5B LLM",
       "verification_tier": "vendor_reported",
       "engine": "D-Robotics BPU LLM Toolchain",
       "quant": "INT4",
       "techniques": [
-        "Nash-M BPU INT4",
+        "Nash-M 128T BPU INT4",
         "Dedicated LLM Compiler"
       ],
       "decode_tps": 35.0,
@@ -426,7 +417,7 @@
       "repro_cmd": "bpu_llm_runner --model qwen-1.5b-int4.hbm",
       "code_url": "https://github.com/D-Robotics/rdk_model_zoo",
       "date": "2026-07-29",
-      "notes": "30-40 tok/s on 1.5B INT4 using Nash-M BPU.",
+      "notes": "30-40 tok/s on 1.5B INT4 using RDK S100P Nash-M 128T BPU.",
       "links": [
         {
           "kind": "github",
@@ -443,7 +434,7 @@
     {
       "id": "sub_genio720_qwen3_17b",
       "chip_id": "mtk_genio_720",
-      "model_id": "qwen3_17b",
+      "model_id": "qwen35_2b",
       "model_reported": "Qwen3.5 (1.7B-2B)",
       "verification_tier": "vendor_reported",
       "engine": "MediaTek NeuroPilot",
@@ -475,7 +466,7 @@
     {
       "id": "sub_am810x_qwen3_17b",
       "chip_id": "amicro_am810x",
-      "model_id": "qwen3_17b",
+      "model_id": "qwen35_2b",
       "model_reported": "Qwen3.5-2B (Multimodal 2K ctx)",
       "verification_tier": "lab_verified",
       "engine": "llama.cpp 4T CPU Decode + NPU FFN Prefill",
@@ -512,8 +503,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
         "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
@@ -522,7 +511,7 @@
     {
       "id": "sub_cix_p1_qwen3_17b",
       "chip_id": "cix_p1",
-      "model_id": "qwen3_17b",
+      "model_id": "qwen35_2b",
       "model_reported": "Qwen3.5-2B",
       "verification_tier": "vendor_reported",
       "engine": "CPU 12-core (NPU unsupported for LLM)",
@@ -581,7 +570,7 @@
       "ttft_ms": 1640.0,
       "power_w": 28.0,
       "parity": "Profiling Table",
-      "author": "CIX (Public Benchmark)",
+      "author": "CIX (NDA Vendor Briefing)",
       "repro_cmd": "cix_npu_llm --model qwen-3b-int4.cix",
       "code_url": "https://www.cixtech.com/",
       "date": "2026-08-18",
@@ -632,7 +621,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -675,7 +663,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -718,7 +705,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -761,7 +747,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -808,7 +793,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -851,7 +835,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -894,7 +877,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -941,7 +923,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -988,7 +969,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1035,7 +1015,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1082,7 +1061,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1129,7 +1107,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1176,7 +1153,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1219,7 +1195,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1262,7 +1237,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1304,7 +1278,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1346,7 +1319,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1388,7 +1360,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1430,7 +1401,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1472,7 +1442,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1515,7 +1484,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1558,7 +1526,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1601,7 +1568,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1644,7 +1610,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1687,7 +1652,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1730,7 +1694,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1773,7 +1736,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1816,7 +1778,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1859,7 +1820,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -1874,7 +1834,7 @@
       "quant": "W8A16",
       "techniques": [
         "Pulsar2 AXModel",
-        "AX650N NPU (72T INT4 / 18T INT8)",
+        "AX650N NPU (10.8T INT8 / 43.2T INT4; AX650A/AX8850 full-bin 18T/72T)",
         "W8A16"
       ],
       "decode_tps": 38.7,
@@ -1908,9 +1868,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       }
@@ -1925,7 +1882,7 @@
       "quant": "W4A16 (GPTQ-Int4)",
       "techniques": [
         "Pulsar2 AXModel",
-        "AX650N 72T INT4 NPU",
+        "AX650N NPU (10.8T INT8 / 43.2T INT4; AX650A/AX8850 full-bin 18T/72T)",
         "GPTQ-Int4 W4A16"
       ],
       "decode_tps": 43.04,
@@ -1959,9 +1916,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       }
@@ -2007,9 +1961,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       }
@@ -2024,7 +1975,7 @@
       "quant": "W4A16 (GPTQ-Int4)",
       "techniques": [
         "Pulsar2 AXModel",
-        "AX650N 72T INT4 NPU",
+        "AX650N NPU (10.8T INT8 / 43.2T INT4; AX650A/AX8850 full-bin 18T/72T)",
         "GPTQ-Int4 W4A16"
       ],
       "decode_tps": 19.43,
@@ -2057,9 +2008,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       }
@@ -2105,9 +2053,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       }
@@ -2122,7 +2067,7 @@
       "quant": "W4A16 (GPTQ-Int4)",
       "techniques": [
         "Pulsar2 AXModel",
-        "AX650N 72T INT4 NPU",
+        "AX650N NPU (10.8T INT8 / 43.2T INT4; AX650A/AX8850 full-bin 18T/72T)",
         "GPTQ-Int4 W4A16"
       ],
       "decode_tps": 9.9,
@@ -2156,9 +2101,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       }
@@ -2173,7 +2115,7 @@
       "quant": "W4A16 (GPTQ-Int4)",
       "techniques": [
         "Pulsar2 AXModel",
-        "AX650N 72T INT4 NPU",
+        "AX650N NPU (10.8T INT8 / 43.2T INT4; AX650A/AX8850 full-bin 18T/72T)",
         "GPTQ-Int4 W4A16"
       ],
       "decode_tps": 4.68,
@@ -2207,9 +2149,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       }
@@ -2255,7 +2194,7 @@
       "model_id": "qwen3_17b",
       "model_reported": "MiniCPM5-2B",
       "verification_tier": "vendor_reported",
-      "engine": "OELLM 1.0.0 (BPU Nash-e/Nash-m W8)",
+      "engine": "OELLM 1.0.0 (Nash-E 80T BPU W8)",
       "quant": "W8",
       "techniques": [
         "OpenExplorer LLM 1.0.0 HBM",
@@ -2957,7 +2896,6 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       }
@@ -2999,7 +2937,6 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       }
@@ -3041,7 +2978,6 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       }
@@ -3083,7 +3019,6 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       }
@@ -3445,7 +3380,7 @@
       "repro_cmd": "python3 async-duplex-engine/bench_m6_duplex.py --model weights/qwen35-2b-mlx-8bit --adapter local_weights/ckpts_v7_a_final",
       "code_url": "https://github.com/ml-explore/mlx-lm",
       "date": "2026-12-11",
-      "notes": "Rung 1 baseline on copizza5 (Apple M6 12c GPU, 16GB, macOS 27.0): 57.64 tok/s P50 decode (4.27x faster TTFT than M4 at 38.34 ms for 121-tok prefill).",
+      "notes": "Rung 1 baseline on copizza5 (Apple M6 12c GPU, 16GB, macOS 27.0, hop4_fixed_probe.wav 121-tok audio prompt, 25-27 gen tokens, 5 warmup + 10 runs): 57.64 tok/s P50 decode, TTFT 38.34 ms (4.27x faster than M4 at 163.53 ms), RSS 3.21 GB.",
       "links": [
         {
           "kind": "github",
@@ -3474,9 +3409,8 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 4096,
+        "prompt_tokens": 121,
+        "gen_tokens": 26,
         "batch_size": 1,
         "speculative": false
       }
@@ -3499,7 +3433,6 @@
         63.77,
         63.96
       ],
-      "ttft_ms": 31.75,
       "rss_mb": 2252.8,
       "power_w": 22.0,
       "parity": "Lab Verified Reference L=1 Greedy AR",
@@ -3507,7 +3440,7 @@
       "repro_cmd": "python3 async-duplex-engine/mlx_mtp_speculative.py --model weights/qwen35-2b-v7a-fused-8bit --mode ar",
       "code_url": "https://github.com/ml-explore/mlx-lm",
       "date": "2026-12-11",
-      "notes": "Rung 2 on copizza5 Apple M6: fusing 24/24 DeltaNet+Attn LoRA removes 100+ per-token kernel launches, lifting AR decode from 57.64 to 63.89 tok/s (15.66 ms/tok).",
+      "notes": "Rung 2 on copizza5 Apple M6 (6-prompt OOD zh/en text AR mean, max_new=80): fusing 24/24 DeltaNet+Attn LoRA removes 100+ per-token kernel launches, lifting AR decode to 63.89 tok/s (separate speech probe hop4_fixed_probe.wav measures 65.64 tok/s and 31.75 ms TTFT).",
       "links": [
         {
           "kind": "github",
@@ -3536,9 +3469,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 4096,
+        "gen_tokens": 80,
         "batch_size": 1,
         "speculative": false
       }
@@ -3562,7 +3493,6 @@
         80.95,
         98.68
       ],
-      "ttft_ms": 31.8,
       "rss_mb": 2276.0,
       "power_w": 22.0,
       "parity": "18/18 (100%) Bit-Exact vs L=1 AR (replay_ms=0.0)",
@@ -3570,7 +3500,7 @@
       "repro_cmd": "python3 async-duplex-engine/mlx_mtp_speculative.py --model weights/qwen35-2b-v7a-fused-8bit --mtp weights/mtp4_v2 --k 2 --zero-replay",
       "code_url": "https://github.com/ml-explore/mlx-lm",
       "date": "2026-12-11",
-      "notes": "Rung 3 (mean champion) on copizza5 Apple M6: 6-prompt OOD zh/en mean 85.59 tok/s (1.34x vs 63.96 AR, 1.47 tok/step, peak 98.68 tok/s), 18/18 100% Bit-Exact lossless.",
+      "notes": "Rung 4 (6-prompt mean champion) on copizza5 Apple M6 (mtp4_v2 + MTP-3 K=2 + Zero-Replay DeltaNet Tap, max_new=80): 85.59 tok/s mean (1.34x vs 63.96 AR, 1.47 tok/step, range 80.95-98.68 tok/s, replay_ms=0.0 ms), 18/18 100% bit-exact vs L=1 AR.",
       "links": [
         {
           "kind": "github",
@@ -3599,9 +3529,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 4096,
+        "gen_tokens": 80,
         "batch_size": 1,
         "speculative": true
       }
@@ -3620,12 +3548,11 @@
         "16K 4-bit Bilingual Short-List Head (1.00ms draft)",
         "Parallel L=4 Verify (+3.3% vs L=1)"
       ],
-      "decode_tps": 100.55,
+      "decode_tps": 84.55,
       "decode_tps_range": [
-        84.55,
+        73.61,
         100.55
       ],
-      "ttft_ms": 31.8,
       "rss_mb": 2276.0,
       "power_w": 22.0,
       "parity": "18/18 (100%) Bit-Exact vs L=1 AR (replay_ms=0.0)",
@@ -3633,7 +3560,7 @@
       "repro_cmd": "python3 async-duplex-engine/mlx_mtp_speculative.py --model weights/qwen35-2b-v7a-fused-8bit --mtp weights/mtp4_v2 --k 3 --zero-replay",
       "code_url": "https://github.com/ml-explore/mlx-lm",
       "date": "2026-12-11",
-      "notes": "Rung 4 (peak champion) on copizza5 Apple M6: breaks 100 tok/s barrier on 8-bit Qwen3.5-2B (100.55 tok/s peak on en_coding = 1.57x vs AR; 6-prompt OOD mean 84.55 tok/s, 1.50 tok/step; 18/18 Bit-Exact).",
+      "notes": "Rung 3 on copizza5 Apple M6 (mtp4_v2 + MTP-4 K=3 + Zero-Replay DeltaNet Tap, 6-prompt OOD zh/en mean, max_new=80): 84.55 tok/s mean (1.32x vs 63.96 AR, 1.50 tok/step, replay_ms=0.0 ms, 6/6 bit-exact vs L=1 AR); single-prompt en_coding peaks at 100.55 tok/s (1.57x).",
       "links": [
         {
           "kind": "github",
@@ -3662,9 +3589,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 4096,
+        "gen_tokens": 80,
         "batch_size": 1,
         "speculative": true
       }
@@ -3714,8 +3639,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 3908,
         "ctx_len": 16384,
         "batch_size": 1,
         "speculative": false
@@ -3762,8 +3686,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 3908,
         "ctx_len": 16384,
         "batch_size": 1,
         "speculative": false
@@ -3815,8 +3738,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 3908,
         "ctx_len": 16384,
         "batch_size": 1,
         "speculative": true
@@ -3863,8 +3785,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 3908,
         "ctx_len": 16384,
         "batch_size": 1,
         "speculative": false
@@ -3916,8 +3837,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 3908,
         "ctx_len": 16384,
         "batch_size": 1,
         "speculative": true
@@ -3968,8 +3888,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
         "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
@@ -4016,8 +3934,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 168,
         "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
@@ -4064,8 +3981,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 168,
         "ctx_len": 32768,
         "batch_size": 1,
         "speculative": false
@@ -4116,8 +4032,6 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
         "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
@@ -4164,8 +4078,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 168,
         "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
@@ -4212,8 +4125,7 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
+        "prompt_tokens": 168,
         "ctx_len": 32768,
         "batch_size": 1,
         "speculative": false
@@ -4258,7 +4170,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4302,7 +4213,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4346,7 +4256,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4390,7 +4299,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4439,7 +4347,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4482,7 +4389,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4530,9 +4436,9 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
-        "speculative": false
+        "speculative": false,
+        "ctx_len": 16384
       }
     },
     {
@@ -4573,7 +4479,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4621,7 +4526,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4664,7 +4568,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4711,7 +4614,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4763,7 +4665,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4810,7 +4711,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4851,7 +4751,6 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       }
@@ -4881,19 +4780,14 @@
       "notes": "Official D-Robotics RDK S600 OELLM 2.0.0 profile qwen3-5-2b-w4 (4 BPU cores): 84.0 tok/s decode, 150 ms TTFT, 4.3 GB memory. Note: S600 OELLM 2.0 HBMs are NOT compatible with S100/S100P OELLM 1.0.",
       "links": [
         {
-          "kind": "benchmark",
+          "kind": "github",
           "label": "OELLM Evaluator README",
           "url": "https://github.com/D-Robotics/rdk_model_zoo/blob/main/samples/llm/oellm/evaluator/README.md"
         },
         {
-          "kind": "docs",
-          "label": "S600 LLM Benchmark Docs",
+          "kind": "benchmark",
+          "label": "S600 LLM Benchmark",
           "url": "https://developer.d-robotics.cc/oe_llm_doc/guide/benchmark/s600/llm_benchmark"
-        },
-        {
-          "kind": "github",
-          "label": "D-Robotics/rdk_model_zoo",
-          "url": "https://github.com/D-Robotics/rdk_model_zoo"
         },
         {
           "kind": "modelscope",
@@ -4903,7 +4797,6 @@
       ],
       "bench_protocol": {
         "prompt_tokens": 256,
-        "gen_tokens": 128,
         "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
@@ -4934,19 +4827,14 @@
       "notes": "Official D-Robotics RDK S600 OELLM 2.0.0 profile qwen3-5-4b-w4 (1 BPU core): 30.4 tok/s decode, 251 ms TTFT, 5.0 GB memory.",
       "links": [
         {
-          "kind": "benchmark",
+          "kind": "github",
           "label": "OELLM Evaluator README",
           "url": "https://github.com/D-Robotics/rdk_model_zoo/blob/main/samples/llm/oellm/evaluator/README.md"
         },
         {
-          "kind": "docs",
-          "label": "S600 LLM Benchmark Docs",
+          "kind": "benchmark",
+          "label": "S600 LLM Benchmark",
           "url": "https://developer.d-robotics.cc/oe_llm_doc/guide/benchmark/s600/llm_benchmark"
-        },
-        {
-          "kind": "github",
-          "label": "D-Robotics/rdk_model_zoo",
-          "url": "https://github.com/D-Robotics/rdk_model_zoo"
         },
         {
           "kind": "modelscope",
@@ -4956,7 +4844,6 @@
       ],
       "bench_protocol": {
         "prompt_tokens": 256,
-        "gen_tokens": 128,
         "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
@@ -4986,19 +4873,14 @@
       "notes": "Official D-Robotics RDK S600 OELLM 2.0.0 profile qwen3-0-6b-w8 (4 BPU cores): 105.5 tok/s decode, 29 ms TTFT, 2.0 GB memory.",
       "links": [
         {
-          "kind": "benchmark",
+          "kind": "github",
           "label": "OELLM Evaluator README",
           "url": "https://github.com/D-Robotics/rdk_model_zoo/blob/main/samples/llm/oellm/evaluator/README.md"
         },
         {
-          "kind": "docs",
-          "label": "S600 LLM Benchmark Docs",
+          "kind": "benchmark",
+          "label": "S600 LLM Benchmark",
           "url": "https://developer.d-robotics.cc/oe_llm_doc/guide/benchmark/s600/llm_benchmark"
-        },
-        {
-          "kind": "github",
-          "label": "D-Robotics/rdk_model_zoo",
-          "url": "https://github.com/D-Robotics/rdk_model_zoo"
         },
         {
           "kind": "modelscope",
@@ -5008,7 +4890,6 @@
       ],
       "bench_protocol": {
         "prompt_tokens": 256,
-        "gen_tokens": 128,
         "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
@@ -5038,19 +4919,14 @@
       "notes": "Official D-Robotics RDK S600 OELLM 2.0.0 profile qwen3-1-7b-w4 (4 BPU cores): 82.3 tok/s decode, 34 ms TTFT, 2.7 GB memory.",
       "links": [
         {
-          "kind": "benchmark",
+          "kind": "github",
           "label": "OELLM Evaluator README",
           "url": "https://github.com/D-Robotics/rdk_model_zoo/blob/main/samples/llm/oellm/evaluator/README.md"
         },
         {
-          "kind": "docs",
-          "label": "S600 LLM Benchmark Docs",
+          "kind": "benchmark",
+          "label": "S600 LLM Benchmark",
           "url": "https://developer.d-robotics.cc/oe_llm_doc/guide/benchmark/s600/llm_benchmark"
-        },
-        {
-          "kind": "github",
-          "label": "D-Robotics/rdk_model_zoo",
-          "url": "https://github.com/D-Robotics/rdk_model_zoo"
         },
         {
           "kind": "modelscope",
@@ -5060,7 +4936,6 @@
       ],
       "bench_protocol": {
         "prompt_tokens": 256,
-        "gen_tokens": 128,
         "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
@@ -5200,8 +5075,7 @@
       ],
       "bench_protocol": {
         "prompt_tokens": 1024,
-        "gen_tokens": 128,
-        "ctx_len": 4096,
+        "ctx_len": 1024,
         "batch_size": 1,
         "speculative": false
       }
@@ -5665,7 +5539,6 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       }
@@ -5712,7 +5585,6 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       }
@@ -5759,7 +5631,6 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       }
@@ -5808,11 +5679,12 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official RKNN3 SDK V1.2.0 Release Notes on RK1828 1GHz: 89.00 tok/s decode, 1197 tok/s prefill, TTFT 107.0 ms, GSM8K 89.69% vs 90.60% FP32."
+      "notes": "Official RKNN3 SDK V1.2.0 Release Notes on RK1828 1GHz: 89.00 tok/s decode, 1197 tok/s prefill, TTFT 107.0 ms, GSM8K 89.69% vs 90.60% FP32.",
+      "parity": "Official Vendor Benchmark (GSM8K 89.69% vs 90.60% FP32)",
+      "repro_cmd": "./rknn_qwen3_demo Qwen3-4B.rknn Qwen3-4B.weight tokenizer.gguf embed.bin 0xff \"Who are you?\""
     },
     {
       "id": "sub_rdk_s600_qwen3_4b_oellm2",
@@ -5835,19 +5707,14 @@
       "code_url": "https://github.com/D-Robotics/rdk_model_zoo/blob/main/samples/llm/oellm/evaluator/README.md",
       "links": [
         {
-          "kind": "benchmark",
+          "kind": "github",
           "label": "OELLM Evaluator README",
           "url": "https://github.com/D-Robotics/rdk_model_zoo/blob/main/samples/llm/oellm/evaluator/README.md"
         },
         {
-          "kind": "docs",
-          "label": "S600 LLM Benchmark Docs",
+          "kind": "benchmark",
+          "label": "S600 LLM Benchmark",
           "url": "https://developer.d-robotics.cc/oe_llm_doc/guide/benchmark/s600/llm_benchmark"
-        },
-        {
-          "kind": "github",
-          "label": "D-Robotics/rdk_model_zoo",
-          "url": "https://github.com/D-Robotics/rdk_model_zoo"
         },
         {
           "kind": "modelscope",
@@ -5857,12 +5724,13 @@
       ],
       "bench_protocol": {
         "prompt_tokens": 256,
-        "gen_tokens": 128,
         "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official D-Robotics OELLM 2.0.0 S600 benchmark (qwen3-4b-w4, 4 cores, prefill 256 / ctx 2048): 48.3 tok/s, TTFT 72 ms, 5.4 GB RAM (Eagle3 speculative: 48.9-89.3 tok/s; DFlash: 40.0-193.5 tok/s)."
+      "notes": "Official D-Robotics OELLM 2.0.0 S600 benchmark (qwen3-4b-w4, 4 cores, prefill 256 / ctx 2048): 48.3 tok/s, TTFT 72 ms, 5.4 GB RAM (Eagle3 speculative: 48.9-89.3 tok/s; DFlash: 40.0-193.5 tok/s).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "python3 samples/llm/oellm/evaluator/run.py --profile qwen3-4b-w4"
     },
     {
       "id": "sub_ax650n_qwen3_4b_axllm_w8a16",
@@ -5900,13 +5768,13 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
         "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official AXERA-TECH/Qwen3-4B card on AX650N (Pulsar2 5.2, W8A16): 4.01 tok/s, 5.1 GiB CMM, 5.3 GiB flash."
+      "notes": "Official AXERA-TECH/Qwen3-4B card on AX650N (Pulsar2 5.2, W8A16): 4.01 tok/s, 5.1 GiB CMM, 5.3 GiB flash.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "axllm run AXERA-TECH/Qwen3-4B"
     },
     {
       "id": "sub_ax650n_qwen3_4b_axllm_w4a16",
@@ -5944,13 +5812,13 @@
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
         "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official AXERA-TECH/Qwen3-4B-GPTQ-Int4 card on AX650N (Pulsar2 5.2, W4A16): 6.5 tok/s (+62% vs W8A16), 3.4 GiB CMM, 3.5 GiB flash."
+      "notes": "Official AXERA-TECH/Qwen3-4B-GPTQ-Int4 card on AX650N (Pulsar2 5.2, W4A16): 6.5 tok/s (+62% vs W8A16), 3.4 GiB CMM, 3.5 GiB flash.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "axllm run AXERA-TECH/Qwen3-4B-GPTQ-Int4"
     },
     {
       "id": "sub_sd_x2_elite_qwen3_4b_genie",
@@ -5991,7 +5859,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official Qualcomm HF card (qualcomm/Qwen3-4B) on Snapdragon X2 Elite: 30.27 tok/s native static GENIE QAIRT 2.51 W4A16 at ctx=4096 (GENIEX_QAIRT reaches 36.43 tok/s @ ctx=512)."
+      "notes": "Official Qualcomm HF card (qualcomm/Qwen3-4B) on Snapdragon X2 Elite: 30.27 tok/s native static GENIE QAIRT 2.51 W4A16 at ctx=4096 (GENIEX_QAIRT reaches 36.43 tok/s @ ctx=512).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "genie-t2t-run -c genie_config.json -p \"Hello\" # qualcomm/Qwen3-4B QAIRT 2.51"
     },
     {
       "id": "sub_sd_8_elite_gen5_qwen3_4b_genie",
@@ -6032,7 +5902,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official Qualcomm HF card (qualcomm/Qwen3-4B) on Snapdragon 8 Elite Gen 5: 28.64 tok/s native static GENIE QAIRT 2.51 W4A16 at ctx=4096."
+      "notes": "Official Qualcomm HF card (qualcomm/Qwen3-4B) on Snapdragon 8 Elite Gen 5: 28.64 tok/s native static GENIE QAIRT 2.51 W4A16 at ctx=4096.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "genie-t2t-run -c genie_config.json -p \"Hello\" # qualcomm/Qwen3-4B QAIRT 2.51"
     },
     {
       "id": "sub_mtk_mt8883_qwen3_4b_neuropilot",
@@ -6072,7 +5944,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official MediaTek IoT AI Hub NeuroPilot LLM table on MT8883: 267.14 tok/s prefill, 15.81 tok/s decode."
+      "notes": "Official MediaTek IoT AI Hub NeuroPilot LLM table on MT8883: 267.14 tok/s prefill, 15.81 tok/s decode.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "llm_cmdline_tool --config qwen3_4b_mt8883.yaml"
     },
     {
       "id": "sub_mtk_mt8875_qwen3_4b_neuropilot",
@@ -6107,7 +5981,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official MediaTek IoT AI Hub NeuroPilot LLM table on MT8875: 173.79 tok/s prefill, 6.84 tok/s decode."
+      "notes": "Official MediaTek IoT AI Hub NeuroPilot LLM table on MT8875: 173.79 tok/s prefill, 6.84 tok/s decode.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "llm_cmdline_tool --config qwen3_4b_mt8875.yaml"
     },
     {
       "id": "sub_hailo_10h_qwen3_4b_hailo_ollama",
@@ -6145,7 +6021,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official hailo_model_zoo_genai MODELS.rst (>v5.4.0 / v5.5.0 HEF): Qwen3-4B-Instruct-2507 A16W4 group-wise, 2.07 tok/s, TTFT 1.53 s, load 18.23 s, 4.2 GB HEF."
+      "notes": "Official hailo_model_zoo_genai MODELS.rst (>v5.4.0 / v5.5.0 HEF): Qwen3-4B-Instruct-2507 A16W4 group-wise, 2.07 tok/s, TTFT 1.53 s, load 18.23 s, 4.2 GB HEF.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "hailo-ollama run qwen3:4b # Qwen3-4B-Instruct-2507.hef v5.5.0"
     },
     {
       "id": "sub_jetson_orin_nano_8g_qwen3_4b_llamacpp",
@@ -6184,11 +6062,12 @@
       "bench_protocol": {
         "prompt_tokens": 2048,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson Orin Nano 8GB (2K input / 128 output, concurrency=1): 12.4 tok/s via llama.cpp."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson Orin Nano 8GB (2K input / 128 output, concurrency=1): 12.4 tok/s via llama.cpp.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "llama-server -hf Qwen/Qwen3-4B-GGUF -ngl 99 # Jetson AI Lab 2.0"
     },
     {
       "id": "sub_cix_p1_gemma4_e2b_llamacpp_cpu",
@@ -6216,13 +6095,8 @@
         },
         {
           "kind": "huggingface",
-          "label": "ggml-org/gemma-4-E2B-it-GGUF",
-          "url": "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF"
-        },
-        {
-          "kind": "huggingface",
-          "label": "google/gemma-4-E2B-it",
-          "url": "https://huggingface.co/google/gemma-4-E2B-it"
+          "label": "google/gemma-4-E2B-it-qat-q4_0-gguf",
+          "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf"
         },
         {
           "kind": "modelscope",
@@ -6233,11 +6107,12 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Lab-verified on Orange Pi 6 Plus (CIX P1 CD8180, 16GB, Ubuntu 24.04, llama.cpp 5788b51, stock official QAT Q4_0 GGUF 3.12 GiB): 3-run mean 2.995 tg128 / 13.746 pp512 on 12-thread CPU."
+      "notes": "Lab-verified on Orange Pi 6 Plus (CIX P1 CD8180, 16GB, Ubuntu 24.04, llama.cpp 5788b51, stock official QAT Q4_0 GGUF 3.12 GiB): 3-run mean 2.995 tg128 / 13.746 pp512 on 12-thread CPU.",
+      "parity": "Lab Verified (stock Google QAT Q4_0 GGUF)",
+      "repro_cmd": "llama-bench -m gemma-4-E2B-it-qat-q4_0.gguf -t 12 -ngl 0 -p 512 -n 128 -r 3"
     },
     {
       "id": "sub_cix_p1_gemma4_e2b_llamacpp_vulkan",
@@ -6246,7 +6121,7 @@
       "model_reported": "Gemma-4-E2B-it (QAT Q4_0 GGUF)",
       "engine": "llama.cpp 5788b51 (Mali-G720 Vulkan full offload)",
       "quant": "Q4_0",
-      "decode_tps": 12.92,
+      "decode_tps": 12.55,
       "prefill_tps": 14.6,
       "rss_mb": 4178.0,
       "techniques": [
@@ -6266,13 +6141,8 @@
         },
         {
           "kind": "huggingface",
-          "label": "ggml-org/gemma-4-E2B-it-GGUF",
-          "url": "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF"
-        },
-        {
-          "kind": "huggingface",
-          "label": "google/gemma-4-E2B-it",
-          "url": "https://huggingface.co/google/gemma-4-E2B-it"
+          "label": "google/gemma-4-E2B-it-qat-q4_0-gguf",
+          "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf"
         },
         {
           "kind": "modelscope",
@@ -6283,61 +6153,16 @@
       "bench_protocol": {
         "prompt_tokens": 512,
         "gen_tokens": 128,
-        "ctx_len": 2048,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Lab-verified on Orange Pi 6 Plus (CIX P1 CD8180, Mali-G720 Vulkan full offload, stock QAT Q4_0 GGUF 3.12 GiB): 12.92 tok/s live Chinese generation (thinking off), 12.551 tg128 / 14.596 pp512, 4.08 GiB process RSS (+4.3x vs CPU). CIX official ai_model_hub_26_Q2 reference separately reports 15.06 Vulkan / 17.01 CPU."
-    },
-    {
-      "id": "sub_rk1820_gemma4_e2b_rknn3",
-      "chip_id": "rk1820",
-      "model_id": "gemma4_e2b",
-      "model_reported": "Gemma-4-E2B",
-      "engine": "RKNN3 SDK v1.2.0 (3D-Stacked NPU)",
-      "quant": "W4A16_G32",
-      "decode_tps": 75.12,
-      "prefill_tps": 1473.0,
-      "ttft_ms": 86.9,
-      "techniques": [
-        "3D-Stacked DRAM",
-        "W4A16_G32",
-        "Multimodal PLE"
-      ],
-      "verification_tier": "vendor_reported",
-      "author": "Rockchip (airockchip/rknn3-toolkit)",
-      "date": "2026-12-16",
-      "code_url": "https://github.com/airockchip/rknn3-toolkit/blob/main/doc/EN/00_RKNN3_SDK_Release_Notes_V1.2.0.pdf",
-      "links": [
-        {
-          "kind": "benchmark",
-          "label": "RKNN3 V1.2.0 Release Notes",
-          "url": "https://github.com/airockchip/rknn3-toolkit/blob/main/doc/EN/00_RKNN3_SDK_Release_Notes_V1.2.0.pdf"
-        },
-        {
-          "kind": "modelscope",
-          "label": "ModelScope Firefly RK1820 Gemma4-E2B",
-          "url": "https://www.modelscope.cn/models/t-firefly/gemma4-e2b-rknn3-rk1820"
-        },
-        {
-          "kind": "github",
-          "label": "airockchip/rknn3-toolkit",
-          "url": "https://github.com/airockchip/rknn3-toolkit"
-        },
-        {
-          "kind": "huggingface",
-          "label": "google/gemma-4-E2B-it",
-          "url": "https://huggingface.co/google/gemma-4-E2B-it"
-        }
-      ],
-      "bench_protocol": {
-        "prompt_tokens": 128,
-        "gen_tokens": 128,
-        "ctx_len": 4096,
-        "batch_size": 1,
-        "speculative": false
-      },
-      "notes": "Official RKNN3 SDK V1.2.0 Release Notes on RK1820 (1 GHz, 128 in / 128 out): 75.12 tok/s decode, 1473 tok/s prefill, TTFT 86.9 ms; Vision encoder 62.8 ms, Audio encoder 96.9 ms."
+      "notes": "Lab-verified on Orange Pi 6 Plus (CIX P1 CD8180, Mali-G720 Vulkan full offload, stock Google QAT Q4_0 GGUF 3.12 GiB): 3-run mean 12.551 tg128 / 14.596 pp512 (live Chinese generation with thinking off reaches 12.92 tok/s), 4.08 GiB process RSS (+4.2x vs CPU). CIX official ai_model_hub_26_Q2 reference separately reports 15.06 Vulkan / 17.01 CPU.",
+      "parity": "Lab Verified (stock Google QAT Q4_0 GGUF; verified zh generation)",
+      "repro_cmd": "llama-bench -m gemma-4-E2B-it-qat-q4_0.gguf -ngl 99 -p 512 -n 128 -r 3 # Mali-G720 Vulkan",
+      "decode_tps_range": [
+        12.55,
+        12.92
+      ]
     },
     {
       "id": "sub_rk1828_gemma4_e2b_rknn3",
@@ -6383,11 +6208,12 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official RKNN3 SDK V1.2.0 Release Notes on RK1828 (1 GHz, 128 in / 128 out): 75.12 tok/s decode, 1473 tok/s prefill, TTFT 86.9 ms; Vision encoder 62.8 ms, Audio encoder 96.9 ms."
+      "notes": "Official RKNN3 SDK V1.2.0 Release Notes on RK1828 (1 GHz, 128 in / 128 out): 75.12 tok/s decode, 1473 tok/s prefill, TTFT 86.9 ms; Vision encoder 62.8 ms, Audio encoder 96.9 ms.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "modelscope download --model t-firefly/gemma4-e2b-rknn3-rk1828 && ./rknn_gemma4_demo"
     },
     {
       "id": "sub_rk3588_gemma4_e2b_rkllm_w8a8",
@@ -6433,11 +6259,12 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official airockchip/rknn-llm benchmark.md on RK3588 (128 in / 64 out, W8A8): 11.12 tok/s, TTFT 599.06 ms, 2498.70 MB RAM; Img-enc (448x448) 758 ms, Audio-enc (1.5s, 16kHz) 273 ms."
+      "notes": "Official airockchip/rknn-llm benchmark.md on RK3588 (128 in / 64 out, W8A8): 11.12 tok/s, TTFT 599.06 ms, 2498.70 MB RAM; Img-enc (448x448) 758 ms, Audio-enc (1.5s, 16kHz) 273 ms.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "export RKLLM_LOG_LEVEL=1 && ./llm_demo Gemma4-E2B_w8a8_rk3588.rkllm 64 128"
     },
     {
       "id": "sub_rk3576_gemma4_e2b_rkllm_w4a16",
@@ -6483,11 +6310,12 @@
       "bench_protocol": {
         "prompt_tokens": 128,
         "gen_tokens": 64,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official airockchip/rknn-llm benchmark.md on RK3576 (128 in / 64 out, W4A16): 9.23 tok/s, TTFT 1219.25 ms, 1463.42 MB RAM; Img-enc (448x448) 1.09 s, Audio-enc (1.5s, 16kHz) 317 ms."
+      "notes": "Official airockchip/rknn-llm benchmark.md on RK3576 (128 in / 64 out, W4A16): 9.23 tok/s, TTFT 1219.25 ms, 1463.42 MB RAM; Img-enc (448x448) 1.09 s, Audio-enc (1.5s, 16kHz) 317 ms.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "export RKLLM_LOG_LEVEL=1 && ./llm_demo Gemma4-E2B_w4a16_rk3576.rkllm 64 128"
     },
     {
       "id": "sub_ax650n_gemma4_e2b_axllm_w8a16",
@@ -6527,12 +6355,12 @@
       ],
       "bench_protocol": {
         "prompt_tokens": 1152,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official AXERA-TECH/gemma-4-E2B-it card on AX650N (Pulsar2 5.2, W8A16): 7.99 tok/s, TTFT 2175 ms (1152 tokens), 3.80 GiB CMM; Vision 87.97 ms (336x480), Audio 28.93 ms (5s)."
+      "notes": "Official AXERA-TECH/gemma-4-E2B-it card on AX650N (Pulsar2 5.2, W8A16): 7.99 tok/s, TTFT 2175 ms (1152 tokens), 3.80 GiB CMM; Vision 87.97 ms (336x480), Audio 28.93 ms (5s).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "axllm run AXERA-TECH/gemma-4-E2B-it"
     },
     {
       "id": "sub_ax650n_gemma4_e2b_axllm_w4a16",
@@ -6572,12 +6400,12 @@
       ],
       "bench_protocol": {
         "prompt_tokens": 1152,
-        "gen_tokens": 128,
-        "ctx_len": 2047,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official AXERA-TECH/gemma-4-E2B-it-GPTQ-INT4 card on AX650N (Pulsar2 5.2, W4A16): 12.41 tok/s (+55% vs W8A16), TTFT 1568 ms (1152 tokens), 2.87 GiB CMM; Vision 87.97 ms (336x480), Audio 28.93 ms (5s)."
+      "notes": "Official AXERA-TECH/gemma-4-E2B-it-GPTQ-INT4 card on AX650N (Pulsar2 5.2, W4A16): 12.41 tok/s (+55% vs W8A16), TTFT 1568 ms (1152 tokens), 2.87 GiB CMM; Vision 87.97 ms (336x480), Audio 28.93 ms (5s).",
+      "parity": "Official Vendor Benchmark (Audio cosine 0.996-0.999 vs ONNX)",
+      "repro_cmd": "axllm run AXERA-TECH/gemma-4-E2B-it-GPTQ-INT4"
     },
     {
       "id": "sub_rdk_s100p_gemma4_e2b_oellm",
@@ -6607,26 +6435,16 @@
           "kind": "huggingface",
           "label": "HF ShockleyWong/gemma4-e2b-rdk-s100p",
           "url": "https://huggingface.co/ShockleyWong/gemma4-e2b-rdk-s100p"
-        },
-        {
-          "kind": "github",
-          "label": "D-Robotics/rdk_model_zoo",
-          "url": "https://github.com/D-Robotics/rdk_model_zoo"
-        },
-        {
-          "kind": "huggingface",
-          "label": "google/gemma-4-E2B-it",
-          "url": "https://huggingface.co/google/gemma-4-E2B-it"
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 256,
-        "gen_tokens": 128,
         "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Community BPU port on D-Robotics RDK S100P (march=nash-m, 1 core, OE-LLM 1.0.0, chunk 256 / ctx 4096): ~6.9 tok/s Chinese streaming on BPU (86% BPU util); 4.5 GB Text HBM + 329 MB Vision HBM + 1.5 GB embeddings."
+      "notes": "Community BPU port on D-Robotics RDK S100P (march=nash-m, 1 core, OE-LLM 1.0.0, chunk 256 / ctx 4096): ~6.9 tok/s Chinese streaming on BPU (86% BPU util); 4.5 GB Text HBM + 329 MB Vision HBM + 1.5 GB embeddings.",
+      "parity": "Community Verified (Text cosine 0.9540 / Vision 0.9888 vs FP32)",
+      "repro_cmd": "hf download ShockleyWong/gemma4-e2b-rdk-s100p --local-dir ~/gemma4_e2b && GEMMA4_HOME=~/gemma4_e2b ./gemma4_chat"
     },
     {
       "id": "sub_mtk_genio_720_gemma4_e2b_neuropilot",
@@ -6666,7 +6484,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official MediaTek IoT AI Hub NeuroPilot VLM table on Genio 720: 1.25 s image encode, 128.00 tok/s prefill, 10.67 tok/s decode."
+      "notes": "Official MediaTek IoT AI Hub NeuroPilot VLM table on Genio 720: 1.25 s image encode, 128.00 tok/s prefill, 10.67 tok/s decode.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "llm_cmdline_tool --config gemma4_e2b_genio720.yaml"
     },
     {
       "id": "sub_mtk_genio_5100_gemma4_e2b_neuropilot",
@@ -6701,7 +6521,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official MediaTek IoT AI Hub NeuroPilot VLM table on Genio Pro 5100: 0.41 s image encode, 654.78 tok/s prefill, 27.48 tok/s decode."
+      "notes": "Official MediaTek IoT AI Hub NeuroPilot VLM table on Genio Pro 5100: 0.41 s image encode, 654.78 tok/s prefill, 27.48 tok/s decode.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "llm_cmdline_tool --config gemma4_e2b_genio5100.yaml"
     },
     {
       "id": "sub_hailo_10h_gemma4_e2b_hailo_ollama",
@@ -6739,7 +6561,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official hailo_model_zoo_genai MODELS.rst (>v5.4.0 / v5.5.0 HEF): Gemma4-E2B-Instruct A16W4 group-wise, 5.47 tok/s, TTFT 0.55 s, load 12.5 s, 3.11 GB HEF."
+      "notes": "Official hailo_model_zoo_genai MODELS.rst (>v5.4.0 / v5.5.0 HEF): Gemma4-E2B-Instruct A16W4 group-wise, 5.47 tok/s, TTFT 0.55 s, load 12.5 s, 3.11 GB HEF.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "hailo-ollama run gemma4:e2b # Gemma4-E2B-Instruct.hef v5.5.0"
     },
     {
       "id": "sub_jetson_agx_thor_gemma4_e2b_llamacpp",
@@ -6777,11 +6601,12 @@
       "bench_protocol": {
         "prompt_tokens": 2048,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Thor 128GB (concurrency=1): 59.3 tok/s via llama.cpp (122 tok/s @ concurrency=8)."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Thor 128GB (concurrency=1): 59.3 tok/s via llama.cpp (122 tok/s @ concurrency=8).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "llama-server -hf google/gemma-4-E2B-it-qat-q4_0-gguf -ngl 99 # Jetson AI Lab 2.0"
     },
     {
       "id": "sub_jetson_agx_thor_gemma4_e2b_vllm",
@@ -6820,11 +6645,12 @@
       "bench_protocol": {
         "prompt_tokens": 2048,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Thor 128GB (concurrency=1): 69.4 tok/s via vLLM (243 tok/s @ concurrency=8)."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Thor 128GB (concurrency=1): 69.4 tok/s via vLLM (243 tok/s @ concurrency=8).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "vllm serve google/gemma-4-E2B-it # Jetson AI Lab 2.0 AGX Thor"
     },
     {
       "id": "sub_jetson_agx_orin_64g_gemma4_e2b_llamacpp",
@@ -6862,11 +6688,12 @@
       "bench_protocol": {
         "prompt_tokens": 2048,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Orin 64GB (concurrency=1): 38.3 tok/s via llama.cpp (80.8 tok/s @ concurrency=8)."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Orin 64GB (concurrency=1): 38.3 tok/s via llama.cpp (80.8 tok/s @ concurrency=8).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "llama-server -hf google/gemma-4-E2B-it-qat-q4_0-gguf -ngl 99 # Jetson AI Lab 2.0"
     },
     {
       "id": "sub_jetson_agx_orin_64g_gemma4_e2b_vllm",
@@ -6900,11 +6727,12 @@
       "bench_protocol": {
         "prompt_tokens": 2048,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Orin 64GB (concurrency=1): 51.0 tok/s via vLLM (163 tok/s @ concurrency=8)."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Orin 64GB (concurrency=1): 51.0 tok/s via vLLM (163 tok/s @ concurrency=8).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "vllm serve google/gemma-4-E2B-it # Jetson AI Lab 2.0 AGX Orin 64GB"
     },
     {
       "id": "sub_jetson_orin_nano_8g_gemma4_e2b_llamacpp",
@@ -6942,11 +6770,12 @@
       "bench_protocol": {
         "prompt_tokens": 2048,
         "gen_tokens": 128,
-        "ctx_len": 4096,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson Orin Nano 8GB (concurrency=1): 21.3 tok/s via llama.cpp."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson Orin Nano 8GB (concurrency=1): 21.3 tok/s via llama.cpp.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "llama-server -hf google/gemma-4-E2B-it-qat-q4_0-gguf -ngl 99 # Jetson AI Lab 2.0"
     },
     {
       "id": "sub_ax8860_qwen35_35b_a3b_llamacpp_nvfp4",
@@ -6983,11 +6812,6 @@
           "kind": "github",
           "label": "ggml-org/llama.cpp",
           "url": "https://github.com/ggml-org/llama.cpp"
-        },
-        {
-          "kind": "huggingface",
-          "label": "Qwen/Qwen3.5-35B-A3B",
-          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B"
         }
       ],
       "bench_protocol": {
@@ -6997,7 +6821,9 @@
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official AXERA-TECH AX8860 SDK V0.5.1+ llama.cpp + ggml-axera benchmark (20.5 GB NVFP4 GGUF + 903 MB vision mmproj, up to 256K ctx): 78.1 tok/s plain AR decode, 5221 tok/s 4K prefill (3908 tok in 0.75 s); bench.sh 74.1 tok/s @ ctx=8K, 72.6 tok/s @ ctx=256K."
+      "notes": "Official AXERA-TECH AX8860 SDK V0.5.1+ llama.cpp + ggml-axera benchmark (20.5 GB NVFP4 GGUF + 903 MB vision mmproj, up to 256K ctx): 78.1 tok/s plain AR decode, 5221 tok/s 4K prefill (3908 tok in 0.75 s); bench.sh 74.1 tok/s @ ctx=8K, 72.6 tok/s @ ctx=256K.",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "MTP=0 sh bench.sh # AXERA-TECH/Qwen3.5-35B-A3B-AX8860-llama.cpp"
     },
     {
       "id": "sub_ax8860_qwen35_35b_a3b_llamacpp_mtp",
@@ -7034,11 +6860,6 @@
           "kind": "github",
           "label": "ggml-org/llama.cpp",
           "url": "https://github.com/ggml-org/llama.cpp"
-        },
-        {
-          "kind": "modelscope",
-          "label": "ModelScope Qwen3.5-35B-A3B",
-          "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-35B-A3B"
         }
       ],
       "bench_protocol": {
@@ -7048,7 +6869,9 @@
         "batch_size": 1,
         "speculative": true
       },
-      "notes": "Official AXERA-TECH AX8860 adaptive MTP decode (greedy, up to 256 tokens): up to 97.4 tok/s (1.26x on Markdown tables, 78.9% accept; 86.8 tok/s code, 84.0 tok/s maths, 77.9 tok/s zh essay; forced MTP peaks at 100.5 tok/s)."
+      "notes": "Official AXERA-TECH AX8860 adaptive MTP decode (greedy, up to 256 tokens): up to 97.4 tok/s (1.26x on Markdown tables, 78.9% accept; 86.8 tok/s code, 84.0 tok/s maths, 77.9 tok/s zh essay; forced MTP peaks at 100.5 tok/s).",
+      "parity": "Official Vendor Benchmark (greedy lossless adaptive MTP)",
+      "repro_cmd": "sh bench.sh # AXERA-TECH/Qwen3.5-35B-A3B-AX8860-llama.cpp (adaptive MTP)"
     },
     {
       "id": "sub_jetson_agx_thor_qwen35_35b_a3b_vllm_nvfp4",
@@ -7080,11 +6903,6 @@
           "url": "https://huggingface.co/AxionML/Qwen3.5-35B-A3B-NVFP4"
         },
         {
-          "kind": "huggingface",
-          "label": "Qwen/Qwen3.5-35B-A3B",
-          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B"
-        },
-        {
           "kind": "modelscope",
           "label": "ModelScope Qwen3.5-35B-A3B",
           "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-35B-A3B"
@@ -7093,11 +6911,12 @@
       "bench_protocol": {
         "prompt_tokens": 2048,
         "gen_tokens": 128,
-        "ctx_len": 262144,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Thor 128GB (2K in / 128 out, concurrency=1): 53.1 tok/s via vLLM NVFP4 (149 tok/s @ concurrency=8)."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Thor 128GB (2K in / 128 out, concurrency=1): 53.1 tok/s via vLLM NVFP4 (149 tok/s @ concurrency=8).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "vllm serve AxionML/Qwen3.5-35B-A3B-NVFP4 # Jetson AI Lab 2.0 AGX Thor"
     },
     {
       "id": "sub_jetson_agx_thor_qwen35_35b_a3b_vllm_mtp",
@@ -7129,24 +6948,19 @@
           "url": "https://huggingface.co/AxionML/Qwen3.5-35B-A3B-NVFP4"
         },
         {
-          "kind": "huggingface",
-          "label": "Qwen/Qwen3.5-35B-A3B",
-          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B"
-        },
-        {
           "kind": "modelscope",
           "label": "ModelScope Qwen3.5-35B-A3B",
           "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-35B-A3B"
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 2048,
         "gen_tokens": 256,
-        "ctx_len": 262144,
         "batch_size": 1,
         "speculative": true
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 SPEED-Bench on Jetson AGX Thor 128GB (concurrency=1): 81.7 tok/s via vLLM + MTP (+54% vs non-MTP; 261 tok/s @ concurrency=8)."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 SPEED-Bench on Jetson AGX Thor 128GB (concurrency=1): 81.7 tok/s via vLLM + MTP (+54% vs non-MTP; 261 tok/s @ concurrency=8).",
+      "parity": "Official Vendor Benchmark (MTP lossless speculative decode)",
+      "repro_cmd": "vllm serve AxionML/Qwen3.5-35B-A3B-NVFP4 --speculative-config '{\"method\":\"qwen3_next_mtp\",\"num_speculative_tokens\":2}'"
     },
     {
       "id": "sub_jetson_agx_orin_64g_qwen35_35b_a3b_vllm_awq",
@@ -7176,21 +6990,17 @@
           "kind": "huggingface",
           "label": "HF cyankiwi AWQ-4bit Checkpoint",
           "url": "https://huggingface.co/cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit"
-        },
-        {
-          "kind": "huggingface",
-          "label": "Qwen/Qwen3.5-35B-A3B",
-          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B"
         }
       ],
       "bench_protocol": {
         "prompt_tokens": 2048,
         "gen_tokens": 128,
-        "ctx_len": 262144,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Orin 64GB (2K in / 128 out, concurrency=1): 25.2 tok/s via vLLM AWQ-4bit (72.6 tok/s @ concurrency=8)."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 benchmark on Jetson AGX Orin 64GB (2K in / 128 out, concurrency=1): 25.2 tok/s via vLLM AWQ-4bit (72.6 tok/s @ concurrency=8).",
+      "parity": "Official Vendor Benchmark",
+      "repro_cmd": "vllm serve cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit # Jetson AI Lab 2.0 AGX Orin 64GB"
     },
     {
       "id": "sub_jetson_agx_orin_64g_qwen35_35b_a3b_vllm_mtp",
@@ -7220,21 +7030,16 @@
           "kind": "huggingface",
           "label": "HF cyankiwi AWQ-4bit Checkpoint",
           "url": "https://huggingface.co/cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit"
-        },
-        {
-          "kind": "huggingface",
-          "label": "Qwen/Qwen3.5-35B-A3B",
-          "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B"
         }
       ],
       "bench_protocol": {
-        "prompt_tokens": 2048,
         "gen_tokens": 256,
-        "ctx_len": 262144,
         "batch_size": 1,
         "speculative": true
       },
-      "notes": "Official NVIDIA Jetson AI Lab 2.0 SPEED-Bench on Jetson AGX Orin 64GB (concurrency=1): 45.7 tok/s via vLLM + MTP (+81% vs non-MTP; 163 tok/s @ concurrency=8)."
+      "notes": "Official NVIDIA Jetson AI Lab 2.0 SPEED-Bench on Jetson AGX Orin 64GB (concurrency=1): 45.7 tok/s via vLLM + MTP (+81% vs non-MTP; 163 tok/s @ concurrency=8).",
+      "parity": "Official Vendor Benchmark (MTP lossless speculative decode)",
+      "repro_cmd": "vllm serve cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit --speculative-config '{\"method\":\"qwen3_next_mtp\",\"num_speculative_tokens\":2}'"
     },
     {
       "id": "sub_rk1828_5x_qwen35_35b_a3b_rknn3",
@@ -7271,21 +7076,20 @@
           "kind": "github",
           "label": "airockchip/rknn3-toolkit",
           "url": "https://github.com/airockchip/rknn3-toolkit"
-        },
-        {
-          "kind": "modelscope",
-          "label": "ModelScope Qwen3.5-35B-A3B",
-          "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-35B-A3B"
         }
       ],
       "bench_protocol": {
         "prompt_tokens": 3072,
-        "gen_tokens": 128,
         "ctx_len": 21504,
         "batch_size": 1,
         "speculative": false
       },
-      "notes": "IMPORTANT: 5x RK1828 multi-card cascade (5 cards x 8 NPU cores, llm_seg0..4, W4A16 + INT4 KV cache, 21504 ctx). Official RKNN3 SDK V1.2.0 Release Notes & RKNNAI ModelScope repo: 28.86 tok/s decode, 1064 tok/s prefill, TTFT 2887.2 ms at 3K input."
+      "notes": "IMPORTANT: 5x RK1828 multi-card cascade ($800 total, 55W total = 5x11W, 25 GB total 3D-DRAM across 5 cards x 8 NPU cores, llm_seg0..4, W4A16 + INT4 KV cache, 21504 ctx). Official RKNN3 SDK V1.2.0 Release Notes & RKNNAI ModelScope repo: 28.86 tok/s decode, 1064 tok/s prefill, TTFT 2887.2 ms at 3K input.",
+      "parity": "Official Vendor Benchmark (5-card RK1828 cascade)",
+      "repro_cmd": "modelscope download --model RKNNAI/RK1828-LLM-Qwen3.5-35B-A3B --revision v1.2.0 && ./rknn_qwen3_5_demo # 5x RK1828 cards",
+      "chip_count": 5,
+      "power_w": 55.0,
+      "rss_mb": 19500.0
     }
   ]
 }

@@ -38,7 +38,7 @@
       "gpu_tflops_fp16": 0.06,
       "accel_bw_eff_gbs": 5.147,
       "tdp_w": 3.0,
-      "notes": "Anchored by live RK3562 board measurement (5.147 GB/s 4-core DDR4 read, 408.4 MB RSS). .",
+      "notes": "Anchored by live RK3562 board measurement (5.147 GB/s 4-core DDR4 read, 408.4 MB RSS).",
       "price_usd": 5.0,
       "source": "public_vendor_spec",
       "packaging": {
@@ -77,10 +77,8 @@
         "quickstart_cmd": "git clone https://github.com/airockchip/rknn-llm && export RKLLM_LOG_LEVEL=1 && ./llm_demo Qwen2-0.5B_w8a8_rk3562.rkllm 64 128",
         "gotchas": [
           "Cortex-A53 lacks ARMv8.2 dotprod (sdot); CPU W4A8 kernels must use NEON SMLAL rather than SDOT.",
-          "1 TOPS NPU runs <=0.8B W8A8 via RKLLM (13.6 tok/s Qwen2-0.5B, 10.9 tok/s Qwen3-0.6B, 7.7 tok/s Qwen3.5-0.8B).",
-          "32-bit DDR4/LPDDR4 (~5.1 GB/s sustained CPU read) makes decode strictly memory-bandwidth bound.",
-          "1 TOPS NPU is suitable for <=0.8B W8A8 or wake-word/ASR; for >1.5B LLMs pair with RK1820/RK1828 coprocessor.",
-          "rknn-llm v1.3.1+ (linear attention cache reuse) native w8a8 benchmarks: LFM2.5-VL-450M 20.71 tok/s, Qwen2-0.5B 13.56 tok/s, Qwen3-0.6B 10.94 tok/s, Qwen3.5-0.8B 7.69 tok/s (3,751ms TTFT, 1,021 MB). Prebuilt weights available via ModelScope RKNNAI & t-firefly."
+          "32-bit DDR4/LPDDR4 (5.147 GB/s sustained CPU read) makes decode strictly memory-bandwidth bound.",
+          "1 TOPS NPU runs <=0.8B W8A8 via rknn-llm v1.3.1+ (linear attention cache reuse): LFM2.5-VL-450M 20.71 tok/s, Qwen2-0.5B 13.56 tok/s, Qwen3-0.6B 10.94 tok/s, Qwen3.5-0.8B 7.69 tok/s (3,751ms TTFT, 1,021 MB). For >1.5B LLMs pair with RK1820/RK1828 coprocessor; prebuilt weights on ModelScope RKNNAI & t-firefly."
         ],
         "qwen35_npu_status": "verified_native",
         "links": [
@@ -97,12 +95,12 @@
           {
             "kind": "modelscope",
             "label": "ModelScope RKNNAI",
-            "url": "https://modelscope.cn/organization/RKNNAI"
+            "url": "https://www.modelscope.cn/organization/RKNNAI"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope t-firefly",
-            "url": "https://modelscope.cn/organization/t-firefly"
+            "url": "https://www.modelscope.cn/organization/t-firefly"
           },
           {
             "kind": "github",
@@ -338,7 +336,7 @@
       "gpu_tflops_fp16": 0.15,
       "accel_bw_eff_gbs": 15.0,
       "tdp_w": 7.0,
-      "notes": "Mid-range 8nm Rockchip; 6 TOPS NPU supports INT4/INT8/FP16/BF16. .",
+      "notes": "Mid-range 8nm Rockchip; 6 TOPS NPU supports INT4/INT8/FP16/BF16.",
       "price_usd": 17.0,
       "source": "public_vendor_spec",
       "packaging": {
@@ -380,13 +378,9 @@
         ],
         "quickstart_cmd": "git clone https://github.com/airockchip/rknn-llm && export RKLLM_LOG_LEVEL=1 && ./llm_demo model_rk3576.rkllm 64 128",
         "gotchas": [
-          "4xA72 + 4xA53 is ARMv8.0 (no SDOT/I8MM); always prefer NPU W4A16 via RKLLM (32.6 tok/s on 0.5B, 24.9 tok/s on Qwen3-0.6B, 13.6 tok/s on 1.7B).",
-          "W4A16 is ~1.5x faster and uses ~40% less RAM than W8A8 on RK3576's 32-bit LPDDR4X/LPDDR5 bus.",
-          "Lock CPU/NPU/DDR frequencies using scripts/ in airockchip/rknn-llm before benchmarking.",
-          "4xA72 + 4xA53 is ARMv8.0 (no SDOT/I8MM); prefer NPU W4A16 via RKLLM for 1.5B-2B models.",
-          "Hardware isolation only (no full Android+Linux hypervisor virtualization).",
-          "32-bit LPDDR4X/LPDDR5 bus caps 2B W4A16 decode around ~11-12 tok/s.",
-          "rknn-llm v1.3.1+ (linear attention cache reuse) native Qwen3.5 w4a16 benchmarks: 0.8B 18.79 tok/s (1,369ms TTFT), 2B 11.03 tok/s (1,661ms), 4B 5.02 tok/s (3,976ms); Gemma4-E2B 9.23 tok/s. Prebuilt weights on ModelScope RKNNAI & t-firefly (https://modelscope.cn/models/t-firefly/qwen3.5-2b-rkllm-rk3576)."
+          "4xA72 + 4xA53 is ARMv8.0 (no SDOT/I8MM); always prefer NPU W4A16 via rknn-llm v1.3.1+ (Qwen2-0.5B 32.56, Qwen3-0.6B 24.85, Qwen3.5-0.8B 18.79, Qwen3.5-2B 11.03, Qwen3.5-4B 5.02, Gemma4-E2B 9.23 tok/s).",
+          "W4A16 is ~1.5x faster and uses ~40% less RAM than W8A8 on RK3576's 32-bit LPDDR4X/LPDDR5 bus (~14 GB/s sustained).",
+          "Lock CPU/NPU/DDR frequencies using scripts/ in airockchip/rknn-llm before benchmarking; hardware isolation only (no Android+Linux hypervisor). Prebuilt weights on ModelScope RKNNAI & t-firefly (https://www.modelscope.cn/models/t-firefly/qwen3.5-2b-rkllm-rk3576)."
         ],
         "qwen35_npu_status": "verified_native",
         "links": [
@@ -403,12 +397,12 @@
           {
             "kind": "modelscope",
             "label": "ModelScope RKNNAI",
-            "url": "https://modelscope.cn/organization/RKNNAI"
+            "url": "https://www.modelscope.cn/organization/RKNNAI"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope t-firefly",
-            "url": "https://modelscope.cn/organization/t-firefly"
+            "url": "https://www.modelscope.cn/organization/t-firefly"
           },
           {
             "kind": "github",
@@ -459,7 +453,7 @@
       "gpu_tflops_fp16": 0.45,
       "accel_bw_eff_gbs": 25.0,
       "tdp_w": 12.0,
-      "notes": "64-bit quad-channel 16-bit bus; flagship Rockchip edge AI SoC. .",
+      "notes": "64-bit quad-channel 16-bit bus; flagship Rockchip edge AI SoC.",
       "price_usd": 50.0,
       "source": "public_vendor_spec",
       "packaging": {
@@ -515,14 +509,9 @@
         ],
         "quickstart_cmd": "git clone https://github.com/airockchip/rknn-llm && export RKLLM_LOG_LEVEL=1 && ./llm_demo model_rk3588.rkllm 64 128",
         "gotchas": [
-          "Run scripts/fix_freq_rk3588.sh to lock max CPU/NPU/DDR clocks; default DMC DVFS can throttle decode by >2x.",
-          "64-bit quad-channel LPDDR4X/LPDDR5 (~24 GB/s effective) achieves 41.6 tok/s on 0.5B W8A8, 16.7 tok/s on 1.5B W8A8, and 5.0 tok/s on 6B W8A8.",
-          "Convert with optimization_level=0 in RKLLM-Toolkit; if libomp.so is missing on-board, copy it alongside librkllmrt.so.",
-          "For >=70-150 tok/s on 1.5B-7B models, pair RK3588 over PCIe with RK1820/RK1828 3D-stacked NPU coprocessor.",
-          "64-bit quad-channel LPDDR4X/LPDDR5 (~24 GB/s effective) limits standalone 2B-3B decode to ~11-15 tok/s.",
-          "RK3588S has identical CPU/GPU/NPU compute to RK3588 with fewer I/O interfaces at lower cost.",
-          "For >=30 tok/s on 3B-7B models, pair over PCIe with RK1820/RK1828 3D-stacked coprocessor.",
-          "rknn-llm v1.3.1+ (linear attention cache reuse) native Qwen3.5 w8a8 benchmarks: 0.8B 27.05 tok/s (588ms TTFT), 2B 13.59 tok/s (777ms), 4B 6.22 tok/s (2,069ms); Qwen3-0.6B 32.91 tok/s, Gemma4-E2B 11.12 tok/s. Prebuilt weights on ModelScope RKNNAI & t-firefly (https://modelscope.cn/models/t-firefly/qwen3.5-2b-rkllm-rk3588) and HF HanzoHuang."
+          "Run scripts/fix_freq_rk3588.sh to lock max CPU/NPU/DDR clocks; default DMC DVFS can throttle decode by >2x. Convert with optimization_level=0 in RKLLM-Toolkit and ship libomp.so alongside librkllmrt.so.",
+          "64-bit quad-channel LPDDR4X/LPDDR5 (~24 GB/s effective) delivers rknn-llm v1.3.1+ w8a8: Qwen2-0.5B 41.58, Qwen3-0.6B 32.91, Qwen3.5-0.8B 27.05, Qwen3.5-2B 13.59, Qwen3.5-4B 6.22, Gemma4-E2B 11.12 tok/s.",
+          "RK3588S has identical CPU/GPU/NPU compute to RK3588 with fewer I/O interfaces at lower cost; for >=60-134 tok/s on 0.8B-4B models, pair over PCIe with RK1820/RK1828 3D-stacked coprocessor. Prebuilt weights on ModelScope RKNNAI & t-firefly (https://www.modelscope.cn/models/t-firefly/qwen3.5-2b-rkllm-rk3588) and HF HanzoHuang."
         ],
         "qwen35_npu_status": "verified_native",
         "links": [
@@ -539,12 +528,12 @@
           {
             "kind": "modelscope",
             "label": "ModelScope RKNNAI",
-            "url": "https://modelscope.cn/organization/RKNNAI"
+            "url": "https://www.modelscope.cn/organization/RKNNAI"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope t-firefly",
-            "url": "https://modelscope.cn/organization/t-firefly"
+            "url": "https://www.modelscope.cn/organization/t-firefly"
           },
           {
             "kind": "github",
@@ -766,7 +755,7 @@
       "tdp_w": 4.5,
       "price_usd": 8.0,
       "source": "public_vendor_spec",
-      "notes": "vendor recommends MR536 $5 or T736 $12 instead).",
+      "notes": "22nm 8x Cortex-A55 @ 2.0 GHz (SDOT), 2 TOPS INT8 Vivante NPU, 32-bit LPDDR4X; vendor recommends MR536 ($5) or T736 ($12) for new designs.",
       "official_url": "https://open.allwinnertech.com/",
       "supply": {
         "status": "MP",
@@ -1085,7 +1074,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope ggml-org",
-            "url": "https://modelscope.cn/organization/ggml-org"
+            "url": "https://www.modelscope.cn/organization/ggml-org"
           }
         ]
       }
@@ -1170,7 +1159,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope ggml-org",
-            "url": "https://modelscope.cn/organization/ggml-org"
+            "url": "https://www.modelscope.cn/organization/ggml-org"
           }
         ]
       }
@@ -1239,9 +1228,7 @@
         "sdk_repo": "https://github.com/D-Robotics/hobot_llamacpp",
         "supported_runtimes": [
           "hobot_llamacpp (ROS2 + llama.cpp CPU)",
-          "BPU (Vision/ViT/ASR/TTS via libdnn)",
-          "BPU (Vision/ASR/TTS)",
-          "llama.cpp (CPU)"
+          "BPU (Vision/ViT/ASR/TTS via libdnn)"
         ],
         "os_support": [
           "Ubuntu 22.04 (RDK OS, Linux 6.1)"
@@ -1252,12 +1239,10 @@
         ],
         "quickstart_cmd": "git clone https://github.com/D-Robotics/hobot_llamacpp && colcon build --merge-install --cmake-args -DPLATFORM_X5=ON --packages-select hobot_llamacpp",
         "gotchas": [
-          "10 TOPS BPU supports INT8/INT16 only (no INT4) and accelerates ViT/vision/ASR/TTS — LLM decode runs on 8x Cortex-A55 CPU via llama.cpp (19.8 tok/s on Qwen2.5-0.5B Q4_0, ~5 tok/s on 1.5B).",
-          "Place GGUF models in /dev/shm for faster initialization on RDK X5 (as done in D-Robotics/magicbox_qwen_llm).",
-          "10 TOPS BPU supports INT8/INT16 only (no INT4) and targets vision/VLM-encoder/ASR/TTS — LLM decode does NOT run on BPU and falls back to 8xA55 CPU.",
-          "1.5B LLM runs ~5 tok/s at full CPU load; suitable for 0.3B-0.5B CPU LLM + BPU vision/ASR."
+          "10 TOPS BPU supports INT8/INT16 only (no INT4) and targets vision/ViT/ASR/TTS — LLM decode does NOT run on BPU and falls back to 8xA55 CPU via llama.cpp (19.8 tok/s on Qwen2.5-0.5B Q4_0, ~5 tok/s on 1.5B at full CPU load).",
+          "Place GGUF models in /dev/shm for faster initialization on RDK X5 (as done in D-Robotics/magicbox_qwen_llm); best suited for 0.3B-0.5B CPU LLM + BPU vision/ASR."
         ],
-        "qwen35_npu_status": "unsupported",
+        "qwen35_npu_status": "cpu_gpu_only",
         "links": [
           {
             "kind": "github",
@@ -1272,7 +1257,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope D-Robotics",
-            "url": "https://modelscope.cn/organization/D-Robotics"
+            "url": "https://www.modelscope.cn/organization/D-Robotics"
           },
           {
             "kind": "docs",
@@ -1347,7 +1332,7 @@
         "gotchas": [
           "Binning note: official AX650N brief is 10.8T INT8 / 43.2T INT4, whereas full-bin AX650A & AX8850 are 18T INT8 / 72T INT4 (same Pulsar2/AXCL ABI & 34.1 GB/s 64-bit LPDDR4X bus).",
           "Verified Qwen3.5 W4A16 (GPTQ-Int4, Pulsar2 v5.0 mixed attention full_attention_interval=4) on AX650/AX650N: 0.8B 23.8-24.1 tok/s (0.94 GiB CMM), 2B 13.4 tok/s (1.72 GiB), 4B 5.7 tok/s (4.91 GiB); Qwen3 W8A16: 0.6B 16.90 / 1.7B 8.60 / 4B 4.01 tok/s.",
-          "Set export FLOAT_MATMUL_USE_CONV_EU=1 when compiling with Pulsar2 llm_build; pre-converted .axmodel packages hosted on HuggingFace (https://huggingface.co/AXERA-TECH) and ModelScope (https://modelscope.cn/models/AXERA-TECH/Qwen3.5-0.8B-AX650-GPTQ-Int4-C128-P1152-CTX2047)."
+          "Set export FLOAT_MATMUL_USE_CONV_EU=1 when compiling with Pulsar2 llm_build; pre-converted .axmodel packages hosted on HuggingFace (https://huggingface.co/AXERA-TECH) and ModelScope (https://www.modelscope.cn/models/AXERA-TECH/Qwen3.5-0.8B-AX650-GPTQ-Int4-C128-P1152-CTX2047)."
         ],
         "qwen35_npu_status": "verified_native",
         "links": [
@@ -1364,7 +1349,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope AXERA-TECH",
-            "url": "https://modelscope.cn/organization/AXERA-TECH"
+            "url": "https://www.modelscope.cn/organization/AXERA-TECH"
           },
           {
             "kind": "huggingface",
@@ -1670,7 +1655,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope qualcomm",
-            "url": "https://modelscope.cn/organization/qualcomm"
+            "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
       }
@@ -1775,7 +1760,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope qualcomm",
-            "url": "https://modelscope.cn/organization/qualcomm"
+            "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
       }
@@ -1878,7 +1863,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope qualcomm",
-            "url": "https://modelscope.cn/organization/qualcomm"
+            "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
       }
@@ -2580,7 +2565,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope mlx-community",
-            "url": "https://modelscope.cn/organization/mlx-community"
+            "url": "https://www.modelscope.cn/organization/mlx-community"
           },
           {
             "kind": "github",
@@ -2683,7 +2668,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope mlx-community",
-            "url": "https://modelscope.cn/organization/mlx-community"
+            "url": "https://www.modelscope.cn/organization/mlx-community"
           }
         ]
       }
@@ -2782,7 +2767,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope mlx-community",
-            "url": "https://modelscope.cn/organization/mlx-community"
+            "url": "https://www.modelscope.cn/organization/mlx-community"
           }
         ]
       }
@@ -2868,7 +2853,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope OpenVINO",
-            "url": "https://modelscope.cn/organization/OpenVINO"
+            "url": "https://www.modelscope.cn/organization/OpenVINO"
           },
           {
             "kind": "github",
@@ -2975,7 +2960,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope FastFlowLM",
-            "url": "https://modelscope.cn/organization/FastFlowLM"
+            "url": "https://www.modelscope.cn/organization/FastFlowLM"
           },
           {
             "kind": "benchmark",
@@ -3060,22 +3045,12 @@
         "gotchas": [
           "3x Cortex-A7 + 16-bit DDR3L (128-512 MB RAM) cannot host 0.3B+ LLMs; use for wake-word/IO controller only."
         ],
-        "qwen35_npu_status": "cpu_gpu_only",
+        "qwen35_npu_status": "unsupported",
         "links": [
           {
-            "kind": "github",
-            "label": "ggml-org/llama.cpp",
-            "url": "https://github.com/ggml-org/llama.cpp"
-          },
-          {
-            "kind": "github",
-            "label": "alibaba/MNN",
-            "url": "https://github.com/alibaba/MNN"
-          },
-          {
             "kind": "docs",
-            "label": "Rockchip Products",
-            "url": "https://www.rock-chips.com/a/en/products/"
+            "label": "Rockchip RK35 Series Docs",
+            "url": "https://www.rock-chips.com/a/en/products/RK35_Series/"
           }
         ]
       }
@@ -3116,7 +3091,7 @@
       "tdp_w": 2.5,
       "price_usd": 3.0,
       "source": "public_vendor_spec",
-      "notes": "legacy 4xA35 (modeled as A53 @ 1.5 GHz) entry tablet SoC, Android + Linux.",
+      "notes": "Legacy 28nm 4x Cortex-A35 (modeled as A53 @ 1.5 GHz, ARMv8.0) entry tablet/AIoT SoC, Android + Linux.",
       "packaging": {
         "data_grade": "roadmap",
         "package_type": "TFBGA/FCCSP (discrete 32-bit SoC)",
@@ -3132,6 +3107,43 @@
         "min_volume_direct": 100000,
         "yield_risk": "low",
         "supply_note": "28nm 入门平板老芯片现货（$3），适合纯系统极低 BOM 方案。"
+      },
+      "usage": {
+        "sdk_name": "Rockchip Linux / Android SDK + llama.cpp (CPU)",
+        "sdk_repo": "https://github.com/ggml-org/llama.cpp",
+        "supported_runtimes": [
+          "llama.cpp (CPU ARMv8.0 NEON)",
+          "MNN (CPU)"
+        ],
+        "os_support": [
+          "Linux (Buildroot / Debian)",
+          "Android"
+        ],
+        "quant_formats": [
+          "GGUF Q4_0 / W4A8 (CPU NEON SMLAL)"
+        ],
+        "quickstart_cmd": "git clone https://github.com/ggml-org/llama.cpp && cmake -B build && cmake --build build -j && ./build/bin/llama-cli -m qwen2.5-0.5b-instruct-q4_0.gguf -t 4",
+        "qwen35_npu_status": "cpu_gpu_only",
+        "links": [
+          {
+            "kind": "github",
+            "label": "ggml-org/llama.cpp",
+            "url": "https://github.com/ggml-org/llama.cpp"
+          },
+          {
+            "kind": "github",
+            "label": "alibaba/MNN",
+            "url": "https://github.com/alibaba/MNN"
+          },
+          {
+            "kind": "docs",
+            "label": "Rockchip Products",
+            "url": "https://www.rock-chips.com/a/en/products/"
+          }
+        ],
+        "gotchas": [
+          "Legacy 28nm 4x Cortex-A35 (modeled as A53 @ 1.5 GHz, ARMv8.0 — no SDOT) with 1-2 GB RAM and no NPU; strictly limited to <=0.5B CPU-only models."
+        ]
       }
     },
     {
@@ -3212,9 +3224,7 @@
         "supported_runtimes": [
           "RKNN3 Native Runtime (librknn3_api_native.so)",
           "rkllm3-server",
-          "llama.cpp",
-          "RKLLM",
-          "RKNN-Toolkit2"
+          "llama.cpp"
         ],
         "os_support": [
           "Linux 6.1",
@@ -3222,16 +3232,15 @@
         ],
         "quant_formats": [
           "W4A16_G32 (GRQ)",
+          "W4BF16",
           "W8A8",
-          "Q4_0 (CPU)",
-          "W4A16",
-          "Q4_0"
+          "Q4_0 (CPU)"
         ],
         "quickstart_cmd": "git clone https://github.com/airockchip/rknn3-model-zoo && ./build-linux.sh -t rk3572 -a aarch64 -d Qwen2_5",
         "gotchas": [
           "Uses RKNN3 SDK v1.2.0 (https://github.com/airockchip/rknn3-toolkit, NOT RKNN-Toolkit2) in unified-memory mode with librknn3_api_native.so; 4 TOPS figure is SPARSE INT8.",
           "Official RKNN3 v1.2.0 W4A16 G32 benchmarks: Qwen3.5-0.8B 19.47 tok/s (289ms TTFT), Qwen3.5-2B 10.79 tok/s (423ms), Qwen3-0.6B 24.70 tok/s, Qwen3-1.7B 12.97 tok/s, Qwen3-VL-2B 13.71 tok/s, Qwen2.5-0.5B 43.31 tok/s.",
-          "Pre-converted RK3572 models hosted on ModelScope org RKNNAI (https://modelscope.cn/models/RKNNAI/RK3572-LLM-Qwen3-0.6B); GRQ ONNX export requires a CUDA GPU host.",
+          "Pre-converted RK3572 models hosted on ModelScope org RKNNAI (https://www.modelscope.cn/models/RKNNAI/RK3572-LLM-Qwen3-0.6B); GRQ ONNX export requires a CUDA GPU host.",
           "2xA73 @ 2.2 GHz + 6xA53 lacks ARMv8.2 SDOT; use RKNN3 NPU W4A16 rather than CPU for LLMs. Supports up to 16 GB 32-bit LPDDR5X (~14 GB/s sustained)."
         ],
         "qwen35_npu_status": "verified_native",
@@ -3249,12 +3258,12 @@
           {
             "kind": "modelscope",
             "label": "ModelScope RKNNAI",
-            "url": "https://modelscope.cn/organization/RKNNAI"
+            "url": "https://www.modelscope.cn/organization/RKNNAI"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope t-firefly",
-            "url": "https://modelscope.cn/organization/t-firefly"
+            "url": "https://www.modelscope.cn/organization/t-firefly"
           }
         ]
       }
@@ -3300,7 +3309,7 @@
       "accel_bw_eff_gbs": 92.0,
       "tdp_w": 15.0,
       "price_usd": 70.0,
-      "source": "public_vendor_spec",
+      "source": "nda_vendor_briefing",
       "notes": "Roadmap/未公开 (late-2026 partner redesign): 6nm, 6x Cortex-A725 (~2.5 GHz) + 2x Cortex-A520 (~2.2 GHz) ARMv9.2, Mali-G2 Pro MC4 (~1.23 TF FP32), 44 TOPS SPARSE INT8 NPU (INT2-INT16, FP4/FP6/FP8/FP16), 64-bit LPDDR5X-8533 (~68 GB/s) or 96-bit LPDDR6-10667 up to 128 GB/s peak (~90 GB/s eff, up to 64 GB); ES planned Q1 2027.",
       "official_url": "https://www.rock-chips.com/a/en/products/",
       "supply": {
@@ -3389,7 +3398,7 @@
       "accel_bw_eff_gbs": 150.0,
       "tdp_w": 18.0,
       "price_usd": 110.0,
-      "source": "public_vendor_spec",
+      "source": "nda_vendor_briefing",
       "notes": "Roadmap/未公开: early ultimate flagship roadmap targeting 4/5nm, up to 12-core CPU (8x A730 + 4x A530, modeled as A725+A520), Arm Mali G1 Ultra (>2 TF FP32), 32+ TOPS dense RKNN-P3 NPU, 8-ch LPDDR6 (~200 GB/s roadmap peak), up to 32-64 GB; early sampling late 2027-2028.",
       "official_url": "https://www.rock-chips.com/a/en/products/",
       "supply": {
@@ -3546,12 +3555,12 @@
           {
             "kind": "modelscope",
             "label": "ModelScope RKNNAI",
-            "url": "https://modelscope.cn/organization/RKNNAI"
+            "url": "https://www.modelscope.cn/organization/RKNNAI"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope t-firefly",
-            "url": "https://modelscope.cn/organization/t-firefly"
+            "url": "https://www.modelscope.cn/organization/t-firefly"
           }
         ]
       }
@@ -3648,7 +3657,7 @@
         "gotchas": [
           "Actual on-die CPU is 3x 64-bit RISC-V (1x SRV + 2x VRV 128-bit vector); pairs with external host SoC over PCIe/USB/Ethernet + rknn3_transfer_proxy (matching RKNN3 SDK v1.2.0 firmware).",
           "Official RKNN3 v1.2.0 W4A16 G32 benchmarks: Qwen3.5-0.8B 134.40 tok/s, Qwen3.5-2B 109.53 tok/s, Qwen3.5-4B 60.56 tok/s (GSM8K 92.04% vs 93.63% FP32; VLM 60.77 tok/s), Qwen3-4B 89.00 tok/s, Qwen3.5-Omni 79.66 tok/s; 5x RK1828 Qwen3.5-35B-A3B MoE 28.86 tok/s.",
-          "Pre-converted RKNN3 Qwen3.5-4B & 35B-A3B & Qwen3-TTS packages live on ModelScope RKNNAI (https://modelscope.cn/models/RKNNAI/RK1828-LLM-Qwen3.5-4B) and t-firefly (https://modelscope.cn/models/t-firefly/qwen3.5-4b-rknn3-rk1828)."
+          "Pre-converted RKNN3 Qwen3.5-4B & 35B-A3B & Qwen3-TTS packages live on ModelScope RKNNAI (https://www.modelscope.cn/models/RKNNAI/RK1828-LLM-Qwen3.5-4B) and t-firefly (https://www.modelscope.cn/models/t-firefly/qwen3.5-4b-rknn3-rk1828)."
         ],
         "qwen35_npu_status": "verified_native",
         "links": [
@@ -3665,12 +3674,12 @@
           {
             "kind": "modelscope",
             "label": "ModelScope RKNNAI",
-            "url": "https://modelscope.cn/organization/RKNNAI"
+            "url": "https://www.modelscope.cn/organization/RKNNAI"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope t-firefly",
-            "url": "https://modelscope.cn/organization/t-firefly"
+            "url": "https://www.modelscope.cn/organization/t-firefly"
           }
         ]
       }
@@ -4075,22 +4084,18 @@
         "sdk_name": "MediaTek NeuroPilot + Genio SDK",
         "sdk_repo": "https://genio.mediatek.com/doc/iot-aihub/ai_hub/model_zoo/litert_gai/performance.html",
         "supported_runtimes": [
-          "MediaTek NeuroPilot (APU .dla / llm_cmdline_tool)",
-          "llama.cpp",
-          "NeuroPilot"
+          "MediaTek NeuroPilot / LiteRT GenAI (.dla APU / llm_cmdline_tool)",
+          "llama.cpp"
         ],
         "os_support": [
           "Yocto Linux (Scarthgap 5.0 / Wrynose 6.0)",
-          "Android 15 (7-yr LTS)",
           "Ubuntu",
-          "Android 15 (up to 7-yr LTS)"
+          "Android 15 (7-yr LTS)"
         ],
         "quant_formats": [
-          "INT4 / W4A16 (.dla APU)",
+          "INT4 / W4A16 (.dla APU 10T)",
           "INT8",
-          "GGUF Q4_0 (CPU)",
-          "INT4/INT8 (APU 10T)",
-          "Q4_0 (CPU)"
+          "GGUF Q4_0 (CPU)"
         ],
         "quickstart_cmd": "llm_cmdline_tool --config qwen3_1.7b_2048c.yaml",
         "gotchas": [
@@ -4562,7 +4567,7 @@
       "tdp_w": 12.0,
       "price_usd": 85.0,
       "source": "nda_vendor_briefing",
-      "notes": "1/Ubuntu 22.04); 48T INT8 / 96T INT4 NPU + 16T GPU + R8 MCU; measured Qwen3.5-2B Q4_0 CPU decode 10.75 tok/s @ 2K ctx (NPU prefill 84.07 tok/s).",
+      "notes": "NDA_NonPublic SoC spec (Linux 6.1/Ubuntu 22.04); 48T INT8 / 96T INT4 NPU + 16T GPU + R8 MCU; internal NDA test measured Qwen3.5-2B Q4_0 CPU decode 10.75 tok/s @ 2K ctx (NPU prefill 84.07 tok/s).",
       "official_url": "https://www.amicro.com.cn/",
       "supply": {
         "status": "MP",
@@ -4717,7 +4722,7 @@
       "tdp_w": 3.5,
       "price_usd": 8.0,
       "source": "public_vendor_spec",
-      "notes": "insufficient compute for 2-4B LLM.",
+      "notes": "22nm 4x Cortex-A7 @ 1.5 GHz + 5 TOPS vision IPU (B2B/SNC robotics); insufficient compute and RAM (1-2 GB) for 2B-4B LLMs.",
       "official_url": "https://www.comake.online/",
       "supply": {
         "status": "MP",
@@ -4996,7 +5001,7 @@
       "tdp_w": 6.5,
       "price_usd": 20.0,
       "source": "nda_vendor_briefing",
-      "notes": "non-modem IoT SoC, 2xA78+6xA55, 10 TOPS NPU, targets RK3576.",
+      "notes": "NDA_NonPublic non-modem IoT SoC (6nm), 2xA78+6xA55, 10 TOPS NPU, targets RK3576 tier.",
       "official_url": "https://www.unisoc.com/",
       "supply": {
         "status": "Roadmap",
@@ -5190,7 +5195,7 @@
         "som_available": true,
         "min_volume_direct": 50000,
         "yield_risk": "low",
-        "supply_note": "2024.11 起批量出货（26 年预估 40 万颗，），Orange Pi 6 Plus 等开发板现货。"
+        "supply_note": "2024.11 起批量出货（2026 年预估 40 万颗），Radxa Orion O6 / Orange Pi 6 Plus 等开发板现货。"
       },
       "usage": {
         "sdk_name": "CIX Sky1 Linux/Android SDK + llama.cpp (ARMv9.2)",
@@ -5203,31 +5208,25 @@
         ],
         "os_support": [
           "Debian / Ubuntu Linux (Radxa Orion O6 / Orange Pi 6 Plus)",
-          "Android",
-          "Linux (Debian/Ubuntu)"
+          "Android"
         ],
         "quant_formats": [
-          "GGUF Q4_0 / Q4_K_M (CPU I8MM/SVE2)",
-          "INT8 (Zhouyi V3 NPU)",
-          "Q4_0 / Q4_K_M (CPU ARMv9.2 I8MM)",
-          "INT8 (NPU)"
+          "GGUF Q4_0 / Q4_K_M (CPU ARMv9.2 I8MM/SVE2)",
+          "MNN W4A16 (CPU/GPU)",
+          "INT8 (Zhouyi V3 NPU — CV/Embeddings only)"
         ],
         "quickstart_cmd": "cmake -B build -DGGML_CPU_ARM_ARCH=armv9-a+sve2+dotprod+i8mm+fp16 -DGGML_NATIVE=OFF && cmake --build build -j",
         "gotchas": [
-          "30 TOPS Zhouyi V3 NPU targets fixed-shape CV/CLIP/embedding workloads and does NOT accelerate autoregressive LLM decode.",
-          "Avoid -DGGML_NATIVE=ON with older GCC; pass explicit armv9-a+sve2+dotprod+i8mm+fp16 flags and pin ~6-7 big-core threads for best tok/s.",
-          "128-bit LPDDR5 (~100 GB/s peak, ~58 GB/s eff) yields ~17-19.5 tok/s on 1.5B-2B Q4 models purely on CPU.",
-          "30 TOPS NPU does NOT currently accelerate LLM decode; LLM runs on 12-core ARMv9.2 CPU (~16-23 tok/s on 2B Q4) or GPU (~16 tok/s).",
-          "128-bit LPDDR5 (~58 GB/s effective) makes CPU ARMv9.2 I8MM + Spec3 very competitive even without NPU LLM offload.",
-          "Pre-quantized community models hosted on ModelScope (cix/ai_model_hub_26_Q2).",
-          "Official ModelScope org https://modelscope.cn/organization/cix hosts turnkey Qwen3.5-0.8B/2B/4B GGUF & MNN packages (CPU/GPU execution, NOT Zhouyi NPU); official CIX benchmarks: MNN CPU (4xA720) Qwen3-0.6B 81.13 / 1.7B 34.07 / 4B 15.22 tok/s; llama.cpp Q4_0 CPU 68.14 / 30.13 / 14.18 tok/s."
+          "30 TOPS Zhouyi V3 NPU targets fixed-shape CV/CLIP/embedding workloads and does NOT accelerate autoregressive LLM decode; LLM runs on 12-core ARMv9.2 CPU or Mali-G720 Vulkan GPU.",
+          "Avoid -DGGML_NATIVE=ON with older GCC; pass explicit armv9-a+sve2+dotprod+i8mm+fp16 flags and pin ~6-7 big-core threads for best tok/s (~58 GB/s effective 128-bit LPDDR5 BW).",
+          "Official ModelScope org https://www.modelscope.cn/organization/cix (82 repos, incl. cix/ai_model_hub_26_Q2) hosts turnkey Qwen3.5-0.8B/2B/4B GGUF & MNN packages (CPU/GPU execution); official CIX benchmarks: MNN CPU (4xA720) Qwen3-0.6B 81.13 / 1.7B 34.07 / 4B 15.22 tok/s; llama.cpp Q4_0 CPU 68.14 / 30.13 / 14.18 tok/s."
         ],
         "qwen35_npu_status": "cpu_gpu_only",
         "links": [
           {
             "kind": "modelscope",
             "label": "ModelScope cix (82 repos)",
-            "url": "https://modelscope.cn/organization/cix"
+            "url": "https://www.modelscope.cn/organization/cix"
           },
           {
             "kind": "github",
@@ -5393,20 +5392,15 @@
         "sdk_repo": "https://github.com/D-Robotics/rdk_model_zoo",
         "supported_runtimes": [
           "OELLM 1.0.0 C++ BPU Runtime (.hbm)",
-          "hobot_llamacpp (ROS2 + llama.cpp)",
-          "BPU LLM Toolchain",
-          "llama.cpp"
+          "hobot_llamacpp (ROS2 + llama.cpp)"
         ],
         "os_support": [
-          "RDK OS 4.0.0 (Ubuntu 22.04 aarch64, TROS-Humble; no Android)",
-          "Linux (Ubuntu / RDK OS — no Android)"
+          "RDK OS 4.0.0 (Ubuntu 22.04 aarch64, TROS-Humble; Linux only, no Android)"
         ],
         "quant_formats": [
-          "W4 / INT4 (OELLM)",
-          "W8 / INT8 (HBM)",
+          "W4 / INT4 (OELLM 1.0)",
+          "W8 / INT8 (.hbm)",
           "INT16 (ViT)",
-          "INT4 (LLM toolchain)",
-          "INT8",
           "FP16"
         ],
         "quickstart_cmd": "git clone https://github.com/D-Robotics/rdk_model_zoo && cd samples/llm/minicpm5-2b/runtime/legacy && bash run.sh",
@@ -5441,7 +5435,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope D-Robotics",
-            "url": "https://modelscope.cn/organization/D-Robotics"
+            "url": "https://www.modelscope.cn/organization/D-Robotics"
           },
           {
             "kind": "huggingface",
@@ -5550,7 +5544,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope mlx-community",
-            "url": "https://modelscope.cn/organization/mlx-community"
+            "url": "https://www.modelscope.cn/organization/mlx-community"
           },
           {
             "kind": "benchmark",
@@ -5658,7 +5652,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope mlx-community",
-            "url": "https://modelscope.cn/organization/mlx-community"
+            "url": "https://www.modelscope.cn/organization/mlx-community"
           },
           {
             "kind": "benchmark",
@@ -5766,11 +5760,16 @@
           {
             "kind": "modelscope",
             "label": "ModelScope mlx-community",
-            "url": "https://modelscope.cn/organization/mlx-community"
+            "url": "https://www.modelscope.cn/organization/mlx-community"
           },
           {
-            "kind": "benchmark",
-            "label": "Apple MLX M5 Benchmarks",
+            "kind": "docs",
+            "label": "Apple M6 Announcement",
+            "url": "https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/"
+          },
+          {
+            "kind": "docs",
+            "label": "Apple MLX Neural Accelerators (M5/M6)",
             "url": "https://machinelearning.apple.com/research/exploring-llms-mlx-m5"
           }
         ]
@@ -6069,7 +6068,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope qualcomm",
-            "url": "https://modelscope.cn/organization/qualcomm"
+            "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
       }
@@ -6167,7 +6166,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope FastFlowLM",
-            "url": "https://modelscope.cn/organization/FastFlowLM"
+            "url": "https://www.modelscope.cn/organization/FastFlowLM"
           },
           {
             "kind": "benchmark",
@@ -6270,7 +6269,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope OpenVINO",
-            "url": "https://modelscope.cn/organization/OpenVINO"
+            "url": "https://www.modelscope.cn/organization/OpenVINO"
           },
           {
             "kind": "docs",
@@ -6439,7 +6438,7 @@
         "quickstart_cmd": "# Pull AXERA-TECH/Qwen3.5-4B-AX8860-llama.cpp from HF or ModelScope & run llama-cli w/ ggml-axera kernels",
         "gotchas": [
           "First-party verified Qwen3.5 (GatedDeltaNet, 3,908-tok prefill, ctx 16K): 0.8B Q8_0 144.6 tok/s (11,665 prefill), 2B 76.2 tok/s (128.5 w/ MTP), 4B MXFP4 62.3 tok/s (128.0 w/ MTP, 5,040 prefill).",
-          "51+ official AX8860 packages live on HuggingFace (https://huggingface.co/AXERA-TECH/Qwen3.5-4B-AX8860-llama.cpp) and ModelScope (https://modelscope.cn/models/AXERA-TECH/Qwen3.5-0.8B-AX8860-llama.cpp), including Qwen3.5-9B/35B-A3B, Qwen3-ASR-1.7B, and Qwen3-TTS-1.7B.",
+          "51+ official AX8860 packages live on HuggingFace (https://huggingface.co/AXERA-TECH/Qwen3.5-4B-AX8860-llama.cpp) and ModelScope (https://www.modelscope.cn/models/AXERA-TECH/Qwen3.5-0.8B-AX8860-llama.cpp), including Qwen3.5-9B/35B-A3B, Qwen3-ASR-1.7B, and Qwen3-TTS-1.7B.",
           "Native llama.cpp + ggml-axera eliminates static-graph NPU compiler friction; AXLink C2C scales 2x (512T) to 4x (1024T)."
         ],
         "qwen35_npu_status": "verified_native",
@@ -6452,7 +6451,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope AXERA-TECH",
-            "url": "https://modelscope.cn/organization/AXERA-TECH"
+            "url": "https://www.modelscope.cn/organization/AXERA-TECH"
           },
           {
             "kind": "huggingface",
@@ -6462,7 +6461,7 @@
           {
             "kind": "modelscope",
             "label": "AX8860 Qwen3.5-0.8B",
-            "url": "https://modelscope.cn/models/AXERA-TECH/Qwen3.5-0.8B-AX8860-llama.cpp"
+            "url": "https://www.modelscope.cn/models/AXERA-TECH/Qwen3.5-0.8B-AX8860-llama.cpp"
           },
           {
             "kind": "docs",
@@ -6539,7 +6538,7 @@
         "quickstart_cmd": "vllm serve Eco-Tech/Qwen3.5-4B-W8A8-310P --dtype float16 --mamba-ssm-cache-dtype float16",
         "gotchas": [
           "Ascend 310P lacks hardware BF16 — MUST pass --dtype float16 --mamba-ssm-cache-dtype float16 in vllm-ascend for Qwen3.5 (GSM8K verified: 2B 77.71%, 4B 93.18%).",
-          "Ready-to-pull Qwen3.5-2B/4B/9B W8A8-310P weights hosted on ModelScope (https://modelscope.cn/models/Eco-Tech/Qwen3.5-2B-W8A8-310P & 4B-W8A8-310P; no 0.8B prebuilt).",
+          "Ready-to-pull Qwen3.5-2B/4B/9B W8A8-310P weights hosted on ModelScope (https://www.modelscope.cn/models/Eco-Tech/Qwen3.5-2B-W8A8-310P & 4B-W8A8-310P; no 0.8B prebuilt).",
           "llama.cpp CANN backend verifies 310P (not 310B) but lacks GATED_DELTA_NET op (CPU fallback) and ceilings around ~6-8 tok/s — always prefer vllm-ascend or MindIE."
         ],
         "qwen35_npu_status": "verified_native",
@@ -6550,14 +6549,14 @@
             "url": "https://github.com/vllm-project/vllm-ascend"
           },
           {
-            "kind": "benchmark",
+            "kind": "docs",
             "label": "vLLM-Ascend Qwen3.5 Guide",
             "url": "https://github.com/vllm-project/vllm-ascend/blob/main/docs/source/tutorials/models/Qwen3.5-Dense.md"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope Eco-Tech",
-            "url": "https://modelscope.cn/organization/Eco-Tech"
+            "url": "https://www.modelscope.cn/organization/Eco-Tech"
           },
           {
             "kind": "docs",
@@ -6654,14 +6653,14 @@
             "url": "https://github.com/vllm-project/vllm-ascend"
           },
           {
-            "kind": "benchmark",
+            "kind": "docs",
             "label": "vLLM-Ascend Qwen3.5 Guide",
             "url": "https://github.com/vllm-project/vllm-ascend/blob/main/docs/source/tutorials/models/Qwen3.5-Dense.md"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope Eco-Tech",
-            "url": "https://modelscope.cn/organization/Eco-Tech"
+            "url": "https://www.modelscope.cn/organization/Eco-Tech"
           },
           {
             "kind": "docs",
@@ -6869,7 +6868,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope D-Robotics",
-            "url": "https://modelscope.cn/organization/D-Robotics"
+            "url": "https://www.modelscope.cn/organization/D-Robotics"
           },
           {
             "kind": "huggingface",
@@ -6972,7 +6971,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope D-Robotics",
-            "url": "https://modelscope.cn/organization/D-Robotics"
+            "url": "https://www.modelscope.cn/organization/D-Robotics"
           },
           {
             "kind": "huggingface",
@@ -7079,7 +7078,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope mlx-community",
-            "url": "https://modelscope.cn/organization/mlx-community"
+            "url": "https://www.modelscope.cn/organization/mlx-community"
           },
           {
             "kind": "benchmark",
@@ -7186,7 +7185,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope mlx-community",
-            "url": "https://modelscope.cn/organization/mlx-community"
+            "url": "https://www.modelscope.cn/organization/mlx-community"
           },
           {
             "kind": "benchmark",
@@ -7389,7 +7388,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope qualcomm",
-            "url": "https://modelscope.cn/organization/qualcomm"
+            "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
       }
@@ -7491,7 +7490,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope qualcomm",
-            "url": "https://modelscope.cn/organization/qualcomm"
+            "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
       }
@@ -7585,7 +7584,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope OpenVINO",
-            "url": "https://modelscope.cn/organization/OpenVINO"
+            "url": "https://www.modelscope.cn/organization/OpenVINO"
           },
           {
             "kind": "docs",
@@ -7681,7 +7680,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope AXERA-TECH",
-            "url": "https://modelscope.cn/organization/AXERA-TECH"
+            "url": "https://www.modelscope.cn/organization/AXERA-TECH"
           },
           {
             "kind": "huggingface",
@@ -7784,7 +7783,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope AXERA-TECH",
-            "url": "https://modelscope.cn/organization/AXERA-TECH"
+            "url": "https://www.modelscope.cn/organization/AXERA-TECH"
           },
           {
             "kind": "docs",
@@ -7976,12 +7975,12 @@
           {
             "kind": "modelscope",
             "label": "ModelScope RKNNAI",
-            "url": "https://modelscope.cn/organization/RKNNAI"
+            "url": "https://www.modelscope.cn/organization/RKNNAI"
           },
           {
             "kind": "modelscope",
             "label": "ModelScope t-firefly",
-            "url": "https://modelscope.cn/organization/t-firefly"
+            "url": "https://www.modelscope.cn/organization/t-firefly"
           },
           {
             "kind": "github",
@@ -8062,7 +8061,7 @@
         ],
         "quickstart_cmd": "git clone https://github.com/Amlogic-NN/amlnn-llama.cpp && # requires A311Y3 + NNSDK >= v1.2.0",
         "gotchas": [
-          "Full native NPU W4A16 support for 38 LLM/VLM models incl. Qwen3-0.6B/1.7B/4B & Qwen3-VL-2B/4B: pre-compiled .adla hosted on HF (https://huggingface.co/Amlogic-NN/amlnn-adla-models) and ModelScope (https://modelscope.cn/models/Amlogic/amlnn-adla-models).",
+          "Full native NPU W4A16 support for 38 LLM/VLM models incl. Qwen3-0.6B/1.7B/4B & Qwen3-VL-2B/4B: pre-compiled .adla hosted on HF (https://huggingface.co/Amlogic-NN/amlnn-adla-models) and ModelScope (https://www.modelscope.cn/models/Amlogic/amlnn-adla-models).",
           "NO Qwen3.5 (GatedDeltaNet) .adla models or backend support are published yet as of 2026-12; public custom Qwen conversion recipe in amlnn_toolkit is partial — use prebuilt .adla or amlnn-llama.cpp GGUF auto-compile."
         ],
         "qwen35_npu_status": "unsupported",
@@ -8085,7 +8084,7 @@
           {
             "kind": "modelscope",
             "label": "ModelScope Amlogic",
-            "url": "https://modelscope.cn/organization/Amlogic"
+            "url": "https://www.modelscope.cn/organization/Amlogic"
           },
           {
             "kind": "docs",

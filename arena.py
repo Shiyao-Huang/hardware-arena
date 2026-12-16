@@ -57,16 +57,22 @@ BATTLE_PROMPTS = [
 ]
 
 TIER_PRIORITY = {
-    "lab_verified": 3,
-    "vendor_reported": 2,
+    "lab_verified": 4,
+    "vendor_reported": 3,
+    "vendor_repo": 3,
+    "community_verified": 2,
     "community_pr": 1,
+    "community_repo": 1,
     "sim_baseline": 0,
 }
 
 TIER_LABELS = {
     "lab_verified": "实机实测",
-    "vendor_reported": "厂商/Wiki实测",
+    "vendor_reported": "厂商实测",
+    "vendor_repo": "厂商仓库",
+    "community_verified": "社区实测",
     "community_pr": "社区提交",
+    "community_repo": "社区仓库",
     "sim_baseline": "Roofline理论基线",
 }
 
@@ -131,25 +137,35 @@ def _infer_link_kind(url: str) -> str:
     return "docs"
 
 
+def _canonicalize_https_url(url: str) -> str:
+    u = str(url or "").strip()
+    if not u.startswith("https://"):
+        return ""
+    if u == "https://modelscope.cn":
+        return "https://www.modelscope.cn"
+    if u.startswith("https://modelscope.cn/"):
+        return "https://www.modelscope.cn/" + u[len("https://modelscope.cn/"):]
+    return u
+
+
 def normalize_links(raw_links: Any, fallback_url: str = "", default_label: str = "Source / Repo") -> List[Dict[str, str]]:
-    """Normalize structured LinkRef items + optional fallback URL, deduplicating by URL and rejecting non-http(s) URLs."""
+    """Normalize structured LinkRef items + optional fallback URL: https:// ONLY, canonicalize modelscope.cn, deduplicate by URL."""
     out: List[Dict[str, str]] = []
     seen = set()
 
     def _add(item: Any, fallback_lbl: str = "") -> None:
         if isinstance(item, str):
-            url = item.strip()
+            raw_url = item.strip()
             kind = ""
             label = fallback_lbl
         elif isinstance(item, dict):
-            url = str(item.get("url") or "").strip()
+            raw_url = str(item.get("url") or "").strip()
             kind = str(item.get("kind") or "").strip().lower()
             label = str(item.get("label") or "").strip() or fallback_lbl
         else:
             return
-        if not (url.startswith("https://") or url.startswith("http://")):
-            return
-        if url in seen:
+        url = _canonicalize_https_url(raw_url)
+        if not url or url in seen:
             return
         if kind not in VALID_LINK_KINDS:
             kind = _infer_link_kind(url)
@@ -207,8 +223,9 @@ def _normalize_submission_view(sub: Dict[str, Any]) -> Dict[str, Any]:
     item = dict(sub)
     links = normalize_links(item.get("links"), fallback_url=str(item.get("code_url") or ""), default_label="Source / Repo")
     item["links"] = links
-    if not item.get("code_url") and links:
-        item["code_url"] = links[0]["url"]
+    canon_code = _canonicalize_https_url(str(item.get("code_url") or ""))
+    item["code_url"] = canon_code or (links[0]["url"] if links else "")
+    item["chip_count"] = max(1, int(item.get("chip_count") or 1))
     if "bench_protocol" not in item:
         item["bench_protocol"] = None
     return item
@@ -231,7 +248,7 @@ def _save_submissions(subs: List[Dict[str, Any]]) -> None:
         "description": "Hardware Arena verified & community benchmark submissions (Chip x Model x Acceleration Recipe).",
         "submissions": subs,
     }
-    fd, tmp_path = tempfile.mkstemp(prefix=".arena_subs_", suffix=".json", dir=str(DB_DIR))
+    fd, tmp_path = tempfile.mkstemp(prefix=".arena_subs_", suffix=".json", dir=str(SUBMISSIONS_PATH.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
@@ -253,7 +270,7 @@ def _load_votes() -> Dict[str, Any]:
 
 def _save_votes(vdata: Dict[str, Any]) -> None:
     vdata["updated_at"] = datetime.date.today().isoformat()
-    fd, tmp_path = tempfile.mkstemp(prefix=".arena_votes_", suffix=".json", dir=str(DB_DIR))
+    fd, tmp_path = tempfile.mkstemp(prefix=".arena_votes_", suffix=".json", dir=str(VOTES_PATH.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(vdata, f, ensure_ascii=False, indent=2)
@@ -270,11 +287,20 @@ def _compute_elo(decode_tps: float, tps_per_dollar: float, tier: str, chip_id: s
     if oom or decode_tps <= 0:
         return 700, 40, votes
     speed_term = 145.0 * math.log2(max(decode_tps, 1.0) / 10.0)
-    value_term = 34.0 * math.log2(max(tps_per_dollar, 0.25) / 1.0) if tps_per_dollar > 0 else 0.0
+    # Strictly non-negative value bonus for budget high-value chips (tps_per_dollar > 1.0);
+    # prevents undisclosed ($0) chips from outranking faster disclosed workstations.
+    value_term = 24.0 * math.log2(tps_per_dollar) if tps_per_dollar > 1.0 else 0.0
     prior = max(780.0, min(1750.0, 1020.0 + speed_term + value_term))
     delta = float((vdata.get("elo_deltas") or {}).get(chip_id, 0.0))
     elo = int(round(prior + delta))
-    base_ci = {"lab_verified": 14.0, "vendor_reported": 19.0, "community_pr": 22.0}.get(tier, 32.0)
+    base_ci = {
+        "lab_verified": 14.0,
+        "vendor_reported": 19.0,
+        "vendor_repo": 20.0,
+        "community_verified": 21.0,
+        "community_pr": 22.0,
+        "community_repo": 23.0,
+    }.get(tier, 32.0)
     ci = max(6, int(round(base_ci / math.sqrt(1.0 + votes / 4.0))))
     return elo, ci, votes
 
@@ -284,9 +310,19 @@ def _sim_summary(chip: Dict[str, Any], model: Dict[str, Any]) -> Dict[str, Any]:
     by_key = {s["key"]: s for s in res["strategies"]}
     ar_opt = by_key.get("w4a8_full_opt", res["strategies"][0])
     spec3 = by_key.get("spec3_m4_high", ar_opt)
+    accel = by_key.get("accel_npu_gpu")
+    sim_ar_upper = round(float(ar_opt["tps_upper"]), 2)
+    sim_accel_raw = res.get("accel_upper_tps")
+    if sim_accel_raw is not None:
+        sim_accel_upper = round(float(sim_accel_raw), 2)
+    elif accel:
+        sim_accel_upper = round(float(accel["tps_upper"]), 2)
+    else:
+        sim_accel_upper = sim_ar_upper
     return {
         "sim_ar_tps": round(float(ar_opt["tps_expected"]), 2),
-        "sim_ar_upper_tps": round(float(ar_opt["tps_upper"]), 2),
+        "sim_ar_upper_tps": sim_ar_upper,
+        "sim_accel_upper_tps": sim_accel_upper,
         "sim_spec3_tps": round(float(spec3["tps_expected"]), 2),
         "bottleneck": ar_opt.get("bottleneck", "MEM_BW"),
         "ttft_ms": round(float(res["ttft_ms"]), 1),
@@ -340,9 +376,13 @@ def get_overview() -> Dict[str, Any]:
     verified_cells = {(s["chip_id"], s["model_id"]) for s in subs}
     vendors = sorted({c.get("vendor", "Unknown") for c in chips})
     lab_count = sum(1 for s in subs if s.get("verification_tier") == "lab_verified")
-    vendor_count = sum(1 for s in subs if s.get("verification_tier") == "vendor_reported")
-    community_count = sum(1 for s in subs if s.get("verification_tier") == "community_pr")
+    vendor_reported_count = sum(1 for s in subs if s.get("verification_tier") == "vendor_reported")
+    vendor_repo_count = sum(1 for s in subs if s.get("verification_tier") == "vendor_repo")
+    community_verified_count = sum(1 for s in subs if s.get("verification_tier") == "community_verified")
+    community_pr_count = sum(1 for s in subs if s.get("verification_tier") == "community_pr")
+    community_repo_count = sum(1 for s in subs if s.get("verification_tier") == "community_repo")
     vdata = _load_votes()
+    top_sub = max(subs, key=lambda x: float(x.get("decode_tps", 0.0)), default=None)
     return {
         "stats": {
             "total_chips": len(chips),
@@ -350,8 +390,13 @@ def get_overview() -> Dict[str, Any]:
             "total_cells": len(chips) * len(models),
             "total_submissions": len(subs),
             "lab_verified_count": lab_count,
-            "vendor_reported_count": vendor_count,
-            "community_pr_count": community_count,
+            "vendor_reported_count": vendor_reported_count,
+            "vendor_repo_count": vendor_repo_count,
+            "vendor_total_count": vendor_reported_count + vendor_repo_count,
+            "community_verified_count": community_verified_count,
+            "community_pr_count": community_pr_count,
+            "community_repo_count": community_repo_count,
+            "community_total_count": community_verified_count + community_pr_count + community_repo_count,
             "verified_chips_count": len(verified_chips),
             "verified_cells_count": len(verified_cells),
             "total_votes": len(vdata.get("votes", [])),
@@ -362,12 +407,38 @@ def get_overview() -> Dict[str, Any]:
             for m in models
         ],
         "chips": [_chip_brief(c) for c in chips],
-        "top_submission": max(subs, key=lambda x: float(x.get("decode_tps", 0.0)), default=None),
-        "recent_submissions": sorted(subs, key=lambda x: x.get("date", ""), reverse=True)[:8],
+        "top_submission": _normalize_submission_view(top_sub) if top_sub else None,
+        "recent_submissions": [_normalize_submission_view(s) for s in sorted(subs, key=lambda x: x.get("date", ""), reverse=True)[:8]],
     }
 
 
-def _compute_open_driver_metrics(chip: Dict[str, Any], best_recipe: Dict[str, Any], tier: str) -> Tuple[int, str, bool]:
+_ACCEL_ENGINE_KW = (
+    "npu", "bpu", "gpu", "metal", "mlx", "cuda", "tensorrt", "trt",
+    "vllm", "sglang", "mlc", "rknn", "rkllm", "ax-llm", "axera", "pulsar",
+    "oellm", "fastflowlm", "xdna", "vulkan", "opencl", "sycl", "openvino",
+    "neuropilot", "qnn", "hailo", "tpu", "cann", "ascend", "adla", "amlnn",
+)
+
+
+def _uses_accelerator(best_recipe: Dict[str, Any], cpu_fallback: bool) -> bool:
+    if cpu_fallback:
+        return False
+    engine = (best_recipe.get("engine") or "").lower()
+    techs = " ".join(best_recipe.get("techniques") or []).lower()
+    hay = f"{engine} {techs}"
+    if "geniex_llamacpp" in hay or "cpu only" in hay or "cpu decode" in hay:
+        return False
+    if "genie" in engine and "llamacpp" not in engine:
+        return True
+    return any(k in hay for k in _ACCEL_ENGINE_KW)
+
+
+def _compute_open_driver_metrics(
+    chip: Dict[str, Any],
+    best_recipe: Dict[str, Any],
+    tier: str,
+    model_id: str = "",
+) -> Tuple[int, str, bool]:
     """Compute transparent Open-Driver & Compiler Friction Score (0-100) and CPU-fallback flag."""
     engine = (best_recipe.get("engine") or "").lower()
     techs = " ".join(best_recipe.get("techniques") or []).lower()
@@ -375,19 +446,46 @@ def _compute_open_driver_metrics(chip: Dict[str, Any], best_recipe: Dict[str, An
     runtimes = " ".join(usage.get("supported_runtimes") or []).lower()
     gotchas = " ".join(usage.get("gotchas") or []).lower()
     npu_tops = float(chip.get("npu_tops_int8") or 0.0)
+    q35_status = str(usage.get("qwen35_npu_status") or "").lower()
+    is_q35 = str(model_id or "").startswith("qwen35_")
+    has_non_cpu_accel = any(k in engine for k in ("npu", "bpu", "gpu", "vulkan", "metal", "cuda", "opencl", "axera", "adla", "xdna", "tensorrt", "vllm", "sglang"))
 
     # Detect explicit CPU fallback on chips advertising an NPU (>=2 TOPS)
     cpu_fallback = False
     if npu_tops >= 2.0:
-        if "npu unsupported" in engine or "cpu fallback" in techs or "cpu full load" in engine or "cpu decode" in engine:
+        if any(k in engine for k in ("npu unsupported", "cpu full load", "cpu decode", "geniex_llamacpp", "cortex-a76", "cpu only")):
             cpu_fallback = True
-        elif tier != "sim_baseline" and ("hobot_llamacpp" in engine or ("llama.cpp" in engine and "cpu" in engine and "npu" not in engine)):
+        elif any(k in techs for k in ("cpu fallback", "geniex_llamacpp", "cpu decode", "cortex-a76", "cpu sdot")) and not has_non_cpu_accel:
             cpu_fallback = True
-        elif tier == "sim_baseline" and ("does not support llm" in gotchas or "no llm" in gotchas or "falls back to cpu" in gotchas):
+        elif tier != "sim_baseline" and (
+            "hobot_llamacpp" in engine
+            or (("llama.cpp" in engine or "mnn" in engine) and ("cpu" in engine or "sdot" in techs) and not has_non_cpu_accel)
+        ):
             cpu_fallback = True
+        elif tier == "sim_baseline":
+            if any(
+                phrase in gotchas
+                for phrase in (
+                    "does not support llm",
+                    "does not accelerate autoregressive llm",
+                    "no llm",
+                    "cpu fallback only",
+                    "llm decode runs on",
+                    "does not run on bpu",
+                )
+            ):
+                cpu_fallback = True
+            elif is_q35 and (
+                "qwen3.5 falls back to cpu" in gotchas
+                or "no public qwen3.5" in gotchas
+                or q35_status in ("cpu_gpu_only", "unsupported")
+            ):
+                cpu_fallback = True
+            elif not is_q35 and "falls back to cpu" in gotchas and "qwen3.5 falls back to cpu" not in gotchas:
+                cpu_fallback = True
 
     combined = f"{engine} {runtimes}"
-    if any(k in engine for k in ("llama.cpp", "custom c++ neon", "mlc-llm", "mlx", "opennpu", "executorch", "vulkan", "metal", "cuda", "mnn")):
+    if any(k in engine for k in ("llama.cpp", "custom c++ neon", "mlc-llm", "mlx", "opennpu", "executorch", "vulkan", "metal", "cuda", "mnn", "vllm", "sglang", "tensorrt", "fastflowlm")):
         score, label = 90, "Open Runtime"
     elif any(k in combined for k in ("tpu-mlir", "llm-tpu", "rknn3", "oellm", "hobot_llamacpp", "iree", "openvino")):
         score, label = 68, "Hybrid SDK"
@@ -412,13 +510,14 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
 
     if cell_subs:
         best = cell_subs[0]
+        chip_count = max(1, int(best.get("chip_count") or 1))
         decode_tps = round(float(best["decode_tps"]), 2)
         tier = best.get("verification_tier", "community_pr")
         ttft_ms = round(float(best["ttft_ms"]), 1) if best.get("ttft_ms") is not None else s_info["ttft_ms"]
         rss_mb = round(float(best["rss_mb"]), 1) if best.get("rss_mb") is not None else s_info["rss_mb"]
-        power_w = float(best.get("power_w") or tdp or 1.0)
+        power_w = float(best.get("power_w") or (tdp * chip_count) or 1.0)
         best_links = normalize_links(best.get("links"), fallback_url=str(best.get("code_url") or ""), default_label="Source / Repo")
-        best_code_url = str(best.get("code_url") or "").strip() or (best_links[0]["url"] if best_links else "")
+        best_code_url = _canonicalize_https_url(str(best.get("code_url") or "")) or (best_links[0]["url"] if best_links else "")
         best_recipe = {
             "id": best["id"],
             "engine": best.get("engine", ""),
@@ -432,9 +531,11 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
             "code_url": best_code_url,
             "links": best_links,
             "bench_protocol": best.get("bench_protocol") or None,
+            "chip_count": chip_count,
         }
         oom = False
     else:
+        chip_count = 1
         decode_tps = 0.0 if s_info["oom"] else s_info["sim_ar_tps"]
         tier = "sim_baseline"
         ttft_ms = s_info["ttft_ms"]
@@ -449,21 +550,24 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
             "model_reported": model["name"],
             "parity": "Analytical Baseline",
             "date": "2026-12-16",
-            "repro_cmd": f"python3 sim.py --chip {chip['id']} --model {model['id']}",
+            "repro_cmd": f"python3 sim.py run --chip {chip['id']} --model {model['id']}",
             "code_url": "",
             "links": [],
             "bench_protocol": None,
+            "chip_count": 1,
         }
         oom = s_info["oom"]
 
-    tps_per_dollar = round(decode_tps / price, 3) if price > 0 and decode_tps > 0 else 0.0
+    eff_price = round(price * chip_count, 2) if price > 0 else 0.0
+    tps_per_dollar = round(decode_tps / eff_price, 3) if eff_price > 0 and decode_tps > 0 else 0.0
     tps_per_watt = round(decode_tps / power_w, 3) if power_w > 0 and decode_tps > 0 else 0.0
     sim_ratio = round(decode_tps / s_info["sim_ar_tps"], 2) if s_info["sim_ar_tps"] > 0 and decode_tps > 0 else 0.0
-    bw_host = max(float(chip.get("mem_bw_eff_gbs") or 1.0), 0.1)
-    bw_accel = max(float(chip.get("accel_bw_eff_gbs") or bw_host), bw_host)
-    eff_upper = s_info["sim_ar_upper_tps"] * (bw_accel / bw_host) if (bw_accel > bw_host * 1.3 and decode_tps > s_info["sim_ar_upper_tps"] * 1.8) else s_info["sim_ar_upper_tps"]
+    open_driver_score, open_driver_label, cpu_fallback = _compute_open_driver_metrics(chip, best_recipe, tier, model["id"])
+    sim_accel_upper = float(s_info.get("sim_accel_upper_tps") or s_info["sim_ar_upper_tps"])
+    use_accel_ceil = _uses_accelerator(best_recipe, cpu_fallback)
+    base_upper = max(s_info["sim_ar_upper_tps"], sim_accel_upper) if use_accel_ceil else s_info["sim_ar_upper_tps"]
+    eff_upper = round(base_upper * chip_count, 2)
     dram_bw_util_pct = round((decode_tps / eff_upper) * 100.0, 1) if eff_upper > 0 and decode_tps > 0 and not oom else 0.0
-    open_driver_score, open_driver_label, cpu_fallback = _compute_open_driver_metrics(chip, best_recipe, tier)
     elo_score, elo_ci, votes = _compute_elo(decode_tps, tps_per_dollar, tier, chip["id"], vdata, oom)
 
     return {
@@ -471,6 +575,8 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
         "model_id": model["id"],
         "model_name": model["name"],
         "chip": _chip_brief(chip),
+        "chip_count": chip_count,
+        "effective_price_usd": eff_price,
         "verification_tier": tier,
         "tier_label": TIER_LABELS.get(tier, tier),
         "arena_elo": elo_score,
@@ -479,7 +585,7 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
         "decode_tps": decode_tps,
         "sim_ar_tps": s_info["sim_ar_tps"],
         "sim_spec3_tps": s_info["sim_spec3_tps"],
-        "roofline_upper_tps": s_info["sim_ar_upper_tps"],
+        "roofline_upper_tps": eff_upper,
         "dram_bw_util_pct": dram_bw_util_pct,
         "open_driver_score": open_driver_score,
         "open_driver_label": open_driver_label,
@@ -498,9 +604,15 @@ def _build_entry(chip: Dict[str, Any], model: Dict[str, Any], cell_subs: List[Di
 
 
 def _compute_pareto_ids(entries: List[Dict[str, Any]]) -> List[str]:
-    """Compute Pareto frontier of (min price_usd, max decode_tps) among non-OOM entries."""
-    valid = [e for e in entries if not e["oom"] and e["decode_tps"] > 0 and e["chip"]["price_usd"] > 0]
-    valid.sort(key=lambda e: (e["chip"]["price_usd"], -e["decode_tps"]))
+    """Compute single-chip Pareto frontier of (min price_usd, max decode_tps); excludes multi-chip cascades (chip_count > 1)."""
+    valid = [
+        e for e in entries
+        if not e["oom"]
+        and e["decode_tps"] > 0
+        and int(e.get("chip_count") or 1) == 1
+        and float(e.get("effective_price_usd") or e["chip"]["price_usd"] or 0.0) > 0
+    ]
+    valid.sort(key=lambda e: (float(e.get("effective_price_usd") or e["chip"]["price_usd"]), -e["decode_tps"]))
     frontier: List[str] = []
     max_tps = -1.0
     for e in valid:
@@ -545,9 +657,10 @@ def get_leaderboard(
     filtered: List[Dict[str, Any]] = []
     for e in entries:
         c = e["chip"]
-        if category == "ultra_budget" and not (0 < c["price_usd"] <= 10.0):
+        eff_p = float(e.get("effective_price_usd") or c["price_usd"] or 0.0)
+        if category == "ultra_budget" and not (0 < eff_p <= 10.0):
             continue
-        if category == "low_power" and not (0 < c["tdp_w"] <= 5.0):
+        if category == "low_power" and not (c["tdp_w"] > 0 and 0 < e["power_w"] <= 5.0):
             continue
         if category == "mp_ready" and c["supply_status"] != "MP":
             continue
@@ -557,9 +670,9 @@ def get_leaderboard(
             continue
         if supply_status and c["supply_status"].lower() != supply_status.lower():
             continue
-        if max_price is not None and (c["price_usd"] <= 0 or c["price_usd"] > max_price):
+        if max_price is not None and (eff_p <= 0 or eff_p > max_price):
             continue
-        if max_tdp is not None and c["tdp_w"] > max_tdp:
+        if max_tdp is not None and (c["tdp_w"] > max_tdp or (e["chip_count"] > 1 and e["power_w"] > max_tdp)):
             continue
         if q_low:
             hay = " ".join([
@@ -589,7 +702,7 @@ def get_leaderboard(
     elif sort_by == "ttft_ms":
         filtered.sort(key=lambda e: (e["oom"], e["ttft_ms"] if not e["oom"] else 1e9))
     elif sort_by == "price_usd":
-        filtered.sort(key=lambda e: (e["oom"], e["chip"]["price_usd"] if e["chip"]["price_usd"] > 0 else 1e9, -e["decode_tps"]))
+        filtered.sort(key=lambda e: (e["oom"], e["effective_price_usd"] if e["effective_price_usd"] > 0 else 1e9, -e["decode_tps"]))
     elif sort_by == "verified_first":
         filtered.sort(key=lambda e: (TIER_PRIORITY.get(e["verification_tier"], 0), not e["oom"], e["decode_tps"]), reverse=True)
     else:
@@ -723,12 +836,13 @@ def get_compare(chip_ids: List[str]) -> Dict[str, Any]:
         selected = [chip_map[cid] for cid in ["rk3562", "rk3576", "rdk_s100", "cix_p1"] if cid in chip_map]
 
     series = []
+    vdata = _load_votes()
     for chip in selected:
         per_model = {}
         tps_vals = []
         for model in models:
             c_subs = sub_idx.get((chip["id"], model["id"]), [])
-            e = _build_entry(chip, model, c_subs)
+            e = _build_entry(chip, model, c_subs, vdata)
             per_model[model["id"]] = {
                 "decode_tps": e["decode_tps"],
                 "verification_tier": e["verification_tier"],
@@ -816,13 +930,12 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
     # Physics sanity check against calibrated Roofline simulator
     chip = chip_map[chip_id]
     model = model_map[model_id]
-    s_info = _sim_summary(chip, model)
-    roofline_upper = max(s_info["sim_ar_upper_tps"], 1.0)
-    has_spec = any("spec" in t.lower() or "draft" in t.lower() or "mtp" in t.lower() for t in techniques + [engine])
-    ratio = round(decode_tps / roofline_upper, 2)
-    sanity_warning = ""
-    if ratio > 2.5 and not has_spec:
-        sanity_warning = f"Declared {decode_tps} tok/s is {ratio}x the single-token Roofline ceiling ({roofline_upper} tok/s); marked for reproduction audit."
+    try:
+        chip_count = int(payload.get("chip_count") or 1)
+    except (TypeError, ValueError):
+        return 400, {"error": "chip_count must be a positive integer"}
+    if chip_count < 1 or chip_count > 64:
+        return 400, {"error": "chip_count must be between 1 and 64"}
 
     raw_links_input: List[Any] = []
     if isinstance(payload.get("links"), list):
@@ -839,7 +952,17 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
     if benchmark_url_in:
         raw_links_input.append({"kind": "benchmark", "url": benchmark_url_in, "label": "Official Benchmark"})
     norm_links = normalize_links(raw_links_input, fallback_url=code_url_in, default_label="Source / Repo")
-    primary_code_url = code_url_in if (code_url_in.startswith("https://") or code_url_in.startswith("http://")) else (norm_links[0]["url"] if norm_links else "")
+    if not norm_links:
+        return 400, {"error": "At least one valid https:// link is required"}
+    primary_code_url = _canonicalize_https_url(code_url_in) or norm_links[0]["url"]
+
+    s_info = _sim_summary(chip, model)
+    roofline_upper = round(max(s_info["sim_ar_upper_tps"], s_info.get("sim_accel_upper_tps", 0.0), 1.0) * chip_count, 2)
+    has_spec = any("spec" in t.lower() or "draft" in t.lower() or "mtp" in t.lower() for t in techniques + [engine])
+    ratio = round(decode_tps / roofline_upper, 2)
+    sanity_warning = ""
+    if ratio > 2.5 and not has_spec:
+        sanity_warning = f"Declared {decode_tps} tok/s is {ratio}x the single-token Roofline ceiling ({roofline_upper} tok/s); marked for reproduction audit."
 
     raw_bp = payload.get("bench_protocol")
     bench_protocol: Optional[Dict[str, Any]] = None
@@ -865,7 +988,7 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         "decode_tps": round(decode_tps, 2),
         "ttft_ms": ttft_ms,
         "rss_mb": rss_mb,
-        "power_w": float(payload.get("power_w") or chip.get("tdp_w") or 0.0),
+        "power_w": float(payload.get("power_w") or ((chip.get("tdp_w") or 0.0) * chip_count)),
         "parity": str(payload.get("parity") or "Self-reported").strip(),
         "author": author,
         "repro_cmd": repro_cmd or "N/A",
@@ -876,6 +999,8 @@ def submit_recipe(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
         "sanity_ratio": ratio,
         "sanity_warning": sanity_warning,
     }
+    if chip_count > 1:
+        new_sub["chip_count"] = chip_count
     if bench_protocol:
         new_sub["bench_protocol"] = bench_protocol
 

@@ -8,7 +8,7 @@ We welcome benchmark submissions, faster inference kernels, new model paradigms,
 
 ## 1. Submitting a New Acceleration Recipe / Benchmark
 
-You can submit via the Web UI (`+ 提交加速方案`, supporting structured `Code / PR URL`, `ModelScope / Weight Repo URL`, and `Official Benchmark / Docs URL` fields) or open a Pull Request editing `db/arena_submissions.json`:
+You can submit via the Web UI (`Submit Benchmark` in the sidebar or `+ Submit Recipe` inside any cell drawer, supporting structured `Code / PR URL`, `ModelScope / Weight Repo URL`, and `Official Benchmark / Docs URL` fields) or open a Pull Request editing `db/arena_submissions.json`:
 
 ```json
 {
@@ -42,13 +42,12 @@ You can submit via the Web UI (`+ 提交加速方案`, supporting structured `Co
     {
       "kind": "modelscope",
       "label": "ModelScope t-firefly",
-      "url": "https://modelscope.cn/models/t-firefly/qwen3.5-2b-rkllm-rk3576"
+      "url": "https://www.modelscope.cn/models/t-firefly/qwen3.5-2b-rkllm-rk3576"
     }
   ],
   "bench_protocol": {
     "prompt_tokens": 128,
     "gen_tokens": 64,
-    "ctx_len": 2048,
     "batch_size": 1,
     "speculative": false
   },
@@ -58,19 +57,20 @@ You can submit via the Web UI (`+ 提交加速方案`, supporting structured `Co
 ```
 
 ### Mandatory Schema v2.0 Verification Rules
-1. **100% Live External Link Provenance (`code_url` + `links[]`)**:
-   - `code_url` **must** be a non-empty `https://` primary reference URL (zero blank strings allowed).
-   - `links` **must** be a non-empty array of `LinkRef` objects (`{"kind", "label", "url"}`) where `kind` is one of `modelscope`, `huggingface`, `github`, `benchmark`, `docs`, `paper`, `modelers`, `gitee`.
+1. **100% Live `https://` External Link Provenance (`code_url` + `links[]`)**:
+   - `code_url` **must** be a non-empty `https://` primary reference URL (empty strings, `http://`, `javascript:`, and `data:` are rejected with HTTP `400`).
+   - `links` **must** be a non-empty array of `LinkRef` objects (`{"kind", "label", "url"}`) where `kind` is one of `modelscope`, `huggingface`, `github`, `benchmark`, `docs`, `paper`, `modelers`, `gitee`. Canonicalize ModelScope URLs to `https://www.modelscope.cn/...`.
    - Include ModelScope / HuggingFace pre-converted weight links alongside GitHub / official benchmark pages whenever available. Never fabricate repos for closed-NDA SDKs (use the vendor portal with `kind: "docs"` and an explicit NDA label).
-2. **Reproducibility & `bench_protocol`**:
-   - Include exact `repro_cmd`, quantization format, and engine commit/version.
-   - Populate `bench_protocol` (`prompt_tokens`, `gen_tokens`, `ctx_len`, `batch_size`, `speculative`) whenever known so TTFT and long-context decode numbers remain comparable.
-   - Never report prompt-prefill throughput in `decode_tps`.
-3. **Parity / Quality & Architecture Honesty**:
-   - Speculative/MTP decoding or aggressive quantization speedups must state exact output parity or benchmark score (e.g., GSM8K, bit-exact match).
-   - For hybrid `GatedDeltaNet` (`qwen35_*`) and sparse MoE (`qwen35_35b_a3b`) models, explicitly state whether execution runs natively on NPU/GPU, via CPU/GPU fallback, or across multi-card cascades (e.g., `5x RK1828`).
+2. **Reproducibility & Strict `bench_protocol` Honesty**:
+   - `parity` and `repro_cmd` are **required and non-empty** on every submission (include exact quantization format and engine commit/version).
+   - **Strict `bench_protocol` rule**: *Only record measured values (`prompt_tokens`, `gen_tokens`, `ctx_len`, `batch_size`, `speculative`) explicitly stated in the primary source; omit unmeasured fields — never stamp boilerplate defaults (such as `128/128/4096`).*
+   - Use honest multi-prompt means for `decode_tps` (record single-prompt peaks in `decode_tps_range` / `notes`), and never report prompt-prefill throughput in `decode_tps`.
+3. **Multi-Chip Cascades (`chip_count`) & Architecture Honesty**:
+   - Multi-chip runs (e.g., `5x RK1828` running `qwen35_35b_a3b`) **must** set `"chip_count": N` (`int >= 1`, default `1`) and aggregate system `power_w` / `rss_mb` so `tps_per_dollar` scales by `price_usd * chip_count` and multi-card cascades are excluded from the single-chip Pareto frontier.
+   - Choose the exact `verification_tier` from the 6 verified tiers (`lab_verified`, `vendor_reported`, `vendor_repo`, `community_verified`, `community_pr`, `community_repo`; see [db/SCHEMA.md](db/SCHEMA.md#43-verification_tier-priority-labels--elo-ci-semantics)).
+   - For hybrid `GatedDeltaNet` (`qwen35_*`) and sparse MoE (`qwen35_35b_a3b`) models, explicitly state whether execution runs natively on NPU/GPU, via CPU/GPU fallback, or across multi-card cascades.
 4. **Roofline Physics Sanity Check**:
-   - Any single-token autoregressive claim exceeding `2.5×` the hardware memory-bandwidth ceiling without speculative/MTP decoding is flagged for reproduction audit.
+   - Any single-token autoregressive claim exceeding `2.5×` the hardware memory-bandwidth ceiling (`max(sim_ar_upper_tps, sim_accel_upper_tps)`) without speculative/MTP decoding is flagged for reproduction audit.
 
 ---
 

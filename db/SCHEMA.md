@@ -19,7 +19,7 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 {
   "kind": "modelscope",
   "label": "ModelScope RKNNAI (Qwen3.5)",
-  "url": "https://modelscope.cn/organization/RKNNAI"
+  "url": "https://www.modelscope.cn/organization/RKNNAI"
 }
 ```
 
@@ -27,12 +27,12 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 | :--- | :--- | :---: | :--- |
 | `kind` | `string` (enum) | Yes | Must be one of `VALID_LINK_KINDS`: `modelscope`, `huggingface`, `github`, `benchmark`, `docs`, `paper`, `modelers`, `gitee`. |
 | `label` | `string` | Yes | Non-empty concise label shown on UI link pills (e.g., `"ModelScope AXERA-TECH"`, `"RKNN3 v1.2.0 Benchmark"`). |
-| `url` | `string` | Yes | Must start with `https://`, be live-verified (`HTTP 200`), and never point to dead `404` repos, placeholder directories, or wrong vendors. |
+| `url` | `string` | Yes | **Strictly `https://` ONLY** (`http://`, `javascript:`, `data:` rejected), live-verified (`HTTP 200`), and never pointing to dead `404` repos, placeholder directories, or wrong vendors. Canonicalize ModelScope URLs to `https://www.modelscope.cn/...`. |
 
 **Normalization (`arena.normalize_links`)**:
 - Auto-infers `kind` from hostname when omitted during API submission (`modelscope.cn` → `modelscope`, `huggingface.co` → `huggingface`, `github.com` → `github`, `modelers.cn` → `modelers`, `gitee.com` → `gitee`, `arxiv.org` → `paper`, otherwise `docs` / `benchmark`).
-- Deduplicates entries by `url` while preserving order.
-- Drops invalid or non-`http(s)://` URLs.
+- Canonicalizes bare `modelscope.cn` hosts to `www.modelscope.cn` before deduplicating by `url` while preserving order.
+- Drops any URL that does not start with `https://` (rejecting `http://`, `javascript:`, `data:`, etc.).
 - External portals hosted on GitCode (e.g., `https://gitcode.com/cann`, `https://gitcode.com/Ascend`) map to `kind: "docs"` with explicit labels (`"GitCode CANN"`, `"GitCode Ascend"`).
 
 ---
@@ -78,7 +78,7 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 | `official_url` | `string` | Yes | Live-verified vendor/product reference URL (`https://...`). |
 | `supply` | `Supply` | Yes | `status` (`MP` \| `ES_Sample` \| `Roadmap`), `mp_date`, `lead_time_weeks`, `som_available`, `min_volume_direct`, `yield_risk`, `supply_note`. |
 | `packaging` | `object` | No | Physical package code, dimensions, ball pitch, `memory_architecture`, PCB layers, thermals. |
-| `usage` | `ChipUsage` | Recommended | SDK, runtimes, quantization formats, quickstart, gotchas, **`links`**, and **`qwen35_npu_status`**. |
+| `usage` | `ChipUsage` | **Yes (`82/82`)** | SDK, runtimes, quantization formats, quickstart, gotchas, **`links`**, and **`qwen35_npu_status`**. Every chip (`82/82`) MUST provide a complete `usage` block. |
 
 ### 2.3 `ChipUsage` Object (Schema v2.0 Extensions)
 
@@ -94,7 +94,7 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
   "links": [
     {"kind": "github", "label": "RKNN3 Toolkit", "url": "https://github.com/airockchip/rknn3-toolkit"},
     {"kind": "github", "label": "RKNN3 Model Zoo", "url": "https://github.com/airockchip/rknn3-model-zoo"},
-    {"kind": "modelscope", "label": "ModelScope RKNNAI", "url": "https://modelscope.cn/organization/RKNNAI"}
+    {"kind": "modelscope", "label": "ModelScope RKNNAI", "url": "https://www.modelscope.cn/organization/RKNNAI"}
   ],
   "gotchas": ["..."]
 }
@@ -108,9 +108,9 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 | :--- | :--- | :--- |
 | `verified_native` | Code-, log-, or first-party benchmark-verified native NPU / GPU accelerator execution of `Qwen3.5` `GatedDeltaNet` layers. | Apple M1–M6 (`mlx-lm`), NVIDIA Orin/Thor/GB10 (`TensorRT-Edge-LLM`), Rockchip RK3588/3576/3562/RV1126B (`rknn-llm >= v1.3.1`) & RK1820/1828/3572 (`rknn3 v1.2.0`), Axera AX650N/8850 (`Pulsar2 v5.0`) & AX8860 (`ggml-axera`), AMD HX 370 / Max+ 395 (`ROCm/FastFlowLM`), D-Robotics RDK S600 (`OELLM 2.0`), MediaTek Genio 720 / Pro 5100 (`NeuroPilot`), Sophgo BM1684X/BM1688/CV84X6 (`LLM-TPU --dynamic`), Huawei Ascend 310P / Atlas 300I Duo (`vllm-ascend`). |
 | `partial_constrained` | Hybrid `GatedDeltaNet` runs on CPU/iGPU or wrapper runtime, while static NPU execution is constrained or unavailable. | Qualcomm QCS6490/8550/IQ9/Snapdragon 8 Gen 3/8 Elite Gen 5/X2 Elite (`GENIEX_LLAMACPP` GGUF wrapper only; no static QAIRT binary & `ggml-hexagon` lacks `GATED_DELTA_NET`), Intel Lunar Lake / Panther Lake (OpenVINO GenAI GA on CPU & Xe2/Xe3 iGPU; NPU 4/5 constrained by `--sym`/static shapes). |
-| `cpu_gpu_only` | No NPU LLM decode (either CPU-only silicon or fixed-shape CV/audio NPU); runs `Qwen3.5` cleanly on CPU/GPU via `llama.cpp` / `MNN` / `OpenVINO`. | CIX P1, Raspberry Pi 4/5, Intel N100, RK3566/3568/3399/3506, Allwinner A527/MR536/T736/A733, Amlogic S928X/A311D2, UNISOC UIS7885, MediaTek Genio 700/1200. |
-| `unsupported` | Dedicated NPU/BPU/coprocessor supports dense `Qwen2.5`/`Qwen3` or CV, but has **no verified `Qwen3.5` NPU artifact/runtime** as of `2026-12`. | D-Robotics RDK X5/S100/S100P (`OELLM 1.0`), Hailo-10H (`MODELS.rst` Qwen3 only), Axera AX630C, Amlogic A311Y3 (`ADLA3` Qwen3 only), Huawei Ascend 310B (`vllm-ascend` `unplanned yet`), MediaTek MT8875/8883/8893 (dense Qwen3 only on IoT AI Hub), RV1106, SigmaStar SSU9361. |
-| `nda_unverified` | Pre-silicon `Roadmap` or closed-NDA chips with zero public `Qwen3.5` SDK/runtime evidence. | `rk3668`, `rk3688`, `rk1860`, `cix_p2`, `guangyu_wd1`, `amicro_am810x`, `amicro_am710x`, `sigmastar_ssu9588`, `unisoc_n02`. |
+| `cpu_gpu_only` | Capable of running `Qwen3.5` on CPU/GPU (`>= 1 GB` RAM via `llama.cpp` / `MNN` / `OpenVINO`), while having either no NPU or a CV/audio/fixed-shape NPU/BPU that does not decode LLMs. | CIX P1, D-Robotics RDK X5 (`hobot_llamacpp`), Raspberry Pi 4/5, Intel N100, RK3566/3568/3399/3326, Allwinner A527/MR536/T736/A733, Amlogic S928X/A311D2, UNISOC UIS7885, MediaTek Genio 700/1200. |
+| `unsupported` | Either (a) a dedicated LLM/NPU accelerator/coprocessor stack supporting dense `Qwen2.5`/`Qwen3` that explicitly lacks `Qwen3.5` (`GatedDeltaNet`) NPU support as of `2026-12`, or (b) an ultra-constrained MCU/IPC chip (`< 1 GB` RAM or Cortex-A7 vision-only) that cannot fit/run `Qwen3.5`. | D-Robotics RDK S100/S100P (`OELLM 1.0`), Hailo-10H (`MODELS.rst` Qwen3 only), Axera AX630C, Amlogic A311Y3 (`ADLA3` Qwen3 only), Huawei Ascend 310B (`vllm-ascend` `unplanned yet`), MediaTek MT8875/8883/8893 (dense Qwen3 only on IoT AI Hub), RK3506 (`256 MB` RAM), RV1106, SigmaStar SSU9361. |
+| `nda_unverified` | Pre-silicon `Roadmap` or closed-NDA chips (`source: "nda_vendor_briefing"`) with zero public `Qwen3.5` SDK/runtime evidence. **Invariant**: no chip with `source: "public_vendor_spec"` may use `nda_unverified`. | `rk3668`, `rk3688`, `rk1860`, `cix_p2`, `guangyu_wd1`, `amicro_am810x`, `amicro_am710x`, `sigmastar_ssu9588`, `unisoc_n02`. |
 
 ---
 
@@ -176,23 +176,38 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 | `chip_id` | `string` | Yes | Foreign key into `db/chips.json` (`82` canonical IDs). |
 | `model_id` | `string` | Yes | Foreign key into `db/models.json` (`15` canonical IDs). |
 | `model_reported` | `string` | Yes | Exact checkpoint name benchmarked (e.g., `Qwen3.5-4B (MXFP4 + MTP)`). |
-| `verification_tier` | `string` (enum) | Yes | `lab_verified` \| `vendor_reported` \| `vendor_repo` \| `community_verified` \| `community_pr` \| `community_repo`. |
+| `verification_tier` | `string` (enum) | Yes | One of the 6 verified tiers (`lab_verified`, `vendor_reported`, `vendor_repo`, `community_verified`, `community_pr`, `community_repo`) — see §4.3 below (`sim_baseline` is reserved for unverified Roofline entries). |
+| `chip_count` | `int` | No | Optional positive integer (`>= 1`, default `1`) for multi-chip cascade runs (e.g., `5` for `5x RK1828` running `qwen35_35b_a3b`). In `arena.py` & `web/arena.html`, `chip_count > 1` scales effective system price (`price_usd * chip_count`), power (`power_w` or `tdp_w * chip_count`), and memory capacity (`ram_gb_default * chip_count`), and excludes multi-chip cascades from the single-chip Pareto frontier. |
 | `engine` | `string` | Yes | Runtime/backend string (explicitly note CPU fallback or multi-card cascade, e.g., `5x RK1828`, `GENIEX_LLAMACPP q4_0`). |
 | `quant` | `string` | Yes | Exact quantization & KV format (e.g., `W4A16_G32 + INT4 KV`, `Q4_0`, `MXFP4`). |
 | `techniques` | `string[]` | Yes | List of acceleration techniques (e.g., `["MTP-4", "Zero-Replay Tap"]`). |
-| `decode_tps` | `float` | Yes | Positive steady-state decode tokens/sec (`> 0`). Never substitute prompt prefill tok/s! |
+| `decode_tps` | `float` | Yes | Positive steady-state decode tokens/sec (`> 0`). Use honest multi-prompt mean where measured (place single-prompt peaks in `decode_tps_range` / `notes`); never substitute prompt prefill tok/s! |
 | `decode_tps_range` | `[float, float]` | No | Min–max range across prompt categories where measured. |
-| `ttft_ms` | `float \| null` | No | Time-to-first-token in milliseconds. |
+| `ttft_ms` | `float \| null` | No | Time-to-first-token in milliseconds (set `null` or omit when not measured under the same protocol as `decode_tps`). |
 | `rss_mb` | `float \| null` | No | Peak resident memory / CMM footprint (MB). |
-| `power_w` | `float \| null` | No | Measured power draw during decode (W). |
-| `parity` | `string` | Yes | Exact parity / accuracy check (e.g., `GSM8K 92.04% vs 93.63% FP32`, `18/18 Bit-Exact`). |
-| `author` | `string` | Yes | Lab, vendor, or contributor handle. |
-| `repro_cmd` | `string` | Yes | Reproducible CLI invocation or SDK steps. |
-| `code_url` | `string` | **Yes (non-empty)** | Primary `https://...` reference URL (backward-compatible primary link; **empty strings are forbidden in v2.0**). |
-| `links` | `LinkRef[]` | **Yes (non-empty)** | One or more live-verified `LinkRef` objects (include ModelScope, HuggingFace, GitHub, and official benchmark links whenever available). |
-| `bench_protocol` | `BenchProtocol` | No | Structured measurement protocol: `{"prompt_tokens": int, "gen_tokens": int, "ctx_len": int, "batch_size": int, "speculative": bool}`. |
+| `power_w` | `float \| null` | No | Measured total system/card power draw during decode (W; reflect aggregate power when `chip_count > 1`). |
+| `parity` | `string` | **Yes (non-empty)** | Exact parity / accuracy check (e.g., `GSM8K 92.04% vs 93.63% FP32`, `18/18 Bit-Exact`). |
+| `author` | `string` | Yes | Lab, vendor, or contributor handle (label NDA briefings explicitly, e.g., `CIX (NDA Vendor Briefing)`). |
+| `repro_cmd` | `string` | **Yes (non-empty)** | Reproducible CLI invocation or SDK steps (note `sim.py` baseline command uses `python3 sim.py run --chip <id> --model <id>`). |
+| `code_url` | `string` | **Yes (non-empty)** | Primary `https://...` reference URL (backward-compatible primary link; **empty strings and non-`https://` schemes are forbidden in v2.0**). |
+| `links` | `LinkRef[]` | **Yes (non-empty)** | One or more live-verified `https://` `LinkRef` objects (include ModelScope, HuggingFace, GitHub, and official benchmark links whenever available). |
+| `bench_protocol` | `BenchProtocol` | No | Structured measurement protocol (`prompt_tokens`, `gen_tokens`, `ctx_len`, `batch_size`, `speculative`). **Strict honesty rule**: *Only record measured values explicitly stated in the primary source; omit unmeasured fields — never stamp boilerplate defaults (such as `128/128/4096`).* |
 | `date` | `string` | Yes | ISO date `YYYY-MM-DD`. |
 | `notes` | `string` | Yes | Hardware revision, OS/SDK version, governor settings, and caveats. |
+
+### 4.3 `verification_tier` Priority, Labels & Elo CI Semantics
+
+All 6 verified submission tiers (plus `sim_baseline`) are wired identically across `arena.py` and `web/arena.html`, and the 6 per-tier counts in `/api/arena/overview` sum **exactly** to `total_submissions`:
+
+| `verification_tier` | Priority | UI Label | Elo Base CI | Meaning |
+| :--- | :---: | :--- | :---: | :--- |
+| `lab_verified` | `4` | `实机实测` | Tightest (`14`) | Directly measured in-house on physical hardware with full logs & parity audit. |
+| `vendor_reported` | `3` | `厂商/Wiki实测` | Tight (`19`) | First-party benchmark published in official vendor docs, release notes, or benchmark tables. |
+| `vendor_repo` | `3` | `厂商仓库基准` | Tight (`19`) | Official vendor model repository / README measurement (ModelScope, HuggingFace, GitHub). |
+| `community_verified` | `2` | `社区复现验证` | Moderate (`21`) | Independently reproduced community benchmark with public methodology & logs. |
+| `community_pr` | `1` | `社区提交` | Standard (`22`) | Developer-submitted PR / Web UI benchmark passing physics & link checks. |
+| `community_repo` | `1` | `社区仓库基准` | Standard (`22`) | Public third-party community repository benchmark (e.g., open-source SBC benchmark repos). |
+| `sim_baseline` | `0` | `Roofline理论基线` | Widest (`32`) | Analytical roofline estimate from `sim.py` (no hardware submission yet). |
 
 ---
 
@@ -209,7 +224,7 @@ Before merging any update to `db/chips.json`, `db/models.json`, or `db/arena_sub
    ```bash
    python3 -m unittest discover -s tests -v
    ```
-   Verifies canonical counts (`82` chips × `15` models = `1,230` cells), zero duplicate IDs, zero dangling FKs, 100% non-empty `code_url` + valid `links[]` (`VALID_LINK_KINDS`, `https://`), `usage.qwen35_npu_status` enum validity, MoE OOM physics, and URL/prefill regression guards.
+   Verifies canonical counts (`82` chips × `15` models = `1,230` cells), `82/82` chip `usage` coverage, zero duplicate IDs, zero dangling FKs, 100% non-empty `parity`/`repro_cmd`/`code_url` + valid `https://` `links[]`, 6-tier overview sum == `total_submissions`, zero `public_vendor_spec` + `nda_unverified` mismatches, MoE OOM & multi-chip `chip_count` physics, and URL/prefill regression guards.
 3. **Static Bundle Rebuild**:
    ```bash
    python3 build_pages.py

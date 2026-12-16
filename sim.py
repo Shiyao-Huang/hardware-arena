@@ -105,11 +105,14 @@ def model_footprint(model: Dict[str, Any], kv_len: Optional[int] = None) -> Dict
         full_attn_params = d * (2 * nh * hd + 2 * nkv * hd) + (nh * hd) * d
         # GatedDeltaNet layers: in_proj_qkv + in_proj_z + in_proj_a/b + conv1d + out_proj
         lin_attn_params = d * (conv_dim + v_total + 2 * nv) + conv_dim * conv_k + v_total * d
+        vis_params = float(model.get("vision_enc_params_m", 0.0)) * 1e6
         active_params = L_full * full_attn_params + L_lin * lin_attn_params + L * mlp_params
-        total_params = active_params
+        total_params = active_params + vis_params
 
+        # Text decode reads active_params only; stored RAM includes VLM vision encoder / MTP (W8)
         weights_bytes = active_params * bpw
-        total_weights_bytes = weights_bytes
+        vis_bytes = vis_params * bytes_per_weight(8, model.get("group_size", 64))
+        total_weights_bytes = weights_bytes + vis_bytes
         embed_bytes = vocab * d * bpw
         head_q4_bytes = embed_bytes
         head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw
@@ -298,11 +301,17 @@ def simulate_strategies(
 
     L = model["n_layers"]
     ff = model["ff_dim"]
-    if model.get("architecture") == "sparse_moe_hybrid":
+    arch = model.get("architecture", "dense_gqa")
+    if arch == "sparse_moe_hybrid":
         eff_ff = (
             int(model.get("num_experts_per_tok", 8)) * int(model.get("moe_intermediate_size", ff))
             + int(model.get("shared_expert_intermediate_size", ff))
         )
+    elif arch == "multimodal_ple" and model.get("use_double_wide_mlp", False):
+        ple_cfg = model.get("ple_config") or {}
+        n_double = int(model.get("num_kv_shared_layers", ple_cfg.get("num_kv_shared_layers", 0)))
+        n_regular = max(0, L - n_double)
+        eff_ff = (n_regular * ff + n_double * 2 * ff) / max(L, 1)
     else:
         eff_ff = ff
     nh = model["n_heads"]
@@ -340,7 +349,7 @@ def simulate_strategies(
         upper_tokens: Optional[float] = None,
     ) -> Dict[str, Any]:
         use_bw = accel_bw if use_accel else bw_eff
-        peak_comp = (comp["accel_tops"] * 500.0) if use_accel else comp["int8_gmac_s"]
+        peak_comp = max(comp["accel_tops"] * 500.0, comp["int8_gmac_s"]) if use_accel else comp["int8_gmac_s"]
         if key == "naive_fp32_dequant":
             peak_comp = comp["fp32_gflop_s"]
 
@@ -442,7 +451,7 @@ def simulate_strategies(
         ),
     ]
 
-    if comp["accel_tops"] >= 4.0:
+    if comp["accel_tops"] >= 4.0 or accel_bw > bw_eff * 1.1:
         is_gpu_like = chip.get("gpu_tflops_fp16", 0.0) >= 4.0
         accel_oh = 0.25 if is_gpu_like else (0.7 + 0.2 * (L / 28.0))
         strategies.append(
@@ -463,7 +472,10 @@ def simulate_strategies(
     # Prefill & optional Audio Encoder estimate
     ptoks = prefill_tokens if prefill_tokens is not None else model.get("default_prefill_tokens", 32)
     prefill_mac = gmac_1tok * ptoks
-    prefill_mem_ms = (fp["weights_mb"] * math.ceil(ptoks / 4.0)) / max(bw_eff * 0.72, 1e-6)
+    prefill_weight_mb = fp["weights_mb"] * math.ceil(ptoks / 4.0)
+    if arch == "sparse_moe_hybrid":
+        prefill_weight_mb = min(fp["total_weights_mb"], prefill_weight_mb)
+    prefill_mem_ms = prefill_weight_mb / max(bw_eff * 0.72, 1e-6)
     prefill_cmp_ms = (prefill_mac / max(comp["int8_gmac_s"] * (m4_cmp_util * 0.58), 1e-6)) * 1000.0
     prefill_ms = max(prefill_mem_ms, prefill_cmp_ms) + ptoks * (t_swiglu_mt_ms * 0.8) + 2.0 * t_sync_ms
 
@@ -472,6 +484,9 @@ def simulate_strategies(
         a_mem = model.get("audio_enc_mb", 67.0) / max(bw_eff * 0.65, 1e-6)
         a_cmp = (model["audio_enc_gmac"] / max(comp["int8_gmac_s"] * 0.38, 1e-6)) * 1000.0
         audio_enc_ms = max(a_mem, a_cmp)
+
+    accel_strat = next((s for s in strategies if s["key"] == "accel_npu_gpu"), None)
+    accel_upper_tps = accel_strat["tps_upper"] if accel_strat else strategies[2]["tps_upper"]
 
     return {
         "chip": chip["id"],
@@ -484,6 +499,7 @@ def simulate_strategies(
         "bw_eff_gbs": bw_eff,
         "bw_measured": bool(chip.get("bw_measured", False)),
         "int8_gmac_s": round(comp["int8_gmac_s"], 1),
+        "accel_upper_tps": accel_upper_tps,
         "prefill_tokens": ptoks,
         "prefill_ms": round(prefill_ms, 1),
         "audio_enc_ms": round(audio_enc_ms, 1),

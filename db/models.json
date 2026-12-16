@@ -384,6 +384,7 @@
       "linear_key_head_dim": 128,
       "linear_value_head_dim": 128,
       "linear_conv_kernel_dim": 4,
+      "vision_enc_params_m": 121.1,
       "vocab_size": 248320,
       "tied_embeddings": true,
       "weight_bits": 4,
@@ -393,7 +394,7 @@
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
       "default_kv_len": 256,
-      "notes": "Hybrid 3:1 GatedDeltaNet (18L linear_attn + 6L full_attn, head_dim=256, attn_output_gate=true); ~0.50B backbone + 0.25B tied emb (248320 vocab; 0.87B incl. vision encoder).",
+      "notes": "Hybrid 3:1 GatedDeltaNet (18L linear_attn + 6L full_attn, head_dim=256, attn_output_gate=true); ~0.50B backbone + 0.25B tied emb + 121.1M vision/MTP (0.87B total BF16 safetensors).",
       "links": [
         {
           "kind": "modelscope",
@@ -431,6 +432,7 @@
       "linear_key_head_dim": 128,
       "linear_value_head_dim": 128,
       "linear_conv_kernel_dim": 4,
+      "vision_enc_params_m": 392.4,
       "vocab_size": 248320,
       "tied_embeddings": true,
       "weight_bits": 4,
@@ -440,7 +442,7 @@
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
       "default_kv_len": 256,
-      "notes": "Hybrid 3:1 GatedDeltaNet (18L linear_attn + 6L full_attn, head_dim=256, attn_output_gate=true); fixed ~18.8 MiB DeltaNet state + 6L KV cache; ~1.37B backbone + 0.51B tied emb (2.27B incl. vision encoder).",
+      "notes": "Hybrid 3:1 GatedDeltaNet (18L linear_attn + 6L full_attn, head_dim=256, attn_output_gate=true); fixed ~18.8 MiB DeltaNet state + 6L KV cache; ~1.37B backbone + 0.51B tied emb + 392.4M vision/MTP (2.27B total BF16 safetensors).",
       "links": [
         {
           "kind": "modelscope",
@@ -478,6 +480,7 @@
       "linear_key_head_dim": 128,
       "linear_value_head_dim": 128,
       "linear_conv_kernel_dim": 4,
+      "vision_enc_params_m": 454.3,
       "vocab_size": 248320,
       "tied_embeddings": true,
       "weight_bits": 4,
@@ -487,7 +490,7 @@
       "audio_enc_mb": 0.0,
       "default_prefill_tokens": 64,
       "default_kv_len": 256,
-      "notes": "Hybrid 3:1 GatedDeltaNet (24L linear_attn + 8L full_attn, 16k/32v linear heads, head_dim=256, attn_output_gate=true); ~3.57B backbone + 0.64B tied emb (4.66B incl. vision encoder).",
+      "notes": "Hybrid 3:1 GatedDeltaNet (24L linear_attn + 8L full_attn, 16k/32v linear heads, head_dim=256, attn_output_gate=true); ~3.57B backbone + 0.64B tied emb + 454.3M vision/MTP (4.66B total BF16 safetensors).",
       "links": [
         {
           "kind": "modelscope",
