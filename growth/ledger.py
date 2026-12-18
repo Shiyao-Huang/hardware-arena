@@ -13,6 +13,7 @@ import json
 import pathlib
 import re
 import sqlite3
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -24,6 +25,10 @@ DEFAULT_DB = GROWTH_DIR / "xchips_growth.db"
 
 sys.path.insert(0, str(ROOT))
 import arena  # noqa: E402
+
+GITHUB_PR_RE = re.compile(
+    r"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/pull/(\d+)(?:[/?#].*)?$"
+)
 
 SOCIAL_AND_NOISE_DOMAINS = {
     "dev.to", "github.com", "gist.github.com", "raw.githubusercontent.com",
@@ -458,6 +463,202 @@ def cmd_mark_success(args):
     print(json.dumps({"success_target_id": t["id"], "domain": t["target_domain"], "listed_status": args.listed_status}, ensure_ascii=False))
 
 
+def _gh_get_pr(owner: str, repo: str, pr_num: str) -> dict:
+    proc = subprocess.run(
+        ["gh", "api", f"/repos/{owner}/{repo}/pulls/{pr_num}"],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        check=False,
+    )
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or f"gh api exited {proc.returncode}").strip()
+        raise RuntimeError(detail)
+    data = json.loads(proc.stdout)
+    if not isinstance(data, dict):
+        raise RuntimeError(f"Unexpected gh api payload type: {type(data).__name__}")
+    return data
+
+
+def cmd_check_prs(args):
+    db_path = pathlib.Path(args.db)
+    if not db_path.exists():
+        print(json.dumps({"error": f"DB not found: {db_path}. Run `init` first."}))
+        sys.exit(1)
+    conn = _connect(db_path)
+    rows = conn.execute(
+        """SELECT id, target_id, target_domain, source_site, submit_entry_url
+           FROM referrer_success
+           WHERE submit_method = 'github_pr' AND listed_status = 'pending_review'
+           ORDER BY id ASC"""
+    ).fetchall()
+
+    checked = 0
+    merged_now = []
+    rejected_now = []
+    still_open = []
+    errors = []
+
+    for row in rows:
+        entry_url = (row["submit_entry_url"] or "").strip()
+        m = GITHUB_PR_RE.match(entry_url)
+        if not m:
+            continue
+        owner, repo, pr_num = m.group(1), m.group(2), m.group(3)
+        checked += 1
+        now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+        try:
+            pr = _gh_get_pr(owner, repo, pr_num)
+            merged_at = pr.get("merged_at")
+            state = str(pr.get("state") or "").lower()
+            html_url = str(pr.get("html_url") or entry_url)
+            if merged_at:
+                conn.execute(
+                    """UPDATE referrer_success
+                       SET listed_status='listed', listed_url=?, listed_verified_at=?, updated_at=CURRENT_TIMESTAMP
+                       WHERE id=?""",
+                    (html_url, now, row["id"]),
+                )
+                merged_now.append({
+                    "id": row["id"],
+                    "target_domain": row["target_domain"],
+                    "repo": f"{owner}/{repo}",
+                    "pr": int(pr_num),
+                    "url": html_url,
+                    "merged_at": merged_at,
+                    "listed_status": "listed",
+                })
+            elif state == "closed":
+                conn.execute(
+                    """UPDATE referrer_success
+                       SET listed_status='rejected', listed_verified_at=?, updated_at=CURRENT_TIMESTAMP
+                       WHERE id=?""",
+                    (now, row["id"]),
+                )
+                rejected_now.append({
+                    "id": row["id"],
+                    "target_domain": row["target_domain"],
+                    "repo": f"{owner}/{repo}",
+                    "pr": int(pr_num),
+                    "url": html_url,
+                    "state": "closed",
+                    "listed_status": "rejected",
+                })
+            else:
+                conn.execute(
+                    """UPDATE referrer_success
+                       SET listed_verified_at=?, updated_at=CURRENT_TIMESTAMP
+                       WHERE id=?""",
+                    (now, row["id"]),
+                )
+                still_open.append({
+                    "id": row["id"],
+                    "target_domain": row["target_domain"],
+                    "repo": f"{owner}/{repo}",
+                    "pr": int(pr_num),
+                    "url": html_url,
+                    "state": state or "open",
+                    "listed_status": "pending_review",
+                })
+        except (subprocess.SubprocessError, OSError, RuntimeError, ValueError) as exc:
+            errors.append({
+                "id": row["id"],
+                "target_domain": row["target_domain"],
+                "repo": f"{owner}/{repo}",
+                "pr": int(pr_num),
+                "url": entry_url,
+                "error": str(exc),
+            })
+
+    conn.commit()
+    conn.close()
+    print(json.dumps({
+        "checked": checked,
+        "merged_now": merged_now,
+        "rejected_now": rejected_now,
+        "still_open": still_open,
+        "errors": errors,
+    }, ensure_ascii=False, indent=2))
+
+
+def cmd_export_handoff(args):
+    db_path = pathlib.Path(args.db)
+    if not db_path.exists():
+        print(json.dumps({"error": f"DB not found: {db_path}. Run `init` first."}))
+        sys.exit(1)
+    conn = _connect(db_path)
+    probes = conn.execute(
+        """SELECT id, target_id, target_domain, link_page_url, skip_reason, probe_mode,
+                  submit_links, has_form, has_mailto, recheck_count, recheck_notes, probed_at
+           FROM referrer_probes
+           ORDER BY probe_mode ASC, target_domain ASC, id ASC"""
+    ).fetchall()
+    pending = conn.execute(
+        """SELECT id, target_domain, source_site, link_page_url, anchor_text,
+                  link_type, channel_type, priority, notes
+           FROM referrer_targets
+           WHERE status = 'pending'
+           ORDER BY priority ASC, id ASC"""
+    ).fetchall()
+    conn.close()
+
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    lines = [
+        "# XChips Growth Handoff Checklist",
+        "",
+        f"_Source: `{db_path}` · Generated: {now}_",
+        "",
+        f"## Manual Handoff Items (`referrer_probes`: {len(probes)})",
+        "",
+    ]
+
+    if not probes:
+        lines.append("_No manual handoff items._")
+        lines.append("")
+    else:
+        for p in probes:
+            mode = p["probe_mode"] or "manual_only"
+            url = p["link_page_url"] or ""
+            tid = f", target `#{p['target_id']}`" if p["target_id"] is not None else ""
+            lines.append(f"- [ ] **{p['target_domain']}** (`{mode}`{tid}) — {url}")
+            if p["skip_reason"]:
+                lines.append(f"  - Reason: {p['skip_reason']}")
+            signals = [
+                f"form={'yes' if p['has_form'] else 'no'}",
+                f"mailto={'yes' if p['has_mailto'] else 'no'}",
+            ]
+            if p["submit_links"]:
+                signals.append(f"submit_links={p['submit_links']}")
+            lines.append(f"  - Signals: {', '.join(signals)}")
+            if p["recheck_notes"]:
+                lines.append(f"  - Notes: {p['recheck_notes']}")
+        lines.append("")
+
+    lines.append(f"## Pending Targets (`referrer_targets`: {len(pending)})")
+    lines.append("")
+    if not pending:
+        lines.append("_No pending targets._")
+    else:
+        grouped = {}
+        for t in pending:
+            grouped.setdefault(t["priority"], []).append(t)
+        for prio in sorted(grouped):
+            items = grouped[prio]
+            lines.append(f"### Priority {prio} ({len(items)})")
+            lines.append("")
+            for t in items:
+                meta = [x for x in (t["channel_type"], t["source_site"], f"id #{t['id']}") if x]
+                url = t["link_page_url"] or ""
+                lines.append(f"- [ ] **{t['target_domain']}** ({' · '.join(meta)}) — {url}")
+                if t["anchor_text"]:
+                    lines.append(f"  - Anchor: {t['anchor_text']}")
+                if t["notes"]:
+                    lines.append(f"  - Notes: {t['notes']}")
+            lines.append("")
+
+    print("\n".join(lines).rstrip())
+
+
 def main():
     ap = argparse.ArgumentParser(description="XChips Growth Coordinator 6-Table SQLite Ledger")
     ap.add_argument("--db", default=str(DEFAULT_DB), help="Path to SQLite DB (default: growth/xchips_growth.db)")
@@ -505,6 +706,9 @@ def main():
     p_ok.add_argument("--evidence-path", default="")
     p_ok.add_argument("--notes", default="")
 
+    sub.add_parser("check-prs")
+    sub.add_parser("export-handoff")
+
     args = ap.parse_args()
     {
         "init": cmd_init,
@@ -516,6 +720,8 @@ def main():
         "claim": cmd_claim,
         "mark-probe": cmd_mark_probe,
         "mark-success": cmd_mark_success,
+        "check-prs": cmd_check_prs,
+        "export-handoff": cmd_export_handoff,
     }[args.cmd](args)
 
 

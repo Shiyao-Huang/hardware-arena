@@ -641,6 +641,239 @@ class TestHardwareArena(unittest.TestCase):
         for u in urls:
             self.assertTrue(u.startswith("https://xchips.org/"), f"Unexpected sitemap URL: {u}")
 
+    def test_growth_ledger_schema_and_state_machine(self):
+        import argparse
+        import contextlib
+        import importlib.util
+        import io
+        import sqlite3
+        from unittest import mock
+
+        spec = importlib.util.spec_from_file_location("growth_ledger", ROOT / "growth" / "ledger.py")
+        self.assertIsNotNone(spec)
+        ledger = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ledger)
+
+        # _is_social_or_noise rejects .example/.test reserved TLDs and social giants
+        for bad_domain in (
+            "",
+            "foo.example",
+            "sandbox.test",
+            "sub.demo.test",
+            "local.invalid",
+            "dev.local",
+            "app.localhost",
+            "github.com",
+            "gist.github.com",
+            "x.com",
+            "twitter.com",
+            "reddit.com",
+            "www.reddit.com",
+            "sub.medium.com",
+            "youtube.com",
+            "linkedin.com",
+            "xchips.org",
+            "docs.mytool.io",
+            "cdn.mytool.io",
+        ):
+            self.assertTrue(ledger._is_social_or_noise(bad_domain), f"Expected noise/social reject for {bad_domain!r}")
+
+        for good_domain in ("openalternative.co", "llmstxt.directory", "saashub.com", "edgebench.io"):
+            self.assertFalse(ledger._is_social_or_noise(good_domain), f"Unexpected reject for independent domain {good_domain!r}")
+
+        def _capture(fn, **kwargs):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                fn(argparse.Namespace(**kwargs))
+            return buf.getvalue()
+
+        with tempfile.TemporaryDirectory() as td:
+            db_path = pathlib.Path(td) / "xchips_growth_test.db"
+            self.assertNotEqual(db_path.resolve(), ledger.DEFAULT_DB.resolve())
+
+            # 1. init creates all 6 tables & 9 indexes
+            init_out = json.loads(_capture(ledger.cmd_init, db=str(db_path)))
+            self.assertEqual(init_out["table_count"], 6)
+            self.assertEqual(
+                set(init_out["tables"]),
+                {
+                    "ai_tool_sites",
+                    "devto_outbound_links",
+                    "referrer_targets",
+                    "referrer_success",
+                    "referrer_probes",
+                    "xchips_site_knowledge",
+                },
+            )
+            self.assertEqual(init_out["index_count"], 9)
+            self.assertEqual(len(set(init_out["indexes"])), 9)
+
+            # 2. seed-knowledge & seed-targets work cleanly and are idempotent
+            know_out = json.loads(_capture(ledger.cmd_seed_knowledge, db=str(db_path)))
+            self.assertGreaterEqual(know_out["upserted_knowledge_rows"], 15)
+            targ_out = json.loads(_capture(ledger.cmd_seed_targets, db=str(db_path)))
+            self.assertEqual(targ_out["inserted_targets"], len(ledger.CURATED_DAY0_TARGETS))
+            self.assertEqual(targ_out["total_pending"], len(ledger.CURATED_DAY0_TARGETS))
+            targ_out2 = json.loads(_capture(ledger.cmd_seed_targets, db=str(db_path)))
+            self.assertEqual(targ_out2["inserted_targets"], 0)
+
+            # 3. claim -> mark-probe and claim -> mark-success state transitions
+            claim_out = json.loads(_capture(ledger.cmd_claim, db=str(db_path), worker="unit-tester", limit=2))
+            self.assertEqual(len(claim_out["claimed"]), 2)
+            t1, t2 = claim_out["claimed"][0], claim_out["claimed"][1]
+
+            conn = sqlite3.connect(str(db_path))
+            conn.row_factory = sqlite3.Row
+            try:
+                for tid in (t1["id"], t2["id"]):
+                    row = conn.execute("SELECT status, claimed_by, attempts FROM referrer_targets WHERE id=?", (tid,)).fetchone()
+                    self.assertEqual(row["status"], "sending")
+                    self.assertEqual(row["claimed_by"], "unit-tester")
+                    self.assertEqual(row["attempts"], 1)
+            finally:
+                conn.close()
+
+            probe_out = json.loads(
+                _capture(
+                    ledger.cmd_mark_probe,
+                    db=str(db_path),
+                    target_id=t1["id"],
+                    reason="Login + CAPTCHA gate",
+                    mode="captcha",
+                    target_status="skipped",
+                    submit_links="https://example.org/submit",
+                    has_form=True,
+                    has_mailto=False,
+                    notes="Handoff to human",
+                )
+            )
+            self.assertEqual(probe_out["status"], "skipped")
+            self.assertEqual(probe_out["mode"], "captcha")
+
+            succ_out = json.loads(
+                _capture(
+                    ledger.cmd_mark_success,
+                    db=str(db_path),
+                    target_id=t2["id"],
+                    worker="unit-tester",
+                    entry_url="https://github.com/acme/awesome-edge-ai/pull/101",
+                    method="github_pr",
+                    listed_status="pending_review",
+                    listed_url="",
+                    evidence_path="",
+                    notes="Submitted PR #101",
+                )
+            )
+            self.assertEqual(succ_out["listed_status"], "pending_review")
+
+            # Verify DB state after probe + success transitions, and add 3 more PR rows to test check-prs
+            conn = sqlite3.connect(str(db_path))
+            conn.row_factory = sqlite3.Row
+            try:
+                r1 = conn.execute("SELECT status, last_error FROM referrer_targets WHERE id=?", (t1["id"],)).fetchone()
+                self.assertEqual(r1["status"], "skipped")
+                self.assertEqual(r1["last_error"], "Login + CAPTCHA gate")
+                p1 = conn.execute("SELECT probe_mode, has_form, has_mailto FROM referrer_probes WHERE target_id=?", (t1["id"],)).fetchone()
+                self.assertEqual(p1["probe_mode"], "captcha")
+                self.assertEqual(p1["has_form"], 1)
+                self.assertEqual(p1["has_mailto"], 0)
+
+                r2 = conn.execute("SELECT status FROM referrer_targets WHERE id=?", (t2["id"],)).fetchone()
+                self.assertEqual(r2["status"], "sent")
+                s2 = conn.execute(
+                    "SELECT submit_method, listed_status, submit_entry_url FROM referrer_success WHERE target_id=?",
+                    (t2["id"],),
+                ).fetchone()
+                self.assertEqual(s2["submit_method"], "github_pr")
+                self.assertEqual(s2["listed_status"], "pending_review")
+
+                # Add closed-rejected PR, still-open PR, failing-API PR, and non-PR issue URL
+                conn.executemany(
+                    """INSERT INTO referrer_success
+                       (target_domain, submit_entry_url, submit_method, listed_status, submitted_by)
+                       VALUES (?, ?, 'github_pr', 'pending_review', 'unit-tester')""",
+                    [
+                        ("github.com", "https://github.com/acme/awesome-local-llms/pull/102"),
+                        ("github.com", "https://github.com/acme/awesome-npu/pull/103"),
+                        ("github.com", "https://github.com/acme/awesome-broken/pull/104"),
+                        ("github.com", "https://github.com/acme/awesome-npu/issues/9"),
+                    ],
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+            # 4. check-prs transitions merged -> listed, closed/unmerged -> rejected, open -> pending_review, errors isolated
+            def _fake_gh_get_pr(owner, repo, pr_num):
+                if pr_num == "101":
+                    return {
+                        "state": "closed",
+                        "merged_at": "2026-12-19T02:00:00Z",
+                        "html_url": f"https://github.com/{owner}/{repo}/pull/101",
+                    }
+                if pr_num == "102":
+                    return {
+                        "state": "closed",
+                        "merged_at": None,
+                        "html_url": f"https://github.com/{owner}/{repo}/pull/102",
+                    }
+                if pr_num == "103":
+                    return {
+                        "state": "open",
+                        "merged_at": None,
+                        "html_url": f"https://github.com/{owner}/{repo}/pull/103",
+                    }
+                raise RuntimeError("HTTP 502 Bad Gateway")
+
+            with mock.patch.object(ledger, "_gh_get_pr", side_effect=_fake_gh_get_pr):
+                pr_out = json.loads(_capture(ledger.cmd_check_prs, db=str(db_path)))
+
+            self.assertEqual(pr_out["checked"], 4)
+            self.assertEqual(len(pr_out["merged_now"]), 1)
+            self.assertEqual(len(pr_out["rejected_now"]), 1)
+            self.assertEqual(len(pr_out["still_open"]), 1)
+            self.assertEqual(len(pr_out["errors"]), 1)
+            self.assertEqual(pr_out["merged_now"][0]["pr"], 101)
+            self.assertEqual(pr_out["rejected_now"][0]["pr"], 102)
+            self.assertEqual(pr_out["still_open"][0]["state"], "open")
+
+            conn = sqlite3.connect(str(db_path))
+            conn.row_factory = sqlite3.Row
+            try:
+                by_url = {
+                    r["submit_entry_url"]: dict(r)
+                    for r in conn.execute(
+                        "SELECT submit_entry_url, listed_status, listed_url, listed_verified_at FROM referrer_success"
+                    ).fetchall()
+                }
+                self.assertEqual(by_url["https://github.com/acme/awesome-edge-ai/pull/101"]["listed_status"], "listed")
+                self.assertEqual(
+                    by_url["https://github.com/acme/awesome-edge-ai/pull/101"]["listed_url"],
+                    "https://github.com/acme/awesome-edge-ai/pull/101",
+                )
+                self.assertTrue(by_url["https://github.com/acme/awesome-edge-ai/pull/101"]["listed_verified_at"])
+                self.assertEqual(by_url["https://github.com/acme/awesome-local-llms/pull/102"]["listed_status"], "rejected")
+                self.assertTrue(by_url["https://github.com/acme/awesome-local-llms/pull/102"]["listed_verified_at"])
+                self.assertEqual(by_url["https://github.com/acme/awesome-npu/pull/103"]["listed_status"], "pending_review")
+                self.assertTrue(by_url["https://github.com/acme/awesome-npu/pull/103"]["listed_verified_at"])
+                self.assertEqual(by_url["https://github.com/acme/awesome-broken/pull/104"]["listed_status"], "pending_review")
+                self.assertIsNone(by_url["https://github.com/acme/awesome-npu/issues/9"]["listed_verified_at"])
+            finally:
+                conn.close()
+
+            # 5. export-handoff prints clean Markdown checklist of probes & pending targets grouped by priority
+            md = _capture(ledger.cmd_export_handoff, db=str(db_path))
+            self.assertIn("# XChips Growth Handoff Checklist", md)
+            self.assertIn("referrer_probes`: 1", md)
+            self.assertIn("Login + CAPTCHA gate", md)
+            self.assertIn(f"referrer_targets`: {len(ledger.CURATED_DAY0_TARGETS) - 2}", md)
+            self.assertIn("### Priority 1", md)
+            self.assertIn("### Priority 2", md)
+            self.assertIn("### Priority 3", md)
+            self.assertIn("- [ ] **", md)
+            self.assertNotIn(f"id #{t1['id']})", md)
+            self.assertNotIn(f"id #{t2['id']})", md)
+
 
 if __name__ == "__main__":
     unittest.main()
