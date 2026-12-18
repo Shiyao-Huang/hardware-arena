@@ -2749,33 +2749,42 @@ function renderBentoPareto() {
     html += `<path d="${front.map((p, i) => `${i === 0 ? "M" : "L"}${sx(xVal(p)).toFixed(1)},${sy(p.decode_tps).toFixed(1)}`).join(" ")}" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5,3" opacity="0.85" />`;
   }
 
+  const dotBoxes = pts.map(p => ({ x: sx(xVal(p)) - 7, y: sy(p.decode_tps) - 7, w: 14, h: 14 }));
   pts.forEach((p, idx) => {
     const cx = sx(xVal(p)), cy = sy(p.decode_tps), isVer = p.verification_tier !== "sim_baseline", col = tierColorHex(p.verification_tier);
     html += `<circle class="bp-pt" data-idx="${idx}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isVer ? 6 : 4}" fill="${isVer ? col : "var(--surface)"}" stroke="${col}" stroke-width="1.8" style="cursor:pointer;" />`;
   });
 
-  // Label top Pareto & verified standouts without clutter
+  // Label up to 7 cleanest standout Pareto & verified chips with strict dot + label collision avoidance
   const placed = [];
   const overlaps = (a, b) => !(a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
   const labelCands = [...pts]
     .filter(p => p.is_pareto || p.verification_tier !== "sim_baseline")
-    .sort((a, b) => (b.is_pareto ? 1 : 0) - (a.is_pareto ? 1 : 0) || b.decode_tps - a.decode_tps)
-    .slice(0, 12);
-  labelCands.forEach(p => {
+    .sort((a, b) => (b.verification_tier !== "sim_baseline" ? 1 : 0) - (a.verification_tier !== "sim_baseline" ? 1 : 0) || (b.is_pareto ? 1 : 0) - (a.is_pareto ? 1 : 0) || b.decode_tps - a.decode_tps);
+  let labeled = 0;
+  for (const p of labelCands) {
+    if (labeled >= 7) break;
     const cx = sx(xVal(p)), cy = sy(p.decode_tps);
-    const lbl = trunc(_shortChipName(p.chip.name), 13);
-    const estW = lbl.length * 6.0 + 6, estH = 13;
+    const lbl = trunc(_shortChipName(p.chip.name).replace(/\s*\([^)]*\)/g, ""), 11);
+    const estW = lbl.length * 6.8 + 10, estH = 14;
     const boxes = [
-      { x: cx + 8, y: cy - 6, anchor: "start", tx: cx + 8, ty: cy + 3.5 },
-      { x: cx - 8 - estW, y: cy - 6, anchor: "end", tx: cx - 8, ty: cy + 3.5 },
-      { x: cx - estW / 2, y: cy - 18, anchor: "middle", tx: cx, ty: cy - 8 },
+      { x: cx + 9, y: cy - 7, anchor: "start", tx: cx + 9, ty: cy + 3.5 },
+      { x: cx - 9 - estW, y: cy - 7, anchor: "end", tx: cx - 9, ty: cy + 3.5 },
+      { x: cx - estW / 2, y: cy - 21, anchor: "middle", tx: cx, ty: cy - 10 },
+      { x: cx - estW / 2, y: cy + 9, anchor: "middle", tx: cx, ty: cy + 19 },
     ];
-    const ok = boxes.find(b => b.x >= pad.l && b.x + estW <= W - 4 && b.y >= pad.t - 4 && b.y + estH <= H - pad.b && !placed.some(q => overlaps({ x: b.x - 2, y: b.y - 1, w: estW + 4, h: estH + 2 }, q)));
+    const ok = boxes.find(b => {
+      const box = { x: b.x - 3, y: b.y - 2, w: estW + 6, h: estH + 4 };
+      return b.x >= pad.l + 2 && b.x + estW <= W - 6 && b.y >= pad.t - 2 && b.y + estH <= H - pad.b - 2
+        && !placed.some(q => overlaps(box, q))
+        && !dotBoxes.some((q, di) => pts[di] !== p && overlaps(box, q));
+    });
     if (ok) {
-      placed.push({ x: ok.x - 2, y: ok.y - 1, w: estW + 4, h: estH + 2 });
+      placed.push({ x: ok.x - 3, y: ok.y - 2, w: estW + 6, h: estH + 4 });
       html += `<text x="${ok.tx.toFixed(1)}" y="${ok.ty.toFixed(1)}" text-anchor="${ok.anchor}" font-size="10" font-weight="${p.is_pareto ? "700" : "600"}" fill="var(--ink)">${esc(lbl)}</text>`;
+      labeled++;
     }
-  });
+  }
   svg.innerHTML = html;
 
   const tip = document.getElementById("tooltip");
