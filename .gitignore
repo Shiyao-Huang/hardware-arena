@@ -3,3 +3,5 @@ __pycache__/
 .DS_Store
 *.log
 .arena_*.json
+growth/xchips_growth.db*
+growth/screenshots/
