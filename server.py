@@ -165,7 +165,7 @@ class ArenaHandler(BaseHTTPRequestHandler):
                 })
             return self._send_json(200, {"rows": rows, "mape_pct": round(sum(errs) / max(len(errs), 1), 2)})
 
-        if path in ("/favicon.svg", "/og-card.png", "/robots.txt", "/sitemap.xml", "/llms.txt") or path.startswith(("/chips/", "/models/", "/vs/", "/data/")):
+        if path in ("/favicon.svg", "/og-card.png", "/robots.txt", "/sitemap.xml", "/llms.txt") or path.startswith(("/chips/", "/models/", "/vs/", "/data/", "/zh/", "/ja/", "/ko/")):
             rel = path.lstrip("/")
             cand = (DOCS_DIR / rel).resolve()
             docs_root = DOCS_DIR.resolve()
@@ -175,6 +175,12 @@ class ArenaHandler(BaseHTTPRequestHandler):
                 if cand.is_file():
                     ctype = STATIC_MIME.get(cand.suffix.lower(), "application/octet-stream")
                     return self._send(200, ctype, cand.read_bytes())
+
+        if path in ("/zh", "/ja", "/ko"):
+            self.send_response(301)
+            self.send_header("Location", path + "/")
+            self.end_headers()
+            return
 
         return self._send_json(404, {"error": "not_found"})
 
@@ -208,17 +214,6 @@ class ArenaHandler(BaseHTTPRequestHandler):
                 winner=str(payload.get("winner", "")).strip(),
             )
             return self._send_json(code, res)
-
-        if path in ("/favicon.svg", "/og-card.png", "/robots.txt", "/sitemap.xml", "/llms.txt") or path.startswith(("/chips/", "/models/", "/vs/", "/data/")):
-            rel = path.lstrip("/")
-            cand = (DOCS_DIR / rel).resolve()
-            docs_root = DOCS_DIR.resolve()
-            if str(cand).startswith(str(docs_root) + "/") or cand == docs_root:
-                if cand.is_dir():
-                    cand = cand / "index.html"
-                if cand.is_file():
-                    ctype = STATIC_MIME.get(cand.suffix.lower(), "application/octet-stream")
-                    return self._send(200, ctype, cand.read_bytes())
 
         return self._send_json(404, {"error": "not_found"})
 

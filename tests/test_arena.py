@@ -568,11 +568,14 @@ class TestHardwareArena(unittest.TestCase):
             for spath, expected_ct in (
                 ("/robots.txt", "text/plain"),
                 ("/llms.txt", "text/plain"),
+                ("/zh/llms.txt", "text/plain"),
                 ("/sitemap.xml", "application/xml"),
                 ("/favicon.svg", "image/svg+xml"),
                 ("/chips/rk3588/", "text/html"),
-                ("/models/qwen35_2b/", "text/html"),
-                ("/vs/rk3588-vs-rk3576/", "text/html"),
+                ("/zh/", "text/html"),
+                ("/zh/chips/rk3588/", "text/html"),
+                ("/ja/models/qwen35_2b/", "text/html"),
+                ("/ko/vs/rk3588-vs-rk3576/", "text/html"),
             ):
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}{spath}", timeout=5) as r:
                     self.assertEqual(r.status, 200, f"Expected 200 for {spath}")
@@ -609,22 +612,30 @@ class TestHardwareArena(unittest.TestCase):
         self.assertTrue((docs_dir / "og-card.png").is_file())
         self.assertGreater((docs_dir / "og-card.png").stat().st_size, 10000)
 
-        # Programmatic pages: 82 chips + 15 models + all VS_PAIRS
+        # Programmatic pages across all 4 locales (en, zh, ja, ko) + hreflang
         chips, models, _ = arena.load_arena_db()
-        for c in chips:
-            p = docs_dir / "chips" / c["id"] / "index.html"
-            self.assertTrue(p.is_file(), f"Missing chip SEO page: {p}")
-        for m in models:
-            p = docs_dir / "models" / m["id"] / "index.html"
-            self.assertTrue(p.is_file(), f"Missing model SEO page: {p}")
-        for slug, _a, _b, _lbl in build_pages.VS_PAIRS:
-            p = docs_dir / "vs" / slug / "index.html"
-            self.assertTrue(p.is_file(), f"Missing vs SEO page: {p}")
+        self.assertTrue((docs_dir / "zh" / "llms.txt").is_file())
+        for lang in build_pages.LOCALES:
+            base = docs_dir if lang == "en" else (docs_dir / lang)
+            self.assertTrue((base / "index.html").is_file(), f"Missing localized app entry: {lang}")
+            app_html = (base / "index.html").read_text(encoding="utf-8")
+            self.assertIn('hreflang="zh-Hans"', app_html)
+            self.assertIn('hreflang="ja"', app_html)
+            self.assertIn('hreflang="ko"', app_html)
+            for c in chips:
+                p = base / "chips" / c["id"] / "index.html"
+                self.assertTrue(p.is_file(), f"Missing chip SEO page ({lang}): {p}")
+            for m in models:
+                p = base / "models" / m["id"] / "index.html"
+                self.assertTrue(p.is_file(), f"Missing model SEO page ({lang}): {p}")
+            for slug, _a, _b, _lbl in build_pages.VS_PAIRS:
+                p = base / "vs" / slug / "index.html"
+                self.assertTrue(p.is_file(), f"Missing vs SEO page ({lang}): {p}")
 
-        # Valid sitemap.xml with expected URL count
+        # Valid multilingual sitemap.xml with expected URL count & xhtml:link alternates
         tree = ET.parse(docs_dir / "sitemap.xml")
         urls = [u[0].text for u in tree.getroot().findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url")]
-        expected_urls = 5 + len(chips) + len(models) + len(build_pages.VS_PAIRS)
+        expected_urls = len(build_pages.LOCALES) * (4 + len(chips) + len(models) + len(build_pages.VS_PAIRS)) + 2
         self.assertEqual(len(urls), expected_urls)
         self.assertEqual(len(urls), len(set(urls)), "Duplicate URLs in sitemap.xml")
         for u in urls:

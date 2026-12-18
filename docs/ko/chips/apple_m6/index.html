@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Apple M6 LLM 벤치마크 — 실측 tok/s, Qwen3.5 NPU 지원 &amp; 스펙 | XChips</title>
+<meta name="description" content="Apple M6 (Apple) · 135.0 GB/s · 76.0 TOPS INT8 · $899 · Qwen3.5 NPU: NPU / GPU 네이티브 검증됨 · 4건 실측 레시피." />
+<meta name="keywords" content="Apple M6, Apple, LLM benchmark, tok/s, Qwen3.5 NPU, XChips" />
+<link rel="canonical" href="https://xchips.org/ko/chips/apple_m6/" />
+<link rel="alternate" hreflang="en" href="https://xchips.org/chips/apple_m6/" />
+<link rel="alternate" hreflang="zh-Hans" href="https://xchips.org/zh/chips/apple_m6/" />
+<link rel="alternate" hreflang="ja" href="https://xchips.org/ja/chips/apple_m6/" />
+<link rel="alternate" hreflang="ko" href="https://xchips.org/ko/chips/apple_m6/" />
+<link rel="alternate" hreflang="x-default" href="https://xchips.org/chips/apple_m6/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="XChips" />
+<meta property="og:url" content="https://xchips.org/ko/chips/apple_m6/" />
+<meta property="og:title" content="Apple M6 LLM 벤치마크 — 실측 tok/s, Qwen3.5 NPU 지원 &amp; 스펙 | XChips" />
+<meta property="og:description" content="Apple M6 (Apple) · 135.0 GB/s · 76.0 TOPS INT8 · $899 · Qwen3.5 NPU: NPU / GPU 네이티브 검증됨 · 4건 실측 레시피." />
+<meta property="og:image" content="https://xchips.org/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Apple M6 LLM 벤치마크 — 실측 tok/s, Qwen3.5 NPU 지원 &amp; 스펙 | XChips" />
+<meta name="twitter:description" content="Apple M6 (Apple) · 135.0 GB/s · 76.0 TOPS INT8 · $899 · Qwen3.5 NPU: NPU / GPU 네이티브 검증됨 · 4건 실측 레시피." />
+<meta name="twitter:image" content="https://xchips.org/og-card.png" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/ko/"}, {"@type": "ListItem", "position": 2, "name": "칩 (82)", "item": "https://xchips.org/ko/chips/"}, {"@type": "ListItem", "position": 3, "name": "Apple M6", "item": "https://xchips.org/ko/chips/apple_m6/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ko", "headline": "Apple M6 — 엣지 AI LLM 벤치마크 & 스펙", "description": "Apple M6 (Apple) · 135.0 GB/s · 76.0 TOPS INT8 · $899 · Qwen3.5 NPU: NPU / GPU 네이티브 검증됨 · 4건 실측 레시피.", "url": "https://xchips.org/ko/chips/apple_m6/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<style>
+:root {
+  --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
+  --ink:#111827; --ink2:#374151; --muted:#6b7280; --accent:#111827;
+  --green:#059669; --green-bg:#ecfdf5; --green-bd:#a7f3d0;
+  --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
+  --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
+  --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Hiragino Sans GB","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav a{color:var(--ink2)}
+.nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.lang-sw{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--subtle)}
+.lang-sw a{padding:3px 7px;border-radius:6px;font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none}
+.lang-sw a:hover{color:var(--ink);text-decoration:none}
+.lang-sw a.cur{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--subtle);text-decoration:none}
+.btn-dark{background:#111827;color:#fff;border-color:#111827}
+.btn-dark:hover{background:#1f2937;color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:20px;letter-spacing:-.015em;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+h3{font-size:15px;margin:18px 0 8px}
+.lead{color:var(--ink2);font-size:15px;max-width:860px;margin:0 0 18px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.pill-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.pill-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.pill-rose{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-bd)}
+.pill-gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin:16px 0 24px}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin:16px 0 24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.stat-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.stat-v{font-size:20px;font-weight:800;margin-top:4px;font-family:var(--mono)}
+.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--subtle);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.verified-row{background:#f0fdf4}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{font-weight:800;color:var(--green)}
+.oom{font-weight:700;color:var(--rose)}
+code,pre{font-family:var(--mono)}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
+.chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.gotchas{margin:8px 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
+.gotchas li{margin:4px 0}
+.badge-box{display:flex;flex-direction:column;gap:8px;background:var(--subtle);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/ko/"><span class="brand-mark">X</span><span>XChips</span></a>
+    <nav class="nav">
+      <a href="/ko/" class="">라이브 앱</a><a href="/ko/chips/" class="active">칩 (82)</a><a href="/ko/models/" class="">모델 (15)</a><a href="/ko/vs/" class="">직접 비교</a><a href="/llms.txt" class="">llms.txt</a>
+      <div class="lang-sw" aria-label="Language"><a href="/chips/apple_m6/" class="" hreflang="en">EN</a><a href="/zh/chips/apple_m6/" class="" hreflang="zh-Hans">中文</a><a href="/ja/chips/apple_m6/" class="" hreflang="ja">日本語</a><a href="/ko/chips/apple_m6/" class="cur" hreflang="ko">한국어</a></div>
+      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="crumb"><a href="/ko/">XChips</a> / <a href="/ko/chips/">칩 (82)</a> / <span>Apple M6</span></div>
+<h1>Apple M6 — 엣지 AI LLM 벤치마크 &amp; 스펙</h1>
+<p class="lead">First TSMC 2nm (N2) Apple Silicon: 10-12c CPU (2 Super + 3-4P + 5-6E), 10-12c GPU w/ upgraded Neural Accelerators, Dual 16-core Neural Engine, 153.6 GB/s (16 GB) / 170.7 GB/s (24-32 GB); Mac mini $899.</p>
+<div class="hero-actions">
+  <a class="btn btn-dark" href="/ko/?chip=apple_m6">라이브 앱에서 Apple M6 열기 →</a>
+  <span class="pill pill-green">NPU / GPU 네이티브 검증됨</span>
+  <span class="pill pill-green">4건 실측 레시피</span>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="stat-k">제조사 &amp; 공정</div><div class="stat-v" style="font-size:16px">Apple</div><div class="stat-s">2 nm · desktop_unified</div></div>
+  <div class="card"><div class="stat-k">유효 DRAM 대역폭</div><div class="stat-v">135.0 GB/s</div><div class="stat-s">피크 170.7 GB/s · LPDDR5X</div></div>
+  <div class="card"><div class="stat-k">메모리</div><div class="stat-v">24.0 GB</div><div class="stat-s">옵션: 16GB, 24GB, 32GB</div></div>
+  <div class="card"><div class="stat-k">NPU / GPU</div><div class="stat-v">76.0 TOPS</div><div class="stat-s">INT4: 76.0 TOPS · GPU 14.5 TF</div></div>
+  <div class="card"><div class="stat-k">TDP &amp; 참고가</div><div class="stat-v">$899</div><div class="stat-s">22.0 W TDP</div></div>
+</div>
+
+<h2>Apple M6 전체 15개 모델 LLM 속도표</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>모델</th><th>최고 Decode</th><th>Roofline 시뮬</th><th>ChipScore</th><th>tok/s/$</th><th>tok/s/W</th><th>검증 출처</th><th>상세</th></tr>
+    </thead>
+    <tbody><tr><td><a href="/ko/models/edge_v23_03b_dualffn/"><strong>Edge-v2.3 DualFFN 0.3B + 6L Audio Encoder</strong></a><div style="font-size:12px;color:var(--muted)">멀티모달 Omni / PLE</div></td><td class="num"><strong>701.5 tok/s</strong></td><td class="num">701.5 tok/s</td><td class="num">1750</td><td class="num">0.78</td><td class="num">31.89</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=edge_v23_03b_dualffn">자세히 →</a></td></tr><tr><td><a href="/ko/models/smollm2_360m/"><strong>SmolLM2-360M (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>608.9 tok/s</strong></td><td class="num">608.9 tok/s</td><td class="num">1750</td><td class="num">0.68</td><td class="num">27.68</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=smollm2_360m">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen25_05b/"><strong>Qwen2.5-0.5B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>539.1 tok/s</strong></td><td class="num">539.1 tok/s</td><td class="num">1750</td><td class="num">0.60</td><td class="num">24.50</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen25_05b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen3_06b/"><strong>Qwen3-0.6B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>405.0 tok/s</strong></td><td class="num">405.0 tok/s</td><td class="num">1750</td><td class="num">0.45</td><td class="num">18.41</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen3_06b">자세히 →</a></td></tr><tr><td><a href="/ko/models/llama32_1b/"><strong>Llama-3.2-1B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>206.6 tok/s</strong></td><td class="num">206.6 tok/s</td><td class="num">1653</td><td class="num">0.23</td><td class="num">9.39</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=llama32_1b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen25_15b/"><strong>Qwen2.5-1.5B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>157.4 tok/s</strong></td><td class="num">157.4 tok/s</td><td class="num">1597</td><td class="num">0.17</td><td class="num">7.16</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen25_15b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen3_17b/"><strong>Qwen3-1.7B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>138.3 tok/s</strong></td><td class="num">138.3 tok/s</td><td class="num">1570</td><td class="num">0.15</td><td class="num">6.29</td><td><span class="pill pill-gray">이론 시뮬레이션</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen3_17b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen25_3b/"><strong>Qwen2.5-3B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>76.5 tok/s</strong></td><td class="num">76.5 tok/s</td><td class="num">1446</td><td class="num">0.09</td><td class="num">3.48</td><td><span class="pill pill-gray">이론 시뮬레이션</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen25_3b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen25_7b/"><strong>Qwen2.5-7B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>32.9 tok/s</strong></td><td class="num">32.9 tok/s</td><td class="num">1269</td><td class="num">0.04</td><td class="num">1.50</td><td><span class="pill pill-gray">이론 시뮬레이션</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen25_7b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen35_08b/"><strong>Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">하이브리드 GatedDeltaNet + GQA</div></td><td class="num"><strong>358.0 tok/s</strong></td><td class="num">358.0 tok/s</td><td class="num">1750</td><td class="num">0.40</td><td class="num">16.27</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen35_08b">자세히 →</a></td></tr><tr class="verified-row"><td><a href="/ko/models/qwen35_2b/"><strong>Qwen3.5-2B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">하이브리드 GatedDeltaNet + GQA</div></td><td class="num"><strong>85.6 tok/s</strong></td><td class="num">143.1 tok/s</td><td class="num">1469</td><td class="num">0.10</td><td class="num">3.89</td><td><span class="pill pill-green">랩 실측</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen35_2b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen35_4b/"><strong>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">하이브리드 GatedDeltaNet + GQA</div></td><td class="num"><strong>57.6 tok/s</strong></td><td class="num">57.6 tok/s</td><td class="num">1386</td><td class="num">0.06</td><td class="num">2.62</td><td><span class="pill pill-gray">이론 시뮬레이션</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen35_4b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen3_4b/"><strong>Qwen3-4B (Q4_b64, Dense Baseline)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA 트랜스포머</div></td><td class="num"><strong>57.3 tok/s</strong></td><td class="num">57.3 tok/s</td><td class="num">1385</td><td class="num">0.06</td><td class="num">2.60</td><td><span class="pill pill-gray">이론 시뮬레이션</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen3_4b">자세히 →</a></td></tr><tr><td><a href="/ko/models/gemma4_e2b/"><strong>Gemma 4 E2B (Q4_b64, Multimodal PLE)</strong></a><div style="font-size:12px;color:var(--muted)">멀티모달 Omni / PLE</div></td><td class="num"><strong>110.2 tok/s</strong></td><td class="num">110.2 tok/s</td><td class="num">1522</td><td class="num">0.12</td><td class="num">5.01</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=gemma4_e2b">자세히 →</a></td></tr><tr><td><a href="/ko/models/qwen35_35b_a3b/"><strong>Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">희소 MoE + 하이브리드 어텐션</div></td><td class="num"><strong>81.9 tok/s</strong></td><td class="num">81.9 tok/s</td><td class="num">1460</td><td class="num">0.09</td><td class="num">3.72</td><td><span class="pill pill-gray">이론 시뮬레이션</span> <span class="pill pill-green">파레토 최적</span></td><td><a href="/ko/?chip=apple_m6&amp;model=qwen35_35b_a3b">자세히 →</a></td></tr></tbody>
+  </table>
+</div>
+
+<h2>검증된 실측 레시피 &amp; 재현 명령어 (4)</h2><div style="display:flex;flex-direction:column;gap:12px;"><div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><div><strong>qwen35_2b</strong> · MLX Zero-Replay DeltaNet Tap + MTP-3 (mtp4_v2) · <code>INT8_g64 + 16K 4-bit Shortlist MTP</code></div><div><span class="pill pill-green">랩 실측</span> <strong class="num" style="margin-left:6px">85.59 tok/s</strong></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;">제출자: NovOS Edge Lab (copizza5 Mac mini M6) · 정확도 검증: 18/18 (100%) Bit-Exact vs L=1 AR (replay_ms=0.0)</div><pre>python3 async-duplex-engine/mlx_mtp_speculative.py --model weights/qwen35-2b-v7a-fused-8bit --mtp weights/mtp4_v2 --k 2 --zero-replay</pre><p style="font-size:13px;color:var(--ink2);margin:6px 0 0;">Rung 4 (6-prompt mean champion) on copizza5 Apple M6 (mtp4_v2 + MTP-3 K=2 + Zero-Replay DeltaNet Tap, max_new=80): 85.59 tok/s mean (1.34x vs 63.96 AR, 1.47 tok/step, range 80.95-98.68 tok/s, replay_ms=0.0 ms), 18/18 100% bit-exact vs L=1 AR.</p><div class="link-row"><a class="chip-link" href="https://github.com/ml-explore/mlx-lm" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> ml-explore/mlx-lm ↗</a><a class="chip-link" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> Rush Engine Repo ↗</a><a class="chip-link" href="https://huggingface.co/swmt/Rush-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> Rush-2B Card ↗</a><a class="chip-link" href="https://huggingface.co/Qwen/Qwen3.5-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> Qwen/Qwen3.5-2B ↗</a><a class="chip-link" href="https://www.modelscope.cn/models/Qwen/Qwen3.5-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">MODELSCOPE</span> ModelScope Qwen3.5-2B ↗</a></div></div><div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><div><strong>qwen35_2b</strong> · MLX Zero-Replay DeltaNet Tap + MTP-4 (mtp4_v2) · <code>INT8_g64 + 16K 4-bit Shortlist MTP</code></div><div><span class="pill pill-green">랩 실측</span> <strong class="num" style="margin-left:6px">84.55 tok/s</strong></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;">제출자: NovOS Edge Lab (copizza5 Mac mini M6) · 정확도 검증: 18/18 (100%) Bit-Exact vs L=1 AR (replay_ms=0.0)</div><pre>python3 async-duplex-engine/mlx_mtp_speculative.py --model weights/qwen35-2b-v7a-fused-8bit --mtp weights/mtp4_v2 --k 3 --zero-replay</pre><p style="font-size:13px;color:var(--ink2);margin:6px 0 0;">Rung 3 on copizza5 Apple M6 (mtp4_v2 + MTP-4 K=3 + Zero-Replay DeltaNet Tap, max_new=80, replay_ms=0.0 ms, 6/6 bit-exact vs L=1 AR): mtp4_v2+MTP-4 6-prompt mean 84.55 tok/s (1.32x vs 63.96 AR, 1.50 tok/step), single-prompt peak 100.55 tok/s (en_coding, 1.57x); mtp4_v2+MTP-4 per-prompt min unpublished (prior mtp4_v1 min was 73.61).</p><div class="link-row"><a class="chip-link" href="https://github.com/ml-explore/mlx-lm" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> ml-explore/mlx-lm ↗</a><a class="chip-link" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> Rush Engine Repo ↗</a><a class="chip-link" href="https://huggingface.co/swmt/Rush-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> Rush-2B Card ↗</a><a class="chip-link" href="https://huggingface.co/Qwen/Qwen3.5-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> Qwen/Qwen3.5-2B ↗</a><a class="chip-link" href="https://www.modelscope.cn/models/Qwen/Qwen3.5-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">MODELSCOPE</span> ModelScope Qwen3.5-2B ↗</a></div></div><div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><div><strong>qwen35_2b</strong> · mlx-lm 0.32.2 (Fused 8-bit MLX Pure AR) · <code>INT8_g64 (Fused LoRA)</code></div><div><span class="pill pill-green">랩 실측</span> <strong class="num" style="margin-left:6px">63.89 tok/s</strong></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;">제출자: NovOS Edge Lab (copizza5 Mac mini M6) · 정확도 검증: Lab Verified Reference L=1 Greedy AR</div><pre>python3 async-duplex-engine/mlx_mtp_speculative.py --model weights/qwen35-2b-v7a-fused-8bit --mode ar</pre><p style="font-size:13px;color:var(--ink2);margin:6px 0 0;">Rung 2 on copizza5 Apple M6 (6-prompt OOD zh/en text AR mean, max_new=80): fusing 24/24 DeltaNet+Attn LoRA removes 100+ per-token kernel launches, lifting AR decode to 63.89 tok/s (separate speech probe hop4_fixed_probe.wav measures 65.64 tok/s and 31.75 ms TTFT).</p><div class="link-row"><a class="chip-link" href="https://github.com/ml-explore/mlx-lm" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> ml-explore/mlx-lm ↗</a><a class="chip-link" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> Rush Engine Repo ↗</a><a class="chip-link" href="https://huggingface.co/swmt/Rush-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> Rush-2B Card ↗</a><a class="chip-link" href="https://huggingface.co/Qwen/Qwen3.5-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> Qwen/Qwen3.5-2B ↗</a><a class="chip-link" href="https://www.modelscope.cn/models/Qwen/Qwen3.5-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">MODELSCOPE</span> ModelScope Qwen3.5-2B ↗</a></div></div><div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;"><div><strong>qwen35_2b</strong> · mlx-lm 0.32.2 (24/24 LoRA 8-bit MLX) · <code>INT8_g64 + 24/24 LoRA</code></div><div><span class="pill pill-green">랩 실측</span> <strong class="num" style="margin-left:6px">57.64 tok/s</strong></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:4px;">제출자: NovOS Edge Lab (copizza5 Mac mini M6) · 정확도 검증: Lab Verified P50/P95 (5 warmup + 10 runs)</div><pre>python3 async-duplex-engine/bench_m6_duplex.py --model weights/qwen35-2b-mlx-8bit --adapter local_weights/ckpts_v7_a_final</pre><p style="font-size:13px;color:var(--ink2);margin:6px 0 0;">Rung 1 baseline on copizza5 (Apple M6 12c GPU, 16GB, macOS 27.0, hop4_fixed_probe.wav 121-tok audio prompt, 25-27 gen tokens, 5 warmup + 10 runs): 57.64 tok/s P50 decode, TTFT 38.34 ms (4.27x faster than M4 at 163.53 ms), RSS 3.21 GB.</p><div class="link-row"><a class="chip-link" href="https://github.com/ml-explore/mlx-lm" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> ml-explore/mlx-lm ↗</a><a class="chip-link" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> Rush Engine Repo ↗</a><a class="chip-link" href="https://huggingface.co/swmt/Rush-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> Rush-2B Card ↗</a><a class="chip-link" href="https://huggingface.co/Qwen/Qwen3.5-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> Qwen/Qwen3.5-2B ↗</a><a class="chip-link" href="https://www.modelscope.cn/models/Qwen/Qwen3.5-2B" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">MODELSCOPE</span> ModelScope Qwen3.5-2B ↗</a></div></div></div>
+
+<h2>SDK, 런타임 &amp; 배포 가이드</h2>
+<div class="card">
+  <div><strong>SDK:</strong> Apple MLX (mlx-lm / mlx-vlm, Metal 4 NAX) + llama.cpp · <strong>지원 런타임:</strong> mlx-lm (Metal 4 GPU Neural Accelerators), mlx-vlm, llama.cpp (Metal), Ollama, CoreML</div>
+  <div style="font-size:13px;color:var(--muted);margin-top:4px;"><strong>OS:</strong> macOS 26.2+ (Apple Silicon) · <strong>양자화:</strong> MLX 4-bit (q4_g64) / 6-bit / 8-bit, MXFP4 / NVFP4, GGUF Q4_K_M / Q4_0, BF16 / FP16</div>
+  <div class="link-row"><a class="chip-link" href="https://github.com/ml-explore/mlx-lm" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> ml-explore/mlx-lm ↗</a><a class="chip-link" href="https://github.com/Neywa-Labs/mlx-vlm" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> Neywa-Labs/mlx-vlm ↗</a><a class="chip-link" href="https://huggingface.co/mlx-community" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> HF mlx-community ↗</a><a class="chip-link" href="https://www.modelscope.cn/organization/mlx-community" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">MODELSCOPE</span> ModelScope mlx-community ↗</a><a class="chip-link" href="https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">DOCS</span> Apple M6 Announcement ↗</a><a class="chip-link" href="https://machinelearning.apple.com/research/exploring-llms-mlx-m5" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">DOCS</span> Apple MLX Neural Accelerators (M5/M6) ↗</a></div>
+  <pre>pip install -U mlx-lm &amp;&amp; mlx_lm.generate --model mlx-community/Qwen3.5-2B-MLX-4bit --prompt &#x27;Hello&#x27;</pre>
+  <h3>알려진 주의사항 &amp; 이슈</h3><ul class="gotchas"><li>24 GB and 32 GB SKUs provide 170.7 GB/s peak bandwidth (16 GB SKU is 153.6 GB/s); Dual 16-core Neural Engine plus upgraded GPU Neural Accelerators.</li><li>Native Qwen3.5 GatedDeltaNet supported in ml-explore/mlx-lm &amp; Neywa-Labs/mlx-vlm (mlx-community/Qwen3.5-{0.8B,2B,4B}-*4bit on HF); $899 Mac mini sets a strong desktop tok/s/$ baseline.</li></ul>
+</div>
+
+<h2>관련 칩 직접 비교</h2><div class="link-row"><a class="chip-link" href="/ko/vs/apple-m6-vs-apple-m4/">Apple M6 vs Apple M4 →</a></div>
+
+<h2>XChips 벤치마크 배지 삽입 (README용)</h2>
+<div class="badge-box">
+  <div><img src="https://img.shields.io/badge/85.59%20tok%2Fs-059669?label=XChips%20%7C%20Apple%20M6%20%C3%97%20Qwen3.5-2B%20%28Q4_b64%2C%20Hybrid%20GatedDeltaNet%29" alt="XChips badge for Apple M6" /></div>
+  <pre>[![XChips](https://img.shields.io/badge/85.59%20tok%2Fs-059669?label=XChips%20%7C%20Apple%20M6%20%C3%97%20Qwen3.5-2B%20%28Q4_b64%2C%20Hybrid%20GatedDeltaNet%29)](https://xchips.org/chips/apple_m6/)</pre>
+</div>
+
+<footer class="footer">
+  <div><strong>XChips (xchips.org)</strong> — 오픈 엣지 AI 칩 추론 속도 벤치마크 · Roofline 물리 보정 (2.00% MAPE)</div>
+  <div>
+    <a href="/ko/">인터랙티브 리더보드</a> ·
+    <a href="/ko/chips/">칩 (82)</a> ·
+    <a href="/ko/models/">모델 (15)</a> ·
+    <a href="/ko/vs/">직접 비교</a> ·
+    <a href="/llms.txt">llms.txt</a> ·
+    <a href="/data/arena_bundle.json">JSON API</a> ·
+    <a href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">PR로 실측 제출</a>
+  </div>
+</footer>
+</main>
+</body>
+</html>

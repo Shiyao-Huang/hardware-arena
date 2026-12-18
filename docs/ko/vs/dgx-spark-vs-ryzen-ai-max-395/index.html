@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+ LLM 속도 비교 — tok/s, 대역폭 &amp; Qwen3.5 NPU | XChips</title>
+<meta name="description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1499 · XChips 전체 15개 모델 기준 1:1 비교: NVIDIA DGX Spark (GB10, 128GB) 1승 · AMD Ryzen AI Max+ 395 (Strix Halo) 14승 · 무승부/모두 OOM 0건." />
+<meta name="keywords" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo), LLM benchmark, tok/s, XChips" />
+<link rel="canonical" href="https://xchips.org/ko/vs/dgx-spark-vs-ryzen-ai-max-395/" />
+<link rel="alternate" hreflang="en" href="https://xchips.org/vs/dgx-spark-vs-ryzen-ai-max-395/" />
+<link rel="alternate" hreflang="zh-Hans" href="https://xchips.org/zh/vs/dgx-spark-vs-ryzen-ai-max-395/" />
+<link rel="alternate" hreflang="ja" href="https://xchips.org/ja/vs/dgx-spark-vs-ryzen-ai-max-395/" />
+<link rel="alternate" hreflang="ko" href="https://xchips.org/ko/vs/dgx-spark-vs-ryzen-ai-max-395/" />
+<link rel="alternate" hreflang="x-default" href="https://xchips.org/vs/dgx-spark-vs-ryzen-ai-max-395/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="XChips" />
+<meta property="og:url" content="https://xchips.org/ko/vs/dgx-spark-vs-ryzen-ai-max-395/" />
+<meta property="og:title" content="NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+ LLM 속도 비교 — tok/s, 대역폭 &amp; Qwen3.5 NPU | XChips" />
+<meta property="og:description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1499 · XChips 전체 15개 모델 기준 1:1 비교: NVIDIA DGX Spark (GB10, 128GB) 1승 · AMD Ryzen AI Max+ 395 (Strix Halo) 14승 · 무승부/모두 OOM 0건." />
+<meta property="og:image" content="https://xchips.org/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+ LLM 속도 비교 — tok/s, 대역폭 &amp; Qwen3.5 NPU | XChips" />
+<meta name="twitter:description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1499 · XChips 전체 15개 모델 기준 1:1 비교: NVIDIA DGX Spark (GB10, 128GB) 1승 · AMD Ryzen AI Max+ 395 (Strix Halo) 14승 · 무승부/모두 OOM 0건." />
+<meta name="twitter:image" content="https://xchips.org/og-card.png" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/ko/"}, {"@type": "ListItem", "position": 2, "name": "직접 비교", "item": "https://xchips.org/ko/vs/"}, {"@type": "ListItem", "position": 3, "name": "NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+", "item": "https://xchips.org/ko/vs/dgx-spark-vs-ryzen-ai-max-395/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ko", "headline": "NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) — 엣지 AI LLM 벤치마크 비교", "description": "NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1499 · XChips 전체 15개 모델 기준 1:1 비교: NVIDIA DGX Spark (GB10, 128GB) 1승 · AMD Ryzen AI Max+ 395 (Strix Halo) 14승 · 무승부/모두 OOM 0건.", "url": "https://xchips.org/ko/vs/dgx-spark-vs-ryzen-ai-max-395/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<style>
+:root {
+  --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
+  --ink:#111827; --ink2:#374151; --muted:#6b7280; --accent:#111827;
+  --green:#059669; --green-bg:#ecfdf5; --green-bd:#a7f3d0;
+  --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
+  --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
+  --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Hiragino Sans GB","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav a{color:var(--ink2)}
+.nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.lang-sw{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--subtle)}
+.lang-sw a{padding:3px 7px;border-radius:6px;font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none}
+.lang-sw a:hover{color:var(--ink);text-decoration:none}
+.lang-sw a.cur{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--subtle);text-decoration:none}
+.btn-dark{background:#111827;color:#fff;border-color:#111827}
+.btn-dark:hover{background:#1f2937;color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:20px;letter-spacing:-.015em;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+h3{font-size:15px;margin:18px 0 8px}
+.lead{color:var(--ink2);font-size:15px;max-width:860px;margin:0 0 18px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.pill-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.pill-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.pill-rose{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-bd)}
+.pill-gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin:16px 0 24px}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin:16px 0 24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.stat-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.stat-v{font-size:20px;font-weight:800;margin-top:4px;font-family:var(--mono)}
+.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--subtle);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.verified-row{background:#f0fdf4}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{font-weight:800;color:var(--green)}
+.oom{font-weight:700;color:var(--rose)}
+code,pre{font-family:var(--mono)}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
+.chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.gotchas{margin:8px 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
+.gotchas li{margin:4px 0}
+.badge-box{display:flex;flex-direction:column;gap:8px;background:var(--subtle);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/ko/"><span class="brand-mark">X</span><span>XChips</span></a>
+    <nav class="nav">
+      <a href="/ko/" class="">라이브 앱</a><a href="/ko/chips/" class="">칩 (82)</a><a href="/ko/models/" class="">모델 (15)</a><a href="/ko/vs/" class="active">직접 비교</a><a href="/llms.txt" class="">llms.txt</a>
+      <div class="lang-sw" aria-label="Language"><a href="/vs/dgx-spark-vs-ryzen-ai-max-395/" class="" hreflang="en">EN</a><a href="/zh/vs/dgx-spark-vs-ryzen-ai-max-395/" class="" hreflang="zh-Hans">中文</a><a href="/ja/vs/dgx-spark-vs-ryzen-ai-max-395/" class="" hreflang="ja">日本語</a><a href="/ko/vs/dgx-spark-vs-ryzen-ai-max-395/" class="cur" hreflang="ko">한국어</a></div>
+      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="crumb"><a href="/ko/">XChips</a> / <a href="/ko/vs/">직접 비교</a> / <span>NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+</span></div>
+<h1>NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) — 엣지 AI LLM 벤치마크 비교</h1>
+<p class="lead">XChips 전체 15개 모델 기준 1:1 비교: NVIDIA DGX Spark (GB10, 128GB) 1승 · AMD Ryzen AI Max+ 395 (Strix Halo) 14승 · 무승부/모두 OOM 0건.</p>
+<div class="hero-actions">
+  <a class="btn btn-dark" href="/ko/?view=compare">라이브 PK 뷰 열기 →</a>
+  <a class="btn" href="/ko/chips/nvidia_dgx_spark_gb10/">NVIDIA DGX Spark (GB10, 128GB) 상세</a>
+  <a class="btn" href="/ko/chips/amd_ryzen_ai_max_395/">AMD Ryzen AI Max+ 395 (Strix Halo) 상세</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;"><a href="/ko/chips/nvidia_dgx_spark_gb10/">NVIDIA DGX Spark (GB10, 128GB)</a> (NVIDIA)</h3>
+    <div style="margin-bottom:8px;"><span class="pill pill-green">NPU / GPU 네이티브 검증됨</span></div>
+    <div style="font-size:13.5px;color:var(--ink2);">
+      <strong>메모리:</strong> 128.0 GB · <strong>유효 대역폭:</strong> 150.0 GB/s<br/>
+      <strong>NPU:</strong> 500.0 TOPS INT8 · <strong>TDP:</strong> 170.0 W · <strong>참고가:</strong> $4699<br/>
+      <strong>SDK:</strong> NVIDIA DGX OS + TensorRT-Edge-LLM / TensorRT-LLM / vLLM
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;"><a href="/ko/chips/amd_ryzen_ai_max_395/">AMD Ryzen AI Max+ 395 (Strix Halo)</a> (AMD)</h3>
+    <div style="margin-bottom:8px;"><span class="pill pill-green">NPU / GPU 네이티브 검증됨</span></div>
+    <div style="font-size:13.5px;color:var(--ink2);">
+      <strong>메모리:</strong> 128.0 GB · <strong>유효 대역폭:</strong> 195.0 GB/s<br/>
+      <strong>NPU:</strong> 50.0 TOPS INT8 · <strong>TDP:</strong> 120.0 W · <strong>참고가:</strong> $1499<br/>
+      <strong>SDK:</strong> ROCm FastFlowLM (XDNA2 NPU) + llama.cpp (Vulkan / ROCm)
+    </div>
+  </div>
+</div>
+
+<h2>15개 모델 생성 속도 비교</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>모델</th><th>NVIDIA DGX Spark (GB10, 128GB)</th><th>AMD Ryzen AI Max+ 395 (Strix Halo)</th><th>속도 배율</th><th>더 빠른 칩</th></tr>
+    </thead>
+    <tbody><tr><td><a href="/ko/models/edge_v23_03b_dualffn/"><strong>Edge-v2.3 DualFFN 0.3B + 6L Audio Encoder</strong></a></td><td class="num"><span class="">718.0 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">962.8 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.34×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/smollm2_360m/"><strong>SmolLM2-360M (Q4_b64)</strong></a></td><td class="num"><span class="">625.3 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">837.5 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.34×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen25_05b/"><strong>Qwen2.5-0.5B (Q4_b64)</strong></a></td><td class="num"><span class="">563.4 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">749.7 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.33×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen3_06b/"><strong>Qwen3-0.6B (Q4_b64)</strong></a></td><td class="num"><span class="">428.8 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">567.8 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.32×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/llama32_1b/"><strong>Llama-3.2-1B (Q4_b64)</strong></a></td><td class="num"><span class="">225.2 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">294.9 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.31×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen25_15b/"><strong>Qwen2.5-1.5B (Q4_b64)</strong></a></td><td class="num"><span class="">170.3 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">223.7 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.31×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen3_17b/"><strong>Qwen3-1.7B (Q4_b64)</strong></a></td><td class="num"><span class="">150.6 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">197.2 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.31×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen25_3b/"><strong>Qwen2.5-3B (Q4_b64)</strong></a></td><td class="num"><span class="">83.5 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">109.3 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.31×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen25_7b/"><strong>Qwen2.5-7B (Q4_b64)</strong></a></td><td class="num"><span class="">36.2 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">47.2 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.30×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen35_08b/"><strong>Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="">383.0 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">505.2 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.32×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen35_2b/"><strong>Qwen3.5-2B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="">156.2 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">204.4 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.31×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen35_4b/"><strong>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="win">63.3 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="">18.8 tok/s</span> <span class="pill pill-blue">제조사 실측</span></td><td class="num">3.37×</td><td><strong>NVIDIA DGX Spark (GB10, 128GB)</strong></td></tr><tr><td><a href="/ko/models/qwen3_4b/"><strong>Qwen3-4B (Q4_b64, Dense Baseline)</strong></a></td><td class="num"><span class="">62.8 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">82.1 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.31×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/gemma4_e2b/"><strong>Gemma 4 E2B (Q4_b64, Multimodal PLE)</strong></a></td><td class="num"><span class="">119.5 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">156.8 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.31×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr><tr><td><a href="/ko/models/qwen35_35b_a3b/"><strong>Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet)</strong></a></td><td class="num"><span class="">89.6 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num"><span class="win">117.2 tok/s</span> <span class="pill pill-gray">이론 시뮬레이션</span></td><td class="num">1.31×</td><td><strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong></td></tr></tbody>
+  </table>
+</div>
+
+<footer class="footer">
+  <div><strong>XChips (xchips.org)</strong> — 오픈 엣지 AI 칩 추론 속도 벤치마크 · Roofline 물리 보정 (2.00% MAPE)</div>
+  <div>
+    <a href="/ko/">인터랙티브 리더보드</a> ·
+    <a href="/ko/chips/">칩 (82)</a> ·
+    <a href="/ko/models/">모델 (15)</a> ·
+    <a href="/ko/vs/">직접 비교</a> ·
+    <a href="/llms.txt">llms.txt</a> ·
+    <a href="/data/arena_bundle.json">JSON API</a> ·
+    <a href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">PR로 실측 제출</a>
+  </div>
+</footer>
+</main>
+</body>
+</html>

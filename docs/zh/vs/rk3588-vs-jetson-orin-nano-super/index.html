@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RK3588 vs Jetson Orin Nano Super 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips</title>
+<meta name="description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $249 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 1 项。" />
+<meta name="keywords" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB, LLM benchmark, tok/s, XChips" />
+<link rel="canonical" href="https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/" />
+<link rel="alternate" hreflang="en" href="https://xchips.org/vs/rk3588-vs-jetson-orin-nano-super/" />
+<link rel="alternate" hreflang="zh-Hans" href="https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/" />
+<link rel="alternate" hreflang="ja" href="https://xchips.org/ja/vs/rk3588-vs-jetson-orin-nano-super/" />
+<link rel="alternate" hreflang="ko" href="https://xchips.org/ko/vs/rk3588-vs-jetson-orin-nano-super/" />
+<link rel="alternate" hreflang="x-default" href="https://xchips.org/vs/rk3588-vs-jetson-orin-nano-super/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="XChips" />
+<meta property="og:url" content="https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/" />
+<meta property="og:title" content="RK3588 vs Jetson Orin Nano Super 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips" />
+<meta property="og:description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $249 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 1 项。" />
+<meta property="og:image" content="https://xchips.org/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="RK3588 vs Jetson Orin Nano Super 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips" />
+<meta name="twitter:description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $249 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 1 项。" />
+<meta name="twitter:image" content="https://xchips.org/og-card.png" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/zh/"}, {"@type": "ListItem", "position": 2, "name": "芯片对比", "item": "https://xchips.org/zh/vs/"}, {"@type": "ListItem", "position": 3, "name": "RK3588 vs Jetson Orin Nano Super", "item": "https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB — 端侧大模型速度对比", "description": "Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $249 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 1 项。", "url": "https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<style>
+:root {
+  --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
+  --ink:#111827; --ink2:#374151; --muted:#6b7280; --accent:#111827;
+  --green:#059669; --green-bg:#ecfdf5; --green-bd:#a7f3d0;
+  --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
+  --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
+  --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Hiragino Sans GB","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav a{color:var(--ink2)}
+.nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.lang-sw{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--subtle)}
+.lang-sw a{padding:3px 7px;border-radius:6px;font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none}
+.lang-sw a:hover{color:var(--ink);text-decoration:none}
+.lang-sw a.cur{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--subtle);text-decoration:none}
+.btn-dark{background:#111827;color:#fff;border-color:#111827}
+.btn-dark:hover{background:#1f2937;color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:20px;letter-spacing:-.015em;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+h3{font-size:15px;margin:18px 0 8px}
+.lead{color:var(--ink2);font-size:15px;max-width:860px;margin:0 0 18px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.pill-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.pill-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.pill-rose{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-bd)}
+.pill-gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin:16px 0 24px}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin:16px 0 24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.stat-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.stat-v{font-size:20px;font-weight:800;margin-top:4px;font-family:var(--mono)}
+.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--subtle);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.verified-row{background:#f0fdf4}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{font-weight:800;color:var(--green)}
+.oom{font-weight:700;color:var(--rose)}
+code,pre{font-family:var(--mono)}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
+.chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.gotchas{margin:8px 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
+.gotchas li{margin:4px 0}
+.badge-box{display:flex;flex-direction:column;gap:8px;background:var(--subtle);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/zh/"><span class="brand-mark">X</span><span>XChips</span></a>
+    <nav class="nav">
+      <a href="/zh/" class="">在线榜单</a><a href="/zh/chips/" class="">芯片库 (82)</a><a href="/zh/models/" class="">模型榜 (15)</a><a href="/zh/vs/" class="active">芯片对比</a><a href="/zh/llms.txt" class="">llms.txt</a>
+      <div class="lang-sw" aria-label="Language"><a href="/vs/rk3588-vs-jetson-orin-nano-super/" class="" hreflang="en">EN</a><a href="/zh/vs/rk3588-vs-jetson-orin-nano-super/" class="cur" hreflang="zh-Hans">中文</a><a href="/ja/vs/rk3588-vs-jetson-orin-nano-super/" class="" hreflang="ja">日本語</a><a href="/ko/vs/rk3588-vs-jetson-orin-nano-super/" class="" hreflang="ko">한국어</a></div>
+      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="crumb"><a href="/zh/">XChips</a> / <a href="/zh/vs/">芯片对比</a> / <span>RK3588 vs Jetson Orin Nano Super</span></div>
+<h1>Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB — 端侧大模型速度对比</h1>
+<p class="lead">基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 1 项。</p>
+<div class="hero-actions">
+  <a class="btn btn-dark" href="/zh/?view=compare">打开交互式 PK 雷达图 →</a>
+  <a class="btn" href="/zh/chips/rk3588/">Rockchip RK3588 / RK3588S 详情页</a>
+  <a class="btn" href="/zh/chips/jetson_orin_nano_super/">NVIDIA Jetson Orin Nano Super 8GB 详情页</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;"><a href="/zh/chips/rk3588/">Rockchip RK3588 / RK3588S</a> (Rockchip)</h3>
+    <div style="margin-bottom:8px;"><span class="pill pill-green">原生 NPU / GPU 已验证</span></div>
+    <div style="font-size:13.5px;color:var(--ink2);">
+      <strong>内存:</strong> 8.0 GB · <strong>有效带宽:</strong> 24.0 GB/s<br/>
+      <strong>NPU:</strong> 6.0 TOPS INT8 · <strong>TDP:</strong> 12.0 W · <strong>参考价:</strong> $50<br/>
+      <strong>官方 SDK：</strong> RKLLM / RKNN-Toolkit2
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;"><a href="/zh/chips/jetson_orin_nano_super/">NVIDIA Jetson Orin Nano Super 8GB</a> (NVIDIA)</h3>
+    <div style="margin-bottom:8px;"><span class="pill pill-green">原生 NPU / GPU 已验证</span></div>
+    <div style="font-size:13.5px;color:var(--ink2);">
+      <strong>内存:</strong> 8.0 GB · <strong>有效带宽:</strong> 42.0 GB/s<br/>
+      <strong>NPU:</strong> 67.0 TOPS INT8 · <strong>TDP:</strong> 25.0 W · <strong>参考价:</strong> $249<br/>
+      <strong>官方 SDK：</strong> NVIDIA JetPack 6.1+ (Super Mode) + jetson-containers
+    </div>
+  </div>
+</div>
+
+<h2>15 款模型 Decode 速度逐项对比</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>模型</th><th>Rockchip RK3588 / RK3588S</th><th>NVIDIA Jetson Orin Nano Super 8GB</th><th>速度倍率</th><th>更快芯片</th></tr>
+    </thead>
+    <tbody><tr><td><a href="/zh/models/edge_v23_03b_dualffn/"><strong>Edge-v2.3 DualFFN 0.3B + 6L Audio Encoder</strong></a></td><td class="num"><span class="">121.3 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num"><span class="win">189.5 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">1.56×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/smollm2_360m/"><strong>SmolLM2-360M (Q4_b64)</strong></a></td><td class="num"><span class="win">105.4 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num"><span class="">64.5 tok/s</span> <span class="pill pill-blue">厂商仓库</span></td><td class="num">1.63×</td><td><strong>Rockchip RK3588 / RK3588S</strong></td></tr><tr><td><a href="/zh/models/qwen25_05b/"><strong>Qwen2.5-0.5B (Q4_b64)</strong></a></td><td class="num"><span class="">41.6 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">150.3 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">3.61×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen3_06b/"><strong>Qwen3-0.6B (Q4_b64)</strong></a></td><td class="num"><span class="">32.9 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">115.9 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">3.52×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/llama32_1b/"><strong>Llama-3.2-1B (Q4_b64)</strong></a></td><td class="num"><span class="">24.4 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">62.0 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">2.54×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen25_15b/"><strong>Qwen2.5-1.5B (Q4_b64)</strong></a></td><td class="num"><span class="">16.7 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">46.6 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">2.79×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen3_17b/"><strong>Qwen3-1.7B (Q4_b64)</strong></a></td><td class="num"><span class="">15.6 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">41.4 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">2.65×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen25_3b/"><strong>Qwen2.5-3B (Q4_b64)</strong></a></td><td class="num"><span class="">10.2 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">43.1 tok/s</span> <span class="pill pill-blue">厂商仓库</span></td><td class="num">4.23×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen25_7b/"><strong>Qwen2.5-7B (Q4_b64)</strong></a></td><td class="num"><span class="">4.98 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">21.8 tok/s</span> <span class="pill pill-blue">厂商仓库</span></td><td class="num">4.37×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen35_08b/"><strong>Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="">27.1 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">104.2 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">3.85×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen35_2b/"><strong>Qwen3.5-2B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="">13.6 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">43.1 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">3.17×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen35_4b/"><strong>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="">6.22 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">17.5 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">2.81×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen3_4b/"><strong>Qwen3-4B (Q4_b64, Dense Baseline)</strong></a></td><td class="num"><span class="">10.1 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num"><span class="win">17.4 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">1.72×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/gemma4_e2b/"><strong>Gemma 4 E2B (Q4_b64, Multimodal PLE)</strong></a></td><td class="num"><span class="">11.1 tok/s</span> <span class="pill pill-blue">厂商实测</span></td><td class="num"><span class="win">32.7 tok/s</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">2.94×</td><td><strong>NVIDIA Jetson Orin Nano Super 8GB</strong></td></tr><tr><td><a href="/zh/models/qwen35_35b_a3b/"><strong>Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet)</strong></a></td><td class="num"><span class="oom">OOM</span> <span class="pill pill-gray">理论仿真</span></td><td class="num"><span class="oom">OOM</span> <span class="pill pill-gray">理论仿真</span></td><td class="num">—</td><td><strong>均超内存 OOM</strong></td></tr></tbody>
+  </table>
+</div>
+
+<footer class="footer">
+  <div><strong>XChips (xchips.org)</strong> — 开源端侧 AI 芯片推理速度与综合榜 · Roofline 物理校准 (2.00% MAPE)</div>
+  <div>
+    <a href="/zh/">交互式速度榜</a> ·
+    <a href="/zh/chips/">芯片库 (82)</a> ·
+    <a href="/zh/models/">模型榜 (15)</a> ·
+    <a href="/zh/vs/">芯片对比</a> ·
+    <a href="/zh/llms.txt">llms.txt</a> ·
+    <a href="/data/arena_bundle.json">JSON API</a> ·
+    <a href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">通过 PR 提交实测</a>
+  </div>
+</footer>
+</main>
+</body>
+</html>

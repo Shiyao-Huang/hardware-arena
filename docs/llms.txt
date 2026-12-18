@@ -1,6 +1,8 @@
 # XChips — Edge AI Chip Speed & Score Benchmark
 
 > Canonical URL: https://xchips.org/
+> Multilingual Editions: https://xchips.org/ (EN) · https://xchips.org/zh/ (中文) · https://xchips.org/ja/ (日本語) · https://xchips.org/ko/ (한국어)
+> Chinese GEO Index: https://xchips.org/zh/llms.txt
 > Raw JSON Dataset: https://xchips.org/data/arena_bundle.json
 > Source Repository: https://github.com/Shiyao-Huang/hardware-arena
 
@@ -8,10 +10,10 @@ XChips is an open, physics-calibrated edge AI inference benchmark covering 82 ed
 
 ## Core Methodology & Provenance Guarantees
 - Roofline physics model calibrated against real lab hardware anchors to 2.00% MAPE (`python3 sim.py --calibrate`).
-- Unified 0.85 RAM OOM cap across simulation and community submission validation (multi-chip cascades compute `effective_ram_gb = ram_gb * chip_count` and `effective_price_usd = price_usd * chip_count`).
-- Strict provenance separation: `lab_verified`, `vendor_reported`, `vendor_repo`, `community_verified`, `community_pr`, and `community_repo` are never conflated with `sim_baseline` Roofline projections.
+- Unified 0.85 RAM OOM cap across simulation and community submission validation.
+- Strict provenance separation (`lab_verified`, `vendor_reported`, `vendor_repo`, `community_verified`, `community_pr`, `community_repo` vs `sim_baseline`).
 - Multi-hub reproducibility: 100% of verified submissions carry `https://` links (ModelScope, HuggingFace, GitHub, Modelers, Gitee), `repro_cmd`, and `parity` checks.
-- Tracks `Qwen3.5` Hybrid GatedDeltaNet NPU vs CPU fallback reality (`verified_native`, `partial_constrained`, `cpu_gpu_only`, `unsupported`, `nda_unverified`).
+- Tracks `Qwen3.5` Hybrid GatedDeltaNet NPU vs CPU fallback reality.
 
 ## Verified Highlights by Headline Model
 ### Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet) (https://xchips.org/models/qwen35_08b/)

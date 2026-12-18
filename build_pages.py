@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 """
-Build static GitHub Pages site for XChips (https://xchips.org) into docs/.
+Build static multilingual GitHub Pages site for XChips (https://xchips.org) into docs/.
+Locales:
+  - en (default root /, hreflang="en" + "x-default")
+  - zh (/zh/, hreflang="zh-Hans")
+  - ja (/ja/, hreflang="ja")
+  - ko (/ko/, hreflang="ko")
+
 Outputs:
   - docs/index.html (byte-identical copy of web/arena.html)
+  - docs/{zh,ja,ko}/index.html (localized interactive app entries sharing docs/data/arena_bundle.json)
   - docs/data/arena_bundle.json (100% physics & data parity with server.py)
   - docs/CNAME, docs/.nojekyll, docs/favicon.svg, docs/og-card.png
-  - docs/robots.txt, docs/sitemap.xml, docs/llms.txt
-  - docs/chips/index.html + 82 programmatic chip pages (docs/chips/<chip_id>/index.html)
-  - docs/models/index.html + 15 programmatic model pages (docs/models/<model_id>/index.html)
-  - docs/vs/index.html + 16 head-to-head comparison pages (docs/vs/<slug>/index.html)
+  - docs/robots.txt, docs/sitemap.xml (with xhtml:link hreflang alternates)
+  - docs/llms.txt + docs/zh/llms.txt
+  - 4 locales × (chips/ + 82 chip pages + models/ + 15 model pages + vs/ + 16 vs pages)
 """
 
 import datetime
 import html
 import json
 import pathlib
+import re
 import shutil
 import urllib.parse
 
@@ -26,6 +33,11 @@ DOCS_DIR = ROOT / "docs"
 DATA_DIR = DOCS_DIR / "data"
 SITE_URL = "https://xchips.org"
 GITHUB_URL = "https://github.com/Shiyao-Huang/hardware-arena"
+
+LOCALES = ("en", "zh", "ja", "ko")
+HREFLANG = {"en": "en", "zh": "zh-Hans", "ja": "ja", "ko": "ko"}
+HTML_LANG = {"en": "en", "zh": "zh-CN", "ja": "ja", "ko": "ko"}
+LOCALE_LABEL = {"en": "EN", "zh": "中文", "ja": "日本語", "ko": "한국어"}
 
 VS_PAIRS = [
     ("rk3588-vs-rk3576", "rk3588", "rk3576", "RK3588 vs RK3576"),
@@ -46,29 +58,516 @@ VS_PAIRS = [
     ("dgx-spark-vs-ryzen-ai-max-395", "nvidia_dgx_spark_gb10", "amd_ryzen_ai_max_395", "NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+"),
 ]
 
-Q35_META = {
-    "verified_native": ("Verified Native NPU / GPU", "pill-green"),
-    "cpu_gpu_only": ("CPU / GPU Only (No NPU)", "pill-amber"),
-    "partial_constrained": ("Partial / Constrained", "pill-blue"),
-    "unsupported": ("Unsupported (Fallback)", "pill-rose"),
-    "nda_unverified": ("NDA / Unverified", "pill-gray"),
+Q35_CLASS = {
+    "verified_native": "pill-green",
+    "cpu_gpu_only": "pill-amber",
+    "partial_constrained": "pill-blue",
+    "unsupported": "pill-rose",
+    "nda_unverified": "pill-gray",
 }
 
-PARADIGM_META = {
-    "dense_gqa": "Dense GQA Transformer",
-    "hybrid_deltanet": "Hybrid GatedDeltaNet + GQA",
-    "multimodal_omni": "Multimodal Omni / PLE",
-    "sparse_moe_hybrid": "Sparse MoE + Hybrid Attention",
+Q35_LABELS = {
+    "en": {
+        "verified_native": "Verified Native NPU / GPU",
+        "cpu_gpu_only": "CPU / GPU Only (No NPU)",
+        "partial_constrained": "Partial / Constrained",
+        "unsupported": "Unsupported (Fallback)",
+        "nda_unverified": "NDA / Unverified",
+    },
+    "zh": {
+        "verified_native": "原生 NPU / GPU 已验证",
+        "cpu_gpu_only": "仅 CPU / GPU 回退",
+        "partial_constrained": "部分受限支持",
+        "unsupported": "NPU 不支持（回退）",
+        "nda_unverified": "NDA / 待验证",
+    },
+    "ja": {
+        "verified_native": "NPU / GPU ネイティブ検証済",
+        "cpu_gpu_only": "CPU / GPU フォールバックのみ",
+        "partial_constrained": "一部制約あり",
+        "unsupported": "NPU 非対応",
+        "nda_unverified": "NDA / 未検証",
+    },
+    "ko": {
+        "verified_native": "NPU / GPU 네이티브 검증됨",
+        "cpu_gpu_only": "CPU / GPU 폴백 전용",
+        "partial_constrained": "부분 / 제한 지원",
+        "unsupported": "NPU 미지원",
+        "nda_unverified": "NDA / 미검증",
+    },
 }
 
-TIER_EN = {
-    "lab_verified": "Lab Verified",
-    "vendor_reported": "Vendor Measured",
-    "vendor_repo": "Vendor Repo",
-    "community_verified": "Community Verified",
-    "community_pr": "Community PR",
-    "community_repo": "Community Repo",
-    "sim_baseline": "Roofline Sim",
+PARADIGM_LABELS = {
+    "en": {
+        "dense_gqa": "Dense GQA Transformer",
+        "hybrid_deltanet": "Hybrid GatedDeltaNet + GQA",
+        "multimodal_omni": "Multimodal Omni / PLE",
+        "sparse_moe_hybrid": "Sparse MoE + Hybrid Attention",
+    },
+    "zh": {
+        "dense_gqa": "稠密 GQA Transformer",
+        "hybrid_deltanet": "混合 GatedDeltaNet + GQA",
+        "multimodal_omni": "多模态全双工 / PLE",
+        "sparse_moe_hybrid": "稀疏 MoE + 混合注意力",
+    },
+    "ja": {
+        "dense_gqa": "Dense GQA Transformer",
+        "hybrid_deltanet": "ハイブリッド GatedDeltaNet + GQA",
+        "multimodal_omni": "マルチモーダル Omni / PLE",
+        "sparse_moe_hybrid": "スパース MoE + ハイブリッド注意",
+    },
+    "ko": {
+        "dense_gqa": "Dense GQA 트랜스포머",
+        "hybrid_deltanet": "하이브리드 GatedDeltaNet + GQA",
+        "multimodal_omni": "멀티모달 Omni / PLE",
+        "sparse_moe_hybrid": "희소 MoE + 하이브리드 어텐션",
+    },
+}
+
+TIER_LABELS_I18N = {
+    "en": {
+        "lab_verified": "Lab Verified",
+        "vendor_reported": "Vendor Measured",
+        "vendor_repo": "Vendor Repo",
+        "community_verified": "Community Verified",
+        "community_pr": "Community PR",
+        "community_repo": "Community Repo",
+        "sim_baseline": "Roofline Sim",
+    },
+    "zh": {
+        "lab_verified": "实机实测",
+        "vendor_reported": "厂商实测",
+        "vendor_repo": "厂商仓库",
+        "community_verified": "社区实测",
+        "community_pr": "社区提交",
+        "community_repo": "社区仓库",
+        "sim_baseline": "理论仿真",
+    },
+    "ja": {
+        "lab_verified": "ラボ実測",
+        "vendor_reported": "ベンダー実測",
+        "vendor_repo": "公式リポジトリ",
+        "community_verified": "コミュニティ実測",
+        "community_pr": "コミュニティPR",
+        "community_repo": "コミュニティRepo",
+        "sim_baseline": "理論シミュレーション",
+    },
+    "ko": {
+        "lab_verified": "랩 실측",
+        "vendor_reported": "제조사 실측",
+        "vendor_repo": "공식 저장소",
+        "community_verified": "커뮤니티 실측",
+        "community_pr": "커뮤니티 PR",
+        "community_repo": "커뮤니티 Repo",
+        "sim_baseline": "이론 시뮬레이션",
+    },
+}
+
+UI = {
+    "en": {
+        "nav_home": "Live App",
+        "nav_chips": "Chips (82)",
+        "nav_models": "Models (15)",
+        "nav_vs": "VS Comparisons",
+        "undisclosed": "Undisclosed",
+        "footer_tag": "Open Edge AI Chip Speed & Score Benchmark · Calibrated Roofline (2.00% MAPE)",
+        "footer_lb": "Interactive Leaderboard",
+        "footer_pr": "Submit via PR",
+        "home_title": "XChips — Edge AI Chip Speed & Score Benchmark (82 SoCs × 15 LLMs)",
+        "home_desc": "Open, physics-calibrated edge AI chip benchmark (2.00% MAPE Roofline). Compare real decode tok/s, TTFT, tok/s/$, tok/s/W, and Qwen3.5 GatedDeltaNet / Gemma 4 E2B / 35B MoE NPU vs CPU support across 82 edge SoCs.",
+        "home_kw": "edge AI chip benchmark, NPU LLM tok/s, Qwen3.5 GatedDeltaNet NPU, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, CIX P1, Jetson, Apple M6, XChips",
+        "chips_h1": "All 82 Edge AI Chips & NPU SoCs",
+        "chips_lead": "Every edge SoC, NPU coprocessor, SBC, and unified-memory desktop chip tracked by XChips, with effective DRAM bandwidth, TOPS, reference pricing, Qwen3.5 GatedDeltaNet NPU compatibility, and verified benchmark counts.",
+        "chips_title": "All 82 Edge AI Chips & NPU Benchmarks | XChips",
+        "chips_desc": "Compare 82 edge AI chips, NPU SoCs, SBCs, and unified-memory accelerators: effective DRAM bandwidth, Qwen3.5 GatedDeltaNet NPU support, and verified LLM tok/s.",
+        "btn_open_lb": "Open Interactive Leaderboard →",
+        "btn_browse_models": "Browse 15 Models",
+        "btn_browse_chips": "Browse 82 Chips",
+        "btn_vs": "Head-to-Head Comparisons",
+        "th_chip": "Chip",
+        "th_vendor": "Vendor",
+        "th_ram": "RAM",
+        "th_bw": "Eff. BW",
+        "th_npu": "NPU (INT8)",
+        "th_price": "Price",
+        "th_q35_npu": "Qwen3.5 NPU",
+        "th_subs": "Verified Subs",
+        "chip_h1": "{name} — Edge AI LLM Benchmark & Specs",
+        "chip_title": "{name} LLM Benchmark — Decode tok/s, Qwen3.5 NPU & Specs | XChips",
+        "chip_open": "Open {name} in Live App →",
+        "verified_n": "{n} Verified Recipes",
+        "roofline_proj": "Roofline Projected",
+        "stat_vendor": "Vendor & Process",
+        "stat_bw": "Effective DRAM BW",
+        "stat_peak": "Peak {peak} GB/s",
+        "stat_mem": "Memory",
+        "stat_opts": "Options: {opts}",
+        "stat_npu": "NPU / GPU",
+        "stat_tdp_price": "TDP & Ref. Price",
+        "chip_tbl_h2": "15-Model LLM Speed Table ({name})",
+        "th_model": "Model",
+        "th_best": "Best Decode",
+        "th_sim": "Roofline Sim",
+        "th_score": "ChipScore",
+        "th_prov": "Provenance",
+        "th_live": "Live",
+        "inspect": "Inspect →",
+        "cascade": "{n}× cascade",
+        "pareto": "Pareto",
+        "cpu_fb": "CPU Fallback",
+        "recipes_h2": "Verified Recipes & Repro Commands ({n})",
+        "recipes_empty_h2": "Verified Recipes (0 yet — Roofline Projected)",
+        "recipes_empty_p": "Have this board on your desk? Submit a verified tok/s measurement with a GitHub / ModelScope link to turn this chip green on XChips.",
+        "author_parity": "Author: {author} · Parity: {parity}",
+        "sdk_h2": "SDK, Runtime & Deployment Guide",
+        "sdk_lbl": "SDK:",
+        "rt_lbl": "Runtimes:",
+        "os_lbl": "OS:",
+        "quant_lbl": "Quant:",
+        "pitfalls_h3": "Known Pitfalls & Notes",
+        "vs_rel_h2": "Head-to-Head Comparisons",
+        "badge_h2": "Embed XChips Benchmark Badge",
+        "models_h1": "All 15 Benchmarked Edge AI Models",
+        "models_lead": "Four model paradigms tracked across 82 edge chips: Dense GQA Transformers, Qwen3.5 Hybrid GatedDeltaNet, Gemma 4 / Edge-v2.3 Multimodal Omni, and Qwen3.5-35B-A3B Sparse MoE.",
+        "models_title": "All 15 Edge AI Models — Qwen3.5, Gemma 4, 35B MoE Leaderboards | XChips",
+        "models_desc": "Compare edge chip decode speed (tok/s) across 15 LLMs and multimodal models including Qwen3.5-0.8B/2B/4B, Qwen3.5-35B-A3B MoE, Gemma 4 E2B, and Qwen3-4B.",
+        "th_paradigm": "Paradigm",
+        "th_params": "Total / Active",
+        "th_rss": "Est. RSS",
+        "th_vchips": "Verified Chips",
+        "th_fastest": "Fastest Verified",
+        "roofline_only": "Roofline only",
+        "model_h1": "{name} — Edge Chip Leaderboard (82 SoCs)",
+        "model_title": "{name} Edge Chip Leaderboard — Real tok/s on 82 SoCs | XChips",
+        "model_filter_btn": "Filter {name} in Live App →",
+        "verified_chips_n": "{n} Verified Chips",
+        "oom_chips_n": "{n} Chips OOM",
+        "stat_params": "Total / Active Params",
+        "stat_rss": "Est. Resident RSS",
+        "stat_read": "1-Token Read Bytes",
+        "stat_layers": "Layers / Width",
+        "model_tbl_h2": "All 82 Chips Ranked for {name}",
+        "th_rank": "Rank",
+        "th_speed": "Decode Speed",
+        "vs_idx_h1": "Head-to-Head Edge AI Chip Comparisons",
+        "vs_idx_lead": "Side-by-side LLM decode speeds, DRAM bandwidth ceilings, Qwen3.5 GatedDeltaNet NPU support, and pricing across the most debated edge AI chips and local LLM boards.",
+        "vs_idx_title": "Edge AI Chip Comparisons (RK3588, RK3576, Jetson, Apple M4/M6, AX8860) | XChips",
+        "vs_idx_desc": "Head-to-head LLM tok/s comparisons for edge AI hardware: RK3588 vs RK3576, RK1828 vs AX8860, Jetson Orin Nano Super vs Apple M4, DGX Spark vs M5 Max, Pi 5 vs RK3588.",
+        "vs_h1": "{a} vs {b} — Edge AI LLM Benchmark",
+        "vs_title": "{label} LLM Benchmark — tok/s, Bandwidth & Qwen3.5 NPU | XChips",
+        "vs_lead": "Data-backed comparison across all 15 XChips models. Head-to-head decode speed tally: {a} wins {wa} · {b} wins {wb} · Ties/Both OOM: {ties}.",
+        "vs_open_pk": "Open Live PK View →",
+        "vs_page_btn": "{name} Page",
+        "vs_tbl_h2": "15-Model Decode Speed Comparison",
+        "th_margin": "Margin",
+        "th_faster": "Faster Chip",
+        "both_oom": "Both OOM",
+        "only_fit": "Only fit",
+        "tie": "Tie",
+    },
+    "zh": {
+        "nav_home": "在线榜单",
+        "nav_chips": "芯片库 (82)",
+        "nav_models": "模型榜 (15)",
+        "nav_vs": "芯片对比",
+        "undisclosed": "未公开",
+        "footer_tag": "开源端侧 AI 芯片推理速度与综合榜 · Roofline 物理校准 (2.00% MAPE)",
+        "footer_lb": "交互式速度榜",
+        "footer_pr": "通过 PR 提交实测",
+        "home_title": "XChips — 端侧 AI 芯片推理速度与综合榜（82 款芯片 × 15 款大模型）",
+        "home_desc": "开源、物理校准的端侧 AI 芯片推理速度榜（2.00% MAPE Roofline）。横向对比 82 款端侧 SoC/NPU 与桌面统一内存芯片在 Qwen3.5 GatedDeltaNet、Gemma 4 E2B、35B MoE 上的真实 tok/s、性价比、能效比与 NPU 兼容性。",
+        "home_kw": "端侧AI芯片榜, NPU大模型速度, Qwen3.5 NPU支持, Gemma 4 E2B实测, RK3588, RK3576, RK1828, AX8860, CIX P1, Jetson, 苹果M6, Roofline, XChips",
+        "chips_h1": "全部 82 款端侧 AI 芯片与 NPU SoC",
+        "chips_lead": "汇总 XChips 收录的全部 82 款端侧 SoC、NPU 协处理器、开发板与桌面统一内存芯片：有效内存带宽、算力 TOPS、参考价格、Qwen3.5 GatedDeltaNet NPU 支持度与实测数量。",
+        "chips_title": "全部 82 款端侧 AI 芯片与 NPU LLM 实测目录 | XChips",
+        "chips_desc": "对比 82 款端侧 AI 芯片与 NPU SoC 的有效内存带宽、Qwen3.5 GatedDeltaNet NPU 支持情况与真实 LLM 推理速度（tok/s）。",
+        "btn_open_lb": "打开交互式速度榜 →",
+        "btn_browse_models": "查看 15 款模型榜",
+        "btn_browse_chips": "查看 82 款芯片",
+        "btn_vs": "热门芯片对比 PK",
+        "th_chip": "芯片",
+        "th_vendor": "厂商",
+        "th_ram": "内存",
+        "th_bw": "有效带宽",
+        "th_npu": "NPU (INT8)",
+        "th_price": "参考价",
+        "th_q35_npu": "Qwen3.5 NPU",
+        "th_subs": "实测数",
+        "chip_h1": "{name} — 端侧大模型推理速度实测与规格",
+        "chip_title": "{name} 大模型推理实测 — Decode tok/s、Qwen3.5 NPU 支持与规格 | XChips",
+        "chip_open": "在交互看板中打开 {name} →",
+        "verified_n": "{n} 条实测方案",
+        "roofline_proj": "Roofline 理论预测",
+        "stat_vendor": "厂商与制程",
+        "stat_bw": "有效内存带宽",
+        "stat_peak": "峰值 {peak} GB/s",
+        "stat_mem": "内存规格",
+        "stat_opts": "可选容量：{opts}",
+        "stat_npu": "NPU / GPU 算力",
+        "stat_tdp_price": "功耗与参考价",
+        "chip_tbl_h2": "{name} 全 15 款模型推理速度表",
+        "th_model": "模型",
+        "th_best": "最佳 Decode",
+        "th_sim": "Roofline 仿真",
+        "th_score": "ChipScore",
+        "th_prov": "数据来源",
+        "th_live": "详情",
+        "inspect": "查看阶梯 →",
+        "cascade": "{n}卡级联",
+        "pareto": "帕累托最优",
+        "cpu_fb": "CPU 回退",
+        "recipes_h2": "已验证实测方案与复现命令 ({n})",
+        "recipes_empty_h2": "已验证实测方案（暂为 0 — 当前显示 Roofline 物理预测）",
+        "recipes_empty_p": "手头有这块开发板？欢迎携带 GitHub / ModelScope 复现链接提交实测 tok/s，帮这颗芯片在 XChips 点亮绿标。",
+        "author_parity": "提交者：{author} · 精度校验：{parity}",
+        "sdk_h2": "SDK、推理框架与部署踩坑指南",
+        "sdk_lbl": "官方 SDK：",
+        "rt_lbl": "支持框架：",
+        "os_lbl": "操作系统：",
+        "quant_lbl": "量化格式：",
+        "pitfalls_h3": "实操注意点与已知坑点",
+        "vs_rel_h2": "相关芯片横评对比",
+        "badge_h2": "嵌入 XChips 实测徽章（GitHub / 魔搭 README）",
+        "models_h1": "全部 15 款端侧评测模型",
+        "models_lead": "覆盖四大主流端侧架构：稠密 GQA Transformer、Qwen3.5 混合 GatedDeltaNet、Gemma 4 / Edge-v2.3 多模态模型，以及 Qwen3.5-35B-A3B 稀疏 MoE。",
+        "models_title": "全部 15 款端侧大模型速度榜（Qwen3.5、Gemma 4、35B MoE）| XChips",
+        "models_desc": "按模型横向对比 82 款端侧芯片在 Qwen3.5-0.8B/2B/4B、Qwen3.5-35B-A3B MoE、Gemma 4 E2B、Qwen3-4B 上的实测推理速度。",
+        "th_paradigm": "架构范式",
+        "th_params": "总参 / 激活参",
+        "th_rss": "预估驻留内存",
+        "th_vchips": "实测芯片数",
+        "th_fastest": "当前实测最快",
+        "roofline_only": "仅理论仿真",
+        "model_h1": "{name} — 82 款端侧芯片推理速度榜",
+        "model_title": "{name} 端侧芯片排行榜 — 82 款 SoC 实测 tok/s | XChips",
+        "model_filter_btn": "在交互看板中筛选 {name} →",
+        "verified_chips_n": "{n} 款芯片有实测",
+        "oom_chips_n": "{n} 款芯片 OOM",
+        "stat_params": "总参数 / 激活参数",
+        "stat_rss": "预估常驻内存 RSS",
+        "stat_read": "单 Token 读取权重",
+        "stat_layers": "层数 / 隐藏维",
+        "model_tbl_h2": "{name} 全 82 款芯片排名",
+        "th_rank": "排名",
+        "th_speed": "Decode 速度",
+        "vs_idx_h1": "热门端侧 AI 芯片横评对比（VS）",
+        "vs_idx_lead": "围绕社区最常纠结的端侧选型组合，逐模型对比 15 款 LLM 的真实 tok/s、内存带宽天花板、Qwen3.5 NPU 兼容度与参考价格。",
+        "vs_idx_title": "端侧 AI 芯片对比 PK（RK3588 vs RK3576、RK1828 vs AX8860、Jetson vs M4）| XChips",
+        "vs_idx_desc": "端侧 AI 芯片大模型速度对比：RK3588 vs RK3576、树莓派 5 vs RK3588、RK1828 vs AX8860、Jetson Orin Nano Super vs Apple M4、DGX Spark vs M5 Max。",
+        "vs_h1": "{a} vs {b} — 端侧大模型速度对比",
+        "vs_title": "{label} 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips",
+        "vs_lead": "基于 XChips 全部 15 款模型实测与 Roofline 数据统计：{a} 胜出 {wa} 项 · {b} 胜出 {wb} 项 · 持平/均 OOM {ties} 项。",
+        "vs_open_pk": "打开交互式 PK 雷达图 →",
+        "vs_page_btn": "{name} 详情页",
+        "vs_tbl_h2": "15 款模型 Decode 速度逐项对比",
+        "th_margin": "速度倍率",
+        "th_faster": "更快芯片",
+        "both_oom": "均超内存 OOM",
+        "only_fit": "唯一可运行",
+        "tie": "基本持平",
+    },
+    "ja": {
+        "nav_home": "ライブ版",
+        "nav_chips": "チップ (82)",
+        "nav_models": "モデル (15)",
+        "nav_vs": "直接比較",
+        "undisclosed": "非公開",
+        "footer_tag": "オープン エッジAIチップ推論速度ベンチマーク · Roofline 物理校正 (2.00% MAPE)",
+        "footer_lb": "インタラクティブ順位表",
+        "footer_pr": "PR で実測投稿",
+        "home_title": "XChips — エッジAIチップ推論速度ベンチマーク（82 SoC × 15 LLM）",
+        "home_desc": "物理校正済み（2.00% MAPE）オープン・エッジAIベンチマーク。82種のエッジSoC/NPUにおける Qwen3.5 GatedDeltaNet・Gemma 4 E2B・35B MoE の実測 tok/s、コスパ、NPU対応状況を比較。",
+        "home_kw": "エッジAIベンチマーク, NPU LLM速度, Qwen3.5 NPU対応, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, Raspberry Pi 5, Jetson, Apple M6, XChips",
+        "chips_h1": "全 82 エッジAIチップ & NPU SoC 一覧",
+        "chips_lead": "XChips が追跡する全 82 種のエッジ SoC・NPU・SBC・ユニファイドメモリチップの実効DRAM帯域、TOPS、参考価格、Qwen3.5 NPU 対応、検証済み実測数を一覧化。",
+        "chips_title": "全 82 エッジAIチップ & NPU ベンチマーク一覧 | XChips",
+        "chips_desc": "82種のエッジAIチップとNPU SoCの実効メモリ帯域、Qwen3.5 GatedDeltaNet NPU対応、LLM生成速度（tok/s）を比較。",
+        "btn_open_lb": "インタラクティブ順位表を開く →",
+        "btn_browse_models": "15モデルを見る",
+        "btn_browse_chips": "82チップを見る",
+        "btn_vs": "チップ直接比較 (VS)",
+        "th_chip": "チップ",
+        "th_vendor": "ベンダー",
+        "th_ram": "メモリ",
+        "th_bw": "実効帯域",
+        "th_npu": "NPU (INT8)",
+        "th_price": "参考価格",
+        "th_q35_npu": "Qwen3.5 NPU",
+        "th_subs": "実測数",
+        "chip_h1": "{name} — エッジAI LLM ベンチマーク & 仕様",
+        "chip_title": "{name} LLMベンチマーク — 実測 tok/s・Qwen3.5 NPU対応・仕様 | XChips",
+        "chip_open": "ライブアプリで {name} を開く →",
+        "verified_n": "{n} 件の実測レシピ",
+        "roofline_proj": "Roofline 理論予測",
+        "stat_vendor": "ベンダー・プロセス",
+        "stat_bw": "実効DRAM帯域",
+        "stat_peak": "ピーク {peak} GB/s",
+        "stat_mem": "メモリ",
+        "stat_opts": "構成例: {opts}",
+        "stat_npu": "NPU / GPU",
+        "stat_tdp_price": "TDP & 参考価格",
+        "chip_tbl_h2": "{name} 全15モデル LLM 推論速度表",
+        "th_model": "モデル",
+        "th_best": "最速 Decode",
+        "th_sim": "Roofline 予測",
+        "th_score": "ChipScore",
+        "th_prov": "検証区分",
+        "th_live": "詳細",
+        "inspect": "詳細を見る →",
+        "cascade": "{n}基カスケード",
+        "pareto": "パレート最適",
+        "cpu_fb": "CPUフォールバック",
+        "recipes_h2": "検証済みレシピ & 再現コマンド ({n})",
+        "recipes_empty_h2": "検証済みレシピ（0件 — Roofline 予測を表示中）",
+        "recipes_empty_p": "このボードをお持ちですか？GitHub / ModelScope リンク付きで実測 tok/s を投稿して XChips に追加できます。",
+        "author_parity": "投稿者: {author} · 精度検証: {parity}",
+        "sdk_h2": "SDK・ランタイム & デプロイ注意点",
+        "sdk_lbl": "SDK:",
+        "rt_lbl": "ランタイム:",
+        "os_lbl": "OS:",
+        "quant_lbl": "量子化:",
+        "pitfalls_h3": "既知の注意点・落とし穴",
+        "vs_rel_h2": "関連チップ比較",
+        "badge_h2": "XChips ベンチマークバッジ（README 埋込用）",
+        "models_h1": "全 15 ベンチマーク対象モデル",
+        "models_lead": "Dense GQA、Qwen3.5 ハイブリッド GatedDeltaNet、Gemma 4 / Edge-v2.3 マルチモーダル、Qwen3.5-35B-A3B スパース MoE の4アーキテクチャを網羅。",
+        "models_title": "全 15 エッジAIモデル別リーダーボード（Qwen3.5・Gemma 4・35B MoE）| XChips",
+        "models_desc": "82種のエッジAIチップにおける Qwen3.5・Gemma 4 E2B・35B MoE・Qwen3-4B の実測推論速度（tok/s）を比較。",
+        "th_paradigm": "アーキテクチャ",
+        "th_params": "総 / 活性パラメータ",
+        "th_rss": "推定 RSS",
+        "th_vchips": "実測チップ数",
+        "th_fastest": "実測最速",
+        "roofline_only": "理論予測のみ",
+        "model_h1": "{name} — 82チップ推論速度リーダーボード",
+        "model_title": "{name} エッジチップ速度順位表 — 82 SoC 実測 tok/s | XChips",
+        "model_filter_btn": "ライブアプリで {name} を絞り込む →",
+        "verified_chips_n": "{n} チップ実測済",
+        "oom_chips_n": "{n} チップ OOM",
+        "stat_params": "総 / 活性パラメータ",
+        "stat_rss": "推定常駐 RSS",
+        "stat_read": "1トークン読込量",
+        "stat_layers": "層数 / 次元",
+        "model_tbl_h2": "{name} 全82チップランキング",
+        "th_rank": "順位",
+        "th_speed": "生成速度",
+        "vs_idx_h1": "主要エッジAIチップ直接比較（VS）",
+        "vs_idx_lead": "ローカルLLMでよく比較されるエッジチップ同士の 15モデル推論速度、実効DRAM帯域、Qwen3.5 NPU対応、価格を並列比較。",
+        "vs_idx_title": "エッジAIチップ比較（RK3588 vs RK3576、Pi 5 vs RK3588、Jetson vs M4）| XChips",
+        "vs_idx_desc": "RK3588 vs RK3576、Raspberry Pi 5 vs RK3588、Hailo-10H vs RK3588、DGX Spark vs M5 Max などの LLM tok/s 直接比較。",
+        "vs_h1": "{a} vs {b} — エッジAI LLM ベンチマーク比較",
+        "vs_title": "{label} LLM 速度比較 — tok/s・メモリ帯域・Qwen3.5 NPU | XChips",
+        "vs_lead": "XChips 全15モデルでの直接比較結果：{a} が {wa} 勝 · {b} が {wb} 勝 · 引き分け/両方OOM {ties} 件。",
+        "vs_open_pk": "ライブ比較ビューを開く →",
+        "vs_page_btn": "{name} 詳細",
+        "vs_tbl_h2": "15モデル推論速度 並列比較",
+        "th_margin": "速度比",
+        "th_faster": "高速チップ",
+        "both_oom": "両方 OOM",
+        "only_fit": "単独動作",
+        "tie": "引き分け",
+    },
+    "ko": {
+        "nav_home": "라이브 앱",
+        "nav_chips": "칩 (82)",
+        "nav_models": "모델 (15)",
+        "nav_vs": "직접 비교",
+        "undisclosed": "비공개",
+        "footer_tag": "오픈 엣지 AI 칩 추론 속도 벤치마크 · Roofline 물리 보정 (2.00% MAPE)",
+        "footer_lb": "인터랙티브 리더보드",
+        "footer_pr": "PR로 실측 제출",
+        "home_title": "XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)",
+        "home_desc": "물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 82개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다.",
+        "home_kw": "엣지AI 벤치마크, NPU LLM 속도, Qwen3.5 NPU 지원, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, 라즈베리파이5, Jetson, Apple M6, XChips",
+        "chips_h1": "전체 82개 엣지 AI 칩 & NPU SoC",
+        "chips_lead": "XChips가 추적하는 82개 엣지 SoC, NPU 보조프로세서, SBC, 통합 메모리 칩의 유효 DRAM 대역폭, TOPS, 참고 가격, Qwen3.5 NPU 호환성 및 실측 건수를 한눈에 비교합니다.",
+        "chips_title": "전체 82개 엣지 AI 칩 & NPU 벤치마크 목록 | XChips",
+        "chips_desc": "82개 엣지 AI 칩과 NPU SoC의 유효 메모리 대역폭, Qwen3.5 GatedDeltaNet NPU 지원, 실측 LLM tok/s를 비교하세요.",
+        "btn_open_lb": "인터랙티브 리더보드 열기 →",
+        "btn_browse_models": "15개 모델 보기",
+        "btn_browse_chips": "82개 칩 보기",
+        "btn_vs": "칩 직접 비교 (VS)",
+        "th_chip": "칩",
+        "th_vendor": "제조사",
+        "th_ram": "메모리",
+        "th_bw": "유효 대역폭",
+        "th_npu": "NPU (INT8)",
+        "th_price": "참고가",
+        "th_q35_npu": "Qwen3.5 NPU",
+        "th_subs": "실측 수",
+        "chip_h1": "{name} — 엣지 AI LLM 벤치마크 & 스펙",
+        "chip_title": "{name} LLM 벤치마크 — 실측 tok/s, Qwen3.5 NPU 지원 & 스펙 | XChips",
+        "chip_open": "라이브 앱에서 {name} 열기 →",
+        "verified_n": "{n}건 실측 레시피",
+        "roofline_proj": "Roofline 이론 예측",
+        "stat_vendor": "제조사 & 공정",
+        "stat_bw": "유효 DRAM 대역폭",
+        "stat_peak": "피크 {peak} GB/s",
+        "stat_mem": "메모리",
+        "stat_opts": "옵션: {opts}",
+        "stat_npu": "NPU / GPU",
+        "stat_tdp_price": "TDP & 참고가",
+        "chip_tbl_h2": "{name} 전체 15개 모델 LLM 속도표",
+        "th_model": "모델",
+        "th_best": "최고 Decode",
+        "th_sim": "Roofline 시뮬",
+        "th_score": "ChipScore",
+        "th_prov": "검증 출처",
+        "th_live": "상세",
+        "inspect": "자세히 →",
+        "cascade": "{n}× 캐스케이드",
+        "pareto": "파레토 최적",
+        "cpu_fb": "CPU 폴백",
+        "recipes_h2": "검증된 실측 레시피 & 재현 명령어 ({n})",
+        "recipes_empty_h2": "검증된 레시피 (0건 — Roofline 예측 표시 중)",
+        "recipes_empty_p": "이 보드를 보유하고 계신가요? GitHub / ModelScope 링크와 함께 실측 tok/s를 제출해 XChips에 반영해 보세요.",
+        "author_parity": "제출자: {author} · 정확도 검증: {parity}",
+        "sdk_h2": "SDK, 런타임 & 배포 가이드",
+        "sdk_lbl": "SDK:",
+        "rt_lbl": "지원 런타임:",
+        "os_lbl": "OS:",
+        "quant_lbl": "양자화:",
+        "pitfalls_h3": "알려진 주의사항 & 이슈",
+        "vs_rel_h2": "관련 칩 직접 비교",
+        "badge_h2": "XChips 벤치마크 배지 삽입 (README용)",
+        "models_h1": "전체 15개 벤치마크 엣지 AI 모델",
+        "models_lead": "Dense GQA, Qwen3.5 하이브리드 GatedDeltaNet, Gemma 4 / Edge-v2.3 멀티모달, Qwen3.5-35B-A3B 희소 MoE 등 4가지 패러다임을 지원합니다.",
+        "models_title": "전체 15개 엣지 AI 모델별 리더보드 (Qwen3.5, Gemma 4, 35B MoE) | XChips",
+        "models_desc": "82개 엣지 칩에서 Qwen3.5, Gemma 4 E2B, 35B MoE, Qwen3-4B의 실측 추론 속도(tok/s)를 비교하세요.",
+        "th_paradigm": "아키텍처",
+        "th_params": "총 / 활성 파라미터",
+        "th_rss": "예상 RSS",
+        "th_vchips": "실측 칩 수",
+        "th_fastest": "실측 최고 속도",
+        "roofline_only": "시뮬레이션만",
+        "model_h1": "{name} — 82개 엣지 칩 리더보드",
+        "model_title": "{name} 엣지 칩 순위표 — 82 SoC 실측 tok/s | XChips",
+        "model_filter_btn": "라이브 앱에서 {name} 필터링 →",
+        "verified_chips_n": "{n}개 칩 실측",
+        "oom_chips_n": "{n}개 칩 OOM",
+        "stat_params": "총 / 활성 파라미터",
+        "stat_rss": "예상 상주 RSS",
+        "stat_read": "1토큰 읽기 가중치",
+        "stat_layers": "레이어 / 차원",
+        "model_tbl_h2": "{name} 전체 82개 칩 순위",
+        "th_rank": "순위",
+        "th_speed": "생성 속도",
+        "vs_idx_h1": "주요 엣지 AI 칩 1:1 직접 비교 (VS)",
+        "vs_idx_lead": "로컬 LLM 커뮤니티에서 가장 자주 비교되는 엣지 칩들의 15개 모델 실측 tok/s, 메모리 대역폭, Qwen3.5 NPU 호환성, 가격을 비교합니다.",
+        "vs_idx_title": "엣지 AI 칩 직접 비교 (RK3588 vs RK3576, Pi 5 vs RK3588, Jetson vs M4) | XChips",
+        "vs_idx_desc": "RK3588 vs RK3576, 라즈베리파이 5 vs RK3588, RK1828 vs AX8860, DGX Spark vs M5 Max 등 1:1 LLM 속도 비교.",
+        "vs_h1": "{a} vs {b} — 엣지 AI LLM 벤치마크 비교",
+        "vs_title": "{label} LLM 속도 비교 — tok/s, 대역폭 & Qwen3.5 NPU | XChips",
+        "vs_lead": "XChips 전체 15개 모델 기준 1:1 비교: {a} {wa}승 · {b} {wb}승 · 무승부/모두 OOM {ties}건.",
+        "vs_open_pk": "라이브 PK 뷰 열기 →",
+        "vs_page_btn": "{name} 상세",
+        "vs_tbl_h2": "15개 모델 생성 속도 비교",
+        "th_margin": "속도 배율",
+        "th_faster": "더 빠른 칩",
+        "both_oom": "모두 OOM",
+        "only_fit": "단독 실행",
+        "tie": "비슷함",
+    },
 }
 
 PAGE_CSS = """
@@ -79,21 +578,25 @@ PAGE_CSS = """
   --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
   --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
   --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
-  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Segoe UI",Roboto,sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Hiragino Sans GB","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.topbar-in{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
 .brand:hover{text-decoration:none}
 .brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
-.nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
 .nav a{color:var(--ink2)}
 .nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.lang-sw{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--subtle)}
+.lang-sw a{padding:3px 7px;border-radius:6px;font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none}
+.lang-sw a:hover{color:var(--ink);text-decoration:none}
+.lang-sw a.cur{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
 .btn:hover{background:var(--subtle);text-decoration:none}
 .btn-dark{background:#111827;color:#fff;border-color:#111827}
@@ -142,18 +645,24 @@ def _esc(val) -> str:
     return html.escape("" if val is None else str(val), quote=True)
 
 
+def _lp(lang: str, rel_path: str) -> str:
+    """Build site-absolute path for a locale. rel_path starts with '/'."""
+    assert rel_path.startswith("/")
+    return rel_path if lang == "en" else f"/{lang}{rel_path}"
+
+
 def _jsonld_script(obj) -> str:
     raw = json.dumps(obj, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
     return f'<script type="application/ld+json">{raw}</script>'
 
 
-def _fmt_price(price) -> str:
+def _fmt_price(price, lang: str = "en") -> str:
     try:
         p = float(price or 0)
     except (TypeError, ValueError):
-        return "Undisclosed"
+        return UI[lang]["undisclosed"]
     if p <= 0:
-        return "Undisclosed"
+        return UI[lang]["undisclosed"]
     return f"${p:g}"
 
 
@@ -167,13 +676,14 @@ def _fmt_tps(v) -> str:
     return f"{f:.2f}" if f < 10 else f"{f:.1f}"
 
 
-def _q35_pill(status: str) -> str:
-    lbl, cls = Q35_META.get(status or "", ("Unknown", "pill-gray"))
+def _q35_pill(status: str, lang: str = "en") -> str:
+    lbl = Q35_LABELS[lang].get(status or "", status or "—")
+    cls = Q35_CLASS.get(status or "", "pill-gray")
     return f'<span class="pill {cls}">{_esc(lbl)}</span>'
 
 
-def _tier_pill(tier: str) -> str:
-    lbl = TIER_EN.get(tier, tier)
+def _tier_pill(tier: str, lang: str = "en") -> str:
+    lbl = TIER_LABELS_I18N[lang].get(tier, tier)
     cls = {
         "lab_verified": "pill-green",
         "vendor_reported": "pill-blue",
@@ -195,29 +705,47 @@ def _shields_badge(chip_name: str, model_name: str, speed_text: str, chip_id: st
     return img_url, md
 
 
-def _render_shell(title: str, description: str, canonical_path: str, active_nav: str, body_html: str, jsonld_list=None, keywords: str = "") -> str:
-    canonical = f"{SITE_URL}{canonical_path}"
+def _hreflang_tags(rel_path: str) -> str:
+    lines = [
+        f'<link rel="alternate" hreflang="{HREFLANG[lc]}" href="{_esc(SITE_URL + _lp(lc, rel_path))}" />'
+        for lc in LOCALES
+    ]
+    lines.append(f'<link rel="alternate" hreflang="x-default" href="{_esc(SITE_URL + _lp("en", rel_path))}" />')
+    return "\n".join(lines)
+
+
+def _render_shell(lang: str, title: str, description: str, rel_path: str, active_nav: str, body_html: str, jsonld_list=None, keywords: str = "") -> str:
+    u = UI[lang]
+    canonical = f"{SITE_URL}{_lp(lang, rel_path)}"
     jsonld_html = "\n".join(_jsonld_script(j) for j in (jsonld_list or []))
     kw_meta = f'\n<meta name="keywords" content="{_esc(keywords)}" />' if keywords else ""
+    llms_href = "/zh/llms.txt" if lang == "zh" else "/llms.txt"
+
     nav_items = [
-        ("/", "Live App", "home"),
-        ("/chips/", "Chips (82)", "chips"),
-        ("/models/", "Models (15)", "models"),
-        ("/vs/", "VS Comparisons", "vs"),
-        ("/llms.txt", "llms.txt", "llms"),
+        (_lp(lang, "/"), u["nav_home"], "home"),
+        (_lp(lang, "/chips/"), u["nav_chips"], "chips"),
+        (_lp(lang, "/models/"), u["nav_models"], "models"),
+        (_lp(lang, "/vs/"), u["nav_vs"], "vs"),
+        (llms_href, "llms.txt", "llms"),
     ]
     nav_html = "".join(
         f'<a href="{href}" class="{"active" if key == active_nav else ""}">{_esc(label)}</a>'
         for href, label, key in nav_items
     )
+    lang_sw = "".join(
+        f'<a href="{_esc(_lp(lc, rel_path))}" class="{"cur" if lc == lang else ""}" hreflang="{HREFLANG[lc]}">{LOCALE_LABEL[lc]}</a>'
+        for lc in LOCALES
+    )
+
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{HTML_LANG[lang]}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{_esc(title)}</title>
 <meta name="description" content="{_esc(description)}" />{kw_meta}
 <link rel="canonical" href="{_esc(canonical)}" />
+{_hreflang_tags(rel_path)}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
@@ -235,9 +763,10 @@ def _render_shell(title: str, description: str, canonical_path: str, active_nav:
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="/"><span class="brand-mark">X</span><span>XChips</span></a>
+    <a class="brand" href="{_lp(lang, '/')}"><span class="brand-mark">X</span><span>XChips</span></a>
     <nav class="nav">
       {nav_html}
+      <div class="lang-sw" aria-label="Language">{lang_sw}</div>
       <a class="btn btn-dark" href="{_esc(GITHUB_URL)}" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
@@ -245,15 +774,15 @@ def _render_shell(title: str, description: str, canonical_path: str, active_nav:
 <main class="wrap">
 {body_html}
 <footer class="footer">
-  <div><strong>XChips (xchips.org)</strong> — Open Edge AI Chip Speed &amp; Score Benchmark · Calibrated Roofline (2.00% MAPE)</div>
+  <div><strong>XChips (xchips.org)</strong> — {_esc(u["footer_tag"])}</div>
   <div>
-    <a href="/">Interactive Leaderboard</a> ·
-    <a href="/chips/">82 Chips</a> ·
-    <a href="/models/">15 Models</a> ·
-    <a href="/vs/">VS</a> ·
-    <a href="/llms.txt">llms.txt</a> ·
+    <a href="{_lp(lang, '/')}">{_esc(u["footer_lb"])}</a> ·
+    <a href="{_lp(lang, '/chips/')}">{_esc(u["nav_chips"])}</a> ·
+    <a href="{_lp(lang, '/models/')}">{_esc(u["nav_models"])}</a> ·
+    <a href="{_lp(lang, '/vs/')}">{_esc(u["nav_vs"])}</a> ·
+    <a href="{llms_href}">llms.txt</a> ·
     <a href="/data/arena_bundle.json">JSON API</a> ·
-    <a href="{_esc(GITHUB_URL)}" target="_blank" rel="noopener">Submit via PR</a>
+    <a href="{_esc(GITHUB_URL)}" target="_blank" rel="noopener">{_esc(u["footer_pr"])}</a>
   </div>
 </footer>
 </main>
@@ -314,16 +843,13 @@ def _write_og_card(ov_stats: dict):
     img = Image.new("RGB", (W, H), "#0b1120")
     draw = ImageDraw.Draw(img)
 
-    # Subtle engineering grid
     for x in range(0, W, 48):
         draw.line([(x, 0), (x, H)], fill="#141e33", width=1)
     for y in range(0, H, 48):
         draw.line([(0, y), (W, y)], fill="#141e33", width=1)
 
-    # Emerald top accent stripe
     draw.rectangle([(0, 0), (W, 8)], fill="#10b981")
 
-    # Brand pill
     f_pill = _load_font(20, bold=True)
     f_title = _load_font(58, bold=True)
     f_sub = _load_font(27, bold=False)
@@ -348,7 +874,6 @@ def _write_og_card(ov_stats: dict):
         font=f_sub,
     )
 
-    # Dynamic real verified highlights from arena DB
     ax_cell = arena.get_cell_detail("ax8860", "qwen35_08b")
     m6_cell = arena.get_cell_detail("apple_m6", "qwen35_2b")
     rk_cell = arena.get_cell_detail("rk3562", "edge_v23_03b_dualffn")
@@ -373,7 +898,7 @@ def _write_og_card(ov_stats: dict):
     draw.line([(64, 554), (W - 64, 554)], fill="#1e293b", width=2)
     draw.text(
         (64, 574),
-        "Qwen3.5 GatedDeltaNet NPU Matrix  ·  Gemma 4 E2B  ·  35B MoE  ·  ModelScope / HuggingFace / GitHub",
+        "Qwen3.5 GatedDeltaNet NPU Matrix  ·  Gemma 4 E2B  ·  35B MoE  ·  EN / 中文 / 日本語 / 한국어",
         fill="#94a3b8",
         font=f_foot,
     )
@@ -407,33 +932,11 @@ Sitemap: {SITE_URL}/sitemap.xml
     (DOCS_DIR / "robots.txt").write_text(robots, encoding="utf-8")
 
 
-def _write_llms_txt(chips, models, subs, ov_stats, lb_by_model):
+def _write_llms_txt(chips, models, ov_stats, lb_by_model):
     q35_groups = {k: [] for k in arena.VALID_QWEN35_NPU_STATUSES}
     for c in chips:
         st = (c.get("usage") or {}).get("qwen35_npu_status", "nda_unverified")
         q35_groups.setdefault(st, []).append(c["name"])
-
-    lines = [
-        "# XChips — Edge AI Chip Speed & Score Benchmark",
-        "",
-        f"> Canonical URL: {SITE_URL}/",
-        f"> Raw JSON Dataset: {SITE_URL}/data/arena_bundle.json",
-        f"> Source Repository: {GITHUB_URL}",
-        "",
-        "XChips is an open, physics-calibrated edge AI inference benchmark covering "
-        f"{ov_stats['total_chips']} edge SoCs, NPU coprocessors, and unified-memory accelerators across "
-        f"{ov_stats['total_models']} models ({ov_stats['total_cells']} hardware × model cells) with "
-        f"{ov_stats['total_submissions']} verified recipes across {ov_stats['verified_chips_count']} chips.",
-        "",
-        "## Core Methodology & Provenance Guarantees",
-        "- Roofline physics model calibrated against real lab hardware anchors to 2.00% MAPE (`python3 sim.py --calibrate`).",
-        "- Unified 0.85 RAM OOM cap across simulation and community submission validation (multi-chip cascades compute `effective_ram_gb = ram_gb * chip_count` and `effective_price_usd = price_usd * chip_count`).",
-        "- Strict provenance separation: `lab_verified`, `vendor_reported`, `vendor_repo`, `community_verified`, `community_pr`, and `community_repo` are never conflated with `sim_baseline` Roofline projections.",
-        "- Multi-hub reproducibility: 100% of verified submissions carry `https://` links (ModelScope, HuggingFace, GitHub, Modelers, Gitee), `repro_cmd`, and `parity` checks.",
-        "- Tracks `Qwen3.5` Hybrid GatedDeltaNet NPU vs CPU fallback reality (`verified_native`, `partial_constrained`, `cpu_gpu_only`, `unsupported`, `nda_unverified`).",
-        "",
-        "## Verified Highlights by Headline Model",
-    ]
 
     headline_models = [
         "qwen35_08b",
@@ -446,26 +949,46 @@ def _write_llms_txt(chips, models, subs, ov_stats, lb_by_model):
         "edge_v23_03b_dualffn",
     ]
     model_map = {m["id"]: m for m in models}
+
+    # English llms.txt
+    lines = [
+        "# XChips — Edge AI Chip Speed & Score Benchmark",
+        "",
+        f"> Canonical URL: {SITE_URL}/",
+        f"> Multilingual Editions: {SITE_URL}/ (EN) · {SITE_URL}/zh/ (中文) · {SITE_URL}/ja/ (日本語) · {SITE_URL}/ko/ (한국어)",
+        f"> Chinese GEO Index: {SITE_URL}/zh/llms.txt",
+        f"> Raw JSON Dataset: {SITE_URL}/data/arena_bundle.json",
+        f"> Source Repository: {GITHUB_URL}",
+        "",
+        "XChips is an open, physics-calibrated edge AI inference benchmark covering "
+        f"{ov_stats['total_chips']} edge SoCs, NPU coprocessors, and unified-memory accelerators across "
+        f"{ov_stats['total_models']} models ({ov_stats['total_cells']} hardware × model cells) with "
+        f"{ov_stats['total_submissions']} verified recipes across {ov_stats['verified_chips_count']} chips.",
+        "",
+        "## Core Methodology & Provenance Guarantees",
+        "- Roofline physics model calibrated against real lab hardware anchors to 2.00% MAPE (`python3 sim.py --calibrate`).",
+        "- Unified 0.85 RAM OOM cap across simulation and community submission validation.",
+        "- Strict provenance separation (`lab_verified`, `vendor_reported`, `vendor_repo`, `community_verified`, `community_pr`, `community_repo` vs `sim_baseline`).",
+        "- Multi-hub reproducibility: 100% of verified submissions carry `https://` links (ModelScope, HuggingFace, GitHub, Modelers, Gitee), `repro_cmd`, and `parity` checks.",
+        "- Tracks `Qwen3.5` Hybrid GatedDeltaNet NPU vs CPU fallback reality.",
+        "",
+        "## Verified Highlights by Headline Model",
+    ]
     for mid in headline_models:
         m = model_map.get(mid)
         if not m:
             continue
         lb = lb_by_model[mid]
-        verified = [e for e in lb["entries"] if e["verification_tier"] != "sim_baseline"]
-        verified.sort(key=lambda e: -float(e["decode_tps"]))
+        verified = sorted([e for e in lb["entries"] if e["verification_tier"] != "sim_baseline"], key=lambda e: -float(e["decode_tps"]))
         lines.append(f"### {m['name']} ({SITE_URL}/models/{mid}/)")
-        if not verified:
-            lines.append("- Roofline projection only (no verified submissions yet).")
-        else:
-            for e in verified[:8]:
-                cc = f" ({e['chip_count']}x)" if e.get("chip_count", 1) > 1 else ""
-                price = _fmt_price(e["effective_price_usd"])
-                eng = (e.get("best_recipe") or {}).get("engine", "")
-                lines.append(
-                    f"- {e['chip']['name']}{cc}: {e['decode_tps']} tok/s | "
-                    f"Tier: {e['verification_tier']} | Engine: {eng} | Price: {price} | "
-                    f"{SITE_URL}/chips/{e['chip_id']}/"
-                )
+        for e in verified[:8]:
+            cc = f" ({e['chip_count']}x)" if e.get("chip_count", 1) > 1 else ""
+            eng = (e.get("best_recipe") or {}).get("engine", "")
+            lines.append(
+                f"- {e['chip']['name']}{cc}: {e['decode_tps']} tok/s | "
+                f"Tier: {e['verification_tier']} | Engine: {eng} | Price: {_fmt_price(e['effective_price_usd'], 'en')} | "
+                f"{SITE_URL}/chips/{e['chip_id']}/"
+            )
         lines.append("")
 
     lines.extend([
@@ -485,8 +1008,137 @@ def _write_llms_txt(chips, models, subs, ov_stats, lb_by_model):
     for slug, _a, _b, label in VS_PAIRS:
         lines.append(f"- {label}: {SITE_URL}/vs/{slug}/")
     lines.append("")
-
     (DOCS_DIR / "llms.txt").write_text("\n".join(lines), encoding="utf-8")
+
+    # Chinese zh/llms.txt
+    zh_lines = [
+        "# XChips — 开源端侧 AI 芯片推理速度与综合榜",
+        "",
+        f"> 中文主页：{SITE_URL}/zh/",
+        f"> 多语版本：{SITE_URL}/ (EN) · {SITE_URL}/zh/ (中文) · {SITE_URL}/ja/ (日本語) · {SITE_URL}/ko/ (한국어)",
+        f"> 原始 JSON 数据集：{SITE_URL}/data/arena_bundle.json",
+        f"> 开源仓库：{GITHUB_URL}",
+        "",
+        f"XChips 是开源、物理校准的端侧 AI 芯片大模型推理基准，覆盖 {ov_stats['total_chips']} 款端侧 SoC/NPU 与桌面统一内存芯片 × "
+        f"{ov_stats['total_models']} 款模型（共 {ov_stats['total_cells']} 个硬件×模型单元），收录 {ov_stats['total_submissions']} 条带复现命令与外链的实测数据（覆盖 {ov_stats['verified_chips_count']} 款芯片），Roofline 物理仿真误差 2.00% MAPE。",
+        "",
+        "## 核心方法论与防幻觉保障",
+        "- Roofline 屋顶线物理模型与实机实测锚点校准至 2.00% MAPE，统一执行 0.85 内存 OOM 上限校验。",
+        "- 严格区分实机实测（lab_verified）、厂商实测（vendor_reported）、厂商仓库（vendor_repo）、社区实测（community_verified）与理论仿真（sim_baseline），永不混排。",
+        "- 100% 实测记录附带可复现命令、精度校验说明以及 ModelScope（魔搭）/ HuggingFace / GitHub / 魔乐 Modelers / Gitee 合法 `https://` 链接。",
+        "- 逐芯片追踪 Qwen3.5 混合 GatedDeltaNet 架构的真实 NPU 支持度（区分原生 NPU、受限支持、仅 CPU/GPU 回退与不支持）。",
+        "",
+        "## 核心模型实测速览",
+    ]
+    for mid in headline_models:
+        m = model_map.get(mid)
+        if not m:
+            continue
+        lb = lb_by_model[mid]
+        verified = sorted([e for e in lb["entries"] if e["verification_tier"] != "sim_baseline"], key=lambda e: -float(e["decode_tps"]))
+        zh_lines.append(f"### {m['name']} ({SITE_URL}/zh/models/{mid}/)")
+        for e in verified[:8]:
+            cc = f" ({e['chip_count']}卡)" if e.get("chip_count", 1) > 1 else ""
+            eng = (e.get("best_recipe") or {}).get("engine", "")
+            tlbl = TIER_LABELS_I18N["zh"].get(e["verification_tier"], e["verification_tier"])
+            zh_lines.append(
+                f"- {e['chip']['name']}{cc}: {e['decode_tps']} tok/s | 来源：{tlbl} | 引擎：{eng} | "
+                f"参考价：{_fmt_price(e['effective_price_usd'], 'zh')} | {SITE_URL}/zh/chips/{e['chip_id']}/"
+            )
+        zh_lines.append("")
+
+    zh_lines.extend([
+        "## Qwen3.5 GatedDeltaNet 82 款芯片 NPU 支持汇总",
+        f"- 原生 NPU / GPU 已验证 ({len(q35_groups['verified_native'])})：" + "、".join(q35_groups["verified_native"]),
+        f"- 部分受限支持 ({len(q35_groups['partial_constrained'])})：" + "、".join(q35_groups["partial_constrained"]),
+        f"- 仅 CPU / GPU 回退 ({len(q35_groups['cpu_gpu_only'])})：" + "、".join(q35_groups["cpu_gpu_only"]),
+        f"- NPU 不支持 ({len(q35_groups['unsupported'])})：" + "、".join(q35_groups["unsupported"]),
+        f"- NDA / 待验证 ({len(q35_groups['nda_unverified'])})：" + "、".join(q35_groups["nda_unverified"]),
+        "",
+        "## 中文栏目与热门芯片对比",
+        f"- 中文交互榜单：{SITE_URL}/zh/",
+        f"- 82 款芯片目录：{SITE_URL}/zh/chips/",
+        f"- 15 款模型排行：{SITE_URL}/zh/models/",
+        f"- 热门芯片对比：{SITE_URL}/zh/vs/",
+    ])
+    for slug, _a, _b, label in VS_PAIRS:
+        zh_lines.append(f"- {label}: {SITE_URL}/zh/vs/{slug}/")
+    zh_lines.append("")
+    zh_dir = DOCS_DIR / "zh"
+    zh_dir.mkdir(parents=True, exist_ok=True)
+    (zh_dir / "llms.txt").write_text("\n".join(zh_lines), encoding="utf-8")
+
+
+def _write_localized_app_entries():
+    """Generate docs/{zh,ja,ko}/index.html with native SEO metadata and default locale."""
+    base_html = (ROOT / "web" / "arena.html").read_text(encoding="utf-8")
+    for lang in ("zh", "ja", "ko"):
+        u = UI[lang]
+        out_dir = DOCS_DIR / lang
+        out_dir.mkdir(parents=True, exist_ok=True)
+        h = base_html
+        h = h.replace('<html lang="en" data-theme="light">', f'<html lang="{HTML_LANG[lang]}" data-theme="light">', 1)
+        h = re.sub(r"<title>.*?</title>", f"<title>{_esc(u['home_title'])}</title>", h, count=1)
+        h = re.sub(
+            r'<meta name="description" content=".*?" />',
+            f'<meta name="description" content="{_esc(u["home_desc"])}" />',
+            h,
+            count=1,
+        )
+        h = re.sub(
+            r'<meta name="keywords" content=".*?" />',
+            f'<meta name="keywords" content="{_esc(u["home_kw"])}" />\n'
+            f'<meta name="xchips-lang" content="{lang}" />\n'
+            f'<meta name="xchips-base" content="../" />',
+            h,
+            count=1,
+        )
+        h = h.replace(
+            '<link rel="canonical" href="https://xchips.org/" />',
+            f'<link rel="canonical" href="{SITE_URL}/{lang}/" />',
+            1,
+        )
+        h = h.replace(
+            '<meta property="og:url" content="https://xchips.org/" />',
+            f'<meta property="og:url" content="{SITE_URL}/{lang}/" />',
+            1,
+        )
+        h = re.sub(
+            r'<meta property="og:title" content=".*?" />',
+            f'<meta property="og:title" content="{_esc(u["home_title"])}" />',
+            h,
+            count=1,
+        )
+        h = re.sub(
+            r'<meta property="og:description" content=".*?" />',
+            f'<meta property="og:description" content="{_esc(u["home_desc"])}" />',
+            h,
+            count=1,
+        )
+        h = re.sub(
+            r'<meta name="twitter:title" content=".*?" />',
+            f'<meta name="twitter:title" content="{_esc(u["home_title"])}" />',
+            h,
+            count=1,
+        )
+        h = re.sub(
+            r'<meta name="twitter:description" content=".*?" />',
+            f'<meta name="twitter:description" content="{_esc(u["home_desc"])}" />',
+            h,
+            count=1,
+        )
+        llms_rel = "llms.txt" if lang == "zh" else "../llms.txt"
+        noscript_block = (
+            "<noscript>\n"
+            '    <div style="max-width:860px;margin:24px auto;padding:20px;border:1px solid #e5e7eb;border-radius:12px;font-family:sans-serif;">\n'
+            f'      <h1>{_esc(u["home_title"])}</h1>\n'
+            f'      <p>{_esc(u["home_desc"])}</p>\n'
+            f'      <p><a href="chips/">{_esc(u["nav_chips"])}</a> · <a href="models/">{_esc(u["nav_models"])}</a> · <a href="vs/">{_esc(u["nav_vs"])}</a> · <a href="{llms_rel}">llms.txt</a> · <a href="../data/arena_bundle.json">JSON</a></p>\n'
+            "    </div>\n"
+            "  </noscript>"
+        )
+        h = re.sub(r"<noscript>[\s\S]*?</noscript>", lambda _m: noscript_block, h, count=1)
+        (out_dir / "index.html").write_text(h, encoding="utf-8")
 
 
 def _clean_subdir(path: pathlib.Path):
@@ -513,8 +1165,9 @@ def _render_links_bar(links) -> str:
     return f'<div class="link-row">{"".join(items)}</div>' if items else ""
 
 
-def _build_chip_pages(chips, models, subs, lb_by_model):
-    chips_dir = DOCS_DIR / "chips"
+def _build_chip_pages(lang: str, base_dir: pathlib.Path, chips, models, subs, lb_by_model):
+    u = UI[lang]
+    chips_dir = base_dir / "chips"
     _clean_subdir(chips_dir)
 
     subs_by_chip = {}
@@ -526,44 +1179,43 @@ def _build_chip_pages(chips, models, subs, lb_by_model):
         vs_by_chip.setdefault(a_id, []).append((slug, label))
         vs_by_chip.setdefault(b_id, []).append((slug, label))
 
-    # Build index table rows
     dir_rows = []
     for c in sorted(chips, key=lambda x: (x.get("vendor", ""), x.get("name", ""))):
         cid = c["id"]
-        u = c.get("usage") or {}
-        q35 = u.get("qwen35_npu_status", "nda_unverified")
+        usage = c.get("usage") or {}
+        q35 = usage.get("qwen35_npu_status", "nda_unverified")
         c_subs = subs_by_chip.get(cid, [])
         top_q35 = next((e for e in lb_by_model["qwen35_2b"]["entries"] if e["chip_id"] == cid), None)
         q35_2b_txt = "OOM" if (top_q35 and top_q35["oom"]) else (f"{_fmt_tps(top_q35['decode_tps'])} tok/s" if top_q35 else "—")
         row_cls = ' class="verified-row"' if c_subs else ""
         dir_rows.append(
             f"<tr{row_cls}>"
-            f'<td><a href="/chips/{_esc(cid)}/"><strong>{_esc(c["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(c.get("category", ""))}</div></td>'
+            f'<td><a href="{_lp(lang, f"/chips/{cid}/")}"><strong>{_esc(c["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(c.get("category", ""))}</div></td>'
             f'<td>{_esc(c.get("vendor", ""))}</td>'
             f'<td class="num">{_esc(c.get("ram_gb_default", ""))} GB</td>'
             f'<td class="num">{_esc(c.get("mem_bw_eff_gbs", ""))} GB/s</td>'
             f'<td class="num">{_esc(c.get("npu_tops_int8", 0))} TOPS</td>'
-            f'<td class="num">{_esc(_fmt_price(c.get("price_usd")))}</td>'
+            f'<td class="num">{_esc(_fmt_price(c.get("price_usd"), lang))}</td>'
             f'<td class="num">{_esc(q35_2b_txt)}</td>'
-            f'<td>{_q35_pill(q35)}</td>'
+            f'<td>{_q35_pill(q35, lang)}</td>'
             f'<td class="num">{len(c_subs)}</td>'
             f"</tr>"
         )
 
     dir_body = f"""
-<div class="crumb"><a href="/">XChips</a> / <span>Chips</span></div>
-<h1>All 82 Edge AI Chips &amp; NPU SoCs</h1>
-<p class="lead">Every edge SoC, NPU coprocessor, SBC, and unified-memory desktop chip tracked by XChips, with effective DRAM bandwidth, TOPS, reference pricing, Qwen3.5 GatedDeltaNet NPU compatibility, and verified benchmark counts.</p>
+<div class="crumb"><a href="{_lp(lang, '/')}">XChips</a> / <span>{_esc(u["nav_chips"])}</span></div>
+<h1>{_esc(u["chips_h1"])}</h1>
+<p class="lead">{_esc(u["chips_lead"])}</p>
 <div class="hero-actions">
-  <a class="btn btn-dark" href="/">Open Interactive Leaderboard →</a>
-  <a class="btn" href="/vs/">Head-to-Head Comparisons</a>
-  <a class="btn" href="/models/">Browse 15 Models</a>
+  <a class="btn btn-dark" href="{_lp(lang, '/')}">{_esc(u["btn_open_lb"])}</a>
+  <a class="btn" href="{_lp(lang, '/vs/')}">{_esc(u["btn_vs"])}</a>
+  <a class="btn" href="{_lp(lang, '/models/')}">{_esc(u["btn_browse_models"])}</a>
 </div>
 <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Chip</th><th>Vendor</th><th>RAM</th><th>Eff. BW</th><th>NPU (INT8)</th><th>Price</th><th>Qwen3.5-2B</th><th>Qwen3.5 NPU</th><th>Verified Subs</th>
+        <th>{_esc(u["th_chip"])}</th><th>{_esc(u["th_vendor"])}</th><th>{_esc(u["th_ram"])}</th><th>{_esc(u["th_bw"])}</th><th>{_esc(u["th_npu"])}</th><th>{_esc(u["th_price"])}</th><th>Qwen3.5-2B</th><th>{_esc(u["th_q35_npu"])}</th><th>{_esc(u["th_subs"])}</th>
       </tr>
     </thead>
     <tbody>{"".join(dir_rows)}</tbody>
@@ -575,37 +1227,36 @@ def _build_chip_pages(chips, models, subs, lb_by_model):
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "XChips", "item": f"{SITE_URL}/"},
-                {"@type": "ListItem", "position": 2, "name": "Chips", "item": f"{SITE_URL}/chips/"},
+                {"@type": "ListItem", "position": 1, "name": "XChips", "item": SITE_URL + _lp(lang, "/")},
+                {"@type": "ListItem", "position": 2, "name": u["nav_chips"], "item": SITE_URL + _lp(lang, "/chips/")},
             ],
         }
     ]
     (chips_dir / "index.html").write_text(
         _render_shell(
-            title="All 82 Edge AI Chips & NPU Benchmarks | XChips",
-            description="Compare 82 edge AI chips, NPU SoCs, SBCs, and unified-memory accelerators: effective DRAM bandwidth, Qwen3.5 GatedDeltaNet NPU support, and verified LLM tok/s.",
-            canonical_path="/chips/",
+            lang=lang,
+            title=u["chips_title"],
+            description=u["chips_desc"],
+            rel_path="/chips/",
             active_nav="chips",
             body_html=dir_body,
             jsonld_list=dir_jsonld,
-            keywords="edge AI chips, NPU SoC list, RK3588, RK3576, RK1828, AX8860, CIX P1, Jetson, Apple Silicon, Qwen3.5 NPU",
+            keywords=u["home_kw"],
         ),
         encoding="utf-8",
     )
 
-    # Individual chip pages
     for c in chips:
         cid = c["id"]
         c_dir = chips_dir / cid
         c_dir.mkdir(parents=True, exist_ok=True)
-        u = arena._normalize_usage(c.get("usage"))
-        q35 = u.get("qwen35_npu_status", "nda_unverified")
+        usage = arena._normalize_usage(c.get("usage"))
+        q35 = usage.get("qwen35_npu_status", "nda_unverified")
         c_subs = sorted(
             [arena._normalize_submission_view(s) for s in subs_by_chip.get(cid, [])],
             key=lambda x: (-float(x["decode_tps"]), x["model_id"]),
         )
 
-        # Build 15-model table for this chip
         m_rows = []
         best_verified_entry = None
         for m in models:
@@ -615,24 +1266,24 @@ def _build_chip_pages(chips, models, subs, lb_by_model):
             if is_ver and (best_verified_entry is None or float(e["decode_tps"]) > float(best_verified_entry[0]["decode_tps"])):
                 best_verified_entry = (e, m)
             tps_cell = '<span class="oom">OOM</span>' if e["oom"] else f'<strong>{_fmt_tps(e["decode_tps"])} tok/s</strong>'
-            cc_note = f' <span class="pill pill-blue">{e["chip_count"]}× cascade</span>' if e.get("chip_count", 1) > 1 else ""
-            pareto_note = ' <span class="pill pill-green">Pareto</span>' if e.get("is_pareto") else ""
-            cpu_note = ' <span class="pill pill-amber">CPU Fallback</span>' if e.get("cpu_fallback") else ""
+            cc_note = f' <span class="pill pill-blue">{_esc(u["cascade"].format(n=e["chip_count"]))}</span>' if e.get("chip_count", 1) > 1 else ""
+            pareto_note = f' <span class="pill pill-green">{_esc(u["pareto"])}</span>' if e.get("is_pareto") else ""
+            cpu_note = f' <span class="pill pill-amber">{_esc(u["cpu_fb"])}</span>' if e.get("cpu_fallback") else ""
             row_cls = ' class="verified-row"' if is_ver else ""
+            p_lbl = PARADIGM_LABELS[lang].get(m.get("paradigm", ""), m.get("paradigm", ""))
             m_rows.append(
                 f"<tr{row_cls}>"
-                f'<td><a href="/models/{_esc(mid)}/"><strong>{_esc(m["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(PARADIGM_META.get(m.get("paradigm", ""), m.get("paradigm", "")))}</div></td>'
+                f'<td><a href="{_lp(lang, f"/models/{mid}/")}"><strong>{_esc(m["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(p_lbl)}</div></td>'
                 f'<td class="num">{tps_cell}{cc_note}</td>'
                 f'<td class="num">{_fmt_tps(e["sim_ar_tps"])} tok/s</td>'
                 f'<td class="num">{_esc(e["arena_elo"])}</td>'
                 f'<td class="num">{e["tps_per_dollar"]:.2f}</td>'
                 f'<td class="num">{e["tps_per_watt"]:.2f}</td>'
-                f'<td>{_tier_pill(e["verification_tier"])}{pareto_note}{cpu_note}</td>'
-                f'<td><a href="/?chip={_esc(cid)}&amp;model={_esc(mid)}">Inspect →</a></td>'
+                f'<td>{_tier_pill(e["verification_tier"], lang)}{pareto_note}{cpu_note}</td>'
+                f'<td><a href="{_lp(lang, "/")}?chip={_esc(cid)}&amp;model={_esc(mid)}">{_esc(u["inspect"])}</a></td>'
                 f"</tr>"
             )
 
-        # Pick badge headline
         if best_verified_entry:
             be, bm = best_verified_entry
             badge_img, badge_md = _shields_badge(c["name"], bm["name"], f"{be['decode_tps']} tok/s", cid, verified=True)
@@ -641,7 +1292,6 @@ def _build_chip_pages(chips, models, subs, lb_by_model):
             spd = "OOM" if q25["oom"] else f"{q25['sim_ar_tps']} tok/s (Sim)"
             badge_img, badge_md = _shields_badge(c["name"], "Qwen2.5-1.5B", spd, cid, verified=False, oom=q25["oom"])
 
-        # Verified recipes section
         if c_subs:
             rec_cards = []
             for s in c_subs:
@@ -651,71 +1301,67 @@ def _build_chip_pages(chips, models, subs, lb_by_model):
                 repro_html = f"<pre>{_esc(repro)}</pre>" if repro else ""
                 notes_val = s.get("notes") or ""
                 notes_html = f'<p style="font-size:13px;color:var(--ink2);margin:6px 0 0;">{_esc(notes_val)}</p>' if notes_val else ""
+                ap = u["author_parity"].format(author=s.get("author", ""), parity=parity)
                 rec_cards.append(
                     f'<div class="card">'
                     f'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">'
                     f'<div><strong>{_esc(s["model_id"])}</strong> · {_esc(s.get("engine", ""))} · <code>{_esc(s.get("quant", ""))}</code></div>'
-                    f'<div>{_tier_pill(s["verification_tier"])} <strong class="num" style="margin-left:6px">{_esc(s["decode_tps"])} tok/s</strong></div>'
+                    f'<div>{_tier_pill(s["verification_tier"], lang)} <strong class="num" style="margin-left:6px">{_esc(s["decode_tps"])} tok/s</strong></div>'
                     f'</div>'
-                    f'<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">Author: {_esc(s.get("author", ""))} · Parity: {_esc(parity)}</div>'
-                    f'{repro_html}'
-                    f'{notes_html}'
-                    f'{links_html}'
+                    f'<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">{_esc(ap)}</div>'
+                    f'{repro_html}{notes_html}{links_html}'
                     f"</div>"
                 )
-            recipes_section = f'<h2>Verified Recipes &amp; Repro Commands ({len(c_subs)})</h2><div style="display:flex;flex-direction:column;gap:12px;">{"".join(rec_cards)}</div>'
+            recipes_section = f'<h2>{_esc(u["recipes_h2"].format(n=len(c_subs)))}</h2><div style="display:flex;flex-direction:column;gap:12px;">{"".join(rec_cards)}</div>'
         else:
             recipes_section = (
-                '<h2>Verified Recipes (0 yet — Roofline Projected)</h2>'
-                '<div class="card"><p style="margin:0;">Have this board on your desk? '
-                f'<a href="/?chip={_esc(cid)}">Submit a verified tok/s measurement with a GitHub / ModelScope link</a> '
-                'to turn this chip green on XChips.</p></div>'
+                f'<h2>{_esc(u["recipes_empty_h2"])}</h2>'
+                f'<div class="card"><p style="margin:0;"><a href="{_lp(lang, "/")}?chip={_esc(cid)}">{_esc(u["recipes_empty_p"])}</a></p></div>'
             )
 
-        # SDK & Gotchas
-        usage_links = _render_links_bar(u.get("links"))
-        gotchas = u.get("gotchas") or []
+        usage_links = _render_links_bar(usage.get("links"))
+        gotchas = usage.get("gotchas") or []
         gotchas_html = f'<ul class="gotchas">{"".join(f"<li>{_esc(g)}</li>" for g in gotchas)}</ul>' if gotchas else ""
-        quickstart_html = f'<pre>{_esc(u.get("quickstart_cmd"))}</pre>' if u.get("quickstart_cmd") else ""
+        quickstart_html = f'<pre>{_esc(usage.get("quickstart_cmd"))}</pre>' if usage.get("quickstart_cmd") else ""
 
-        # Related VS links
         rel_vs = vs_by_chip.get(cid, [])
         vs_html = ""
         if rel_vs:
-            vs_links = "".join(f'<a class="chip-link" href="/vs/{_esc(slug)}/">{_esc(lbl)} →</a>' for slug, lbl in rel_vs)
-            vs_html = f'<h2>Head-to-Head Comparisons</h2><div class="link-row">{vs_links}</div>'
+            vs_links = "".join(f'<a class="chip-link" href="{_lp(lang, f"/vs/{slug}/")}">{_esc(lbl)} →</a>' for slug, lbl in rel_vs)
+            vs_html = f'<h2>{_esc(u["vs_rel_h2"])}</h2><div class="link-row">{vs_links}</div>'
 
         ram_opts = ", ".join(f"{r}GB" for r in (c.get("ram_gb_options") or [c.get("ram_gb_default")]))
+        q35_lbl = Q35_LABELS[lang].get(q35, q35)
         meta_desc = (
-            f"{c['name']} ({c.get('vendor', '')}) edge AI LLM benchmark: {c.get('mem_bw_eff_gbs')} GB/s effective DRAM BW, "
-            f"{c.get('npu_tops_int8', 0)} TOPS INT8, {_fmt_price(c.get('price_usd'))}, "
-            f"Qwen3.5 NPU status: {Q35_META.get(q35, ('Unknown',))[0]}. "
-            f"{len(c_subs)} verified recipes across 15 models on XChips."
+            f"{c['name']} ({c.get('vendor', '')}) · {c.get('mem_bw_eff_gbs')} GB/s · "
+            f"{c.get('npu_tops_int8', 0)} TOPS INT8 · {_fmt_price(c.get('price_usd'), lang)} · "
+            f"Qwen3.5 NPU: {q35_lbl} · {u['verified_n'].format(n=len(c_subs))}."
         )
+        ver_pill = f'<span class="pill pill-green">{_esc(u["verified_n"].format(n=len(c_subs)))}</span>' if c_subs else f'<span class="pill pill-gray">{_esc(u["roofline_proj"])}</span>'
 
         body = f"""
-<div class="crumb"><a href="/">XChips</a> / <a href="/chips/">Chips</a> / <span>{_esc(c["name"])}</span></div>
-<h1>{_esc(c["name"])} — Edge AI LLM Benchmark &amp; Specs</h1>
-<p class="lead">{_esc(c.get("notes") or f"{c['name']} by {c.get('vendor', '')}: Roofline-calibrated and community-verified LLM decode speeds across 15 edge models.")}</p>
+<div class="crumb"><a href="{_lp(lang, '/')}">XChips</a> / <a href="{_lp(lang, '/chips/')}">{_esc(u["nav_chips"])}</a> / <span>{_esc(c["name"])}</span></div>
+<h1>{_esc(u["chip_h1"].format(name=c["name"]))}</h1>
+<p class="lead">{_esc(c.get("notes") or meta_desc)}</p>
 <div class="hero-actions">
-  <a class="btn btn-dark" href="/?chip={_esc(cid)}">Open {_esc(c["name"])} in Live App →</a>
-  {_q35_pill(q35)}
-  {f'<span class="pill pill-green">{len(c_subs)} Verified Recipes</span>' if c_subs else '<span class="pill pill-gray">Roofline Projected</span>'}
+  <a class="btn btn-dark" href="{_lp(lang, '/')}?chip={_esc(cid)}">{_esc(u["chip_open"].format(name=c["name"]))}</a>
+  {_q35_pill(q35, lang)}
+  {ver_pill}
 </div>
 
 <div class="grid">
-  <div class="card"><div class="stat-k">Vendor &amp; Process</div><div class="stat-v" style="font-size:16px">{_esc(c.get("vendor", ""))}</div><div class="stat-s">{_esc(c.get("process_nm", "—"))} nm · {_esc(c.get("category", ""))}</div></div>
-  <div class="card"><div class="stat-k">Effective DRAM BW</div><div class="stat-v">{_esc(c.get("mem_bw_eff_gbs", "—"))} GB/s</div><div class="stat-s">Peak {_esc(c.get("mem_bw_peak_gbs", "—"))} GB/s · {_esc(c.get("mem_type", ""))}</div></div>
-  <div class="card"><div class="stat-k">Memory</div><div class="stat-v">{_esc(c.get("ram_gb_default", "—"))} GB</div><div class="stat-s">Options: {_esc(ram_opts)}</div></div>
-  <div class="card"><div class="stat-k">NPU / GPU</div><div class="stat-v">{_esc(c.get("npu_tops_int8", 0))} TOPS</div><div class="stat-s">INT4: {_esc(c.get("npu_tops_int4", 0))} TOPS · GPU {_esc(c.get("gpu_tflops_fp16", 0))} TF</div></div>
-  <div class="card"><div class="stat-k">TDP &amp; Ref. Price</div><div class="stat-v">{_esc(_fmt_price(c.get("price_usd")))}</div><div class="stat-s">{_esc(c.get("tdp_w", "—"))} W TDP</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_vendor"])}</div><div class="stat-v" style="font-size:16px">{_esc(c.get("vendor", ""))}</div><div class="stat-s">{_esc(c.get("process_nm", "—"))} nm · {_esc(c.get("category", ""))}</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_bw"])}</div><div class="stat-v">{_esc(c.get("mem_bw_eff_gbs", "—"))} GB/s</div><div class="stat-s">{_esc(u["stat_peak"].format(peak=c.get("mem_bw_peak_gbs", "—")))} · {_esc(c.get("mem_type", ""))}</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_mem"])}</div><div class="stat-v">{_esc(c.get("ram_gb_default", "—"))} GB</div><div class="stat-s">{_esc(u["stat_opts"].format(opts=ram_opts))}</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_npu"])}</div><div class="stat-v">{_esc(c.get("npu_tops_int8", 0))} TOPS</div><div class="stat-s">INT4: {_esc(c.get("npu_tops_int4", 0))} TOPS · GPU {_esc(c.get("gpu_tflops_fp16", 0))} TF</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_tdp_price"])}</div><div class="stat-v">{_esc(_fmt_price(c.get("price_usd"), lang))}</div><div class="stat-s">{_esc(c.get("tdp_w", "—"))} W TDP</div></div>
 </div>
 
-<h2>15-Model LLM Speed Table ({_esc(c["name"])})</h2>
+<h2>{_esc(u["chip_tbl_h2"].format(name=c["name"]))}</h2>
 <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>Model</th><th>Best Decode</th><th>Roofline Sim</th><th>ChipScore</th><th>tok/s/$</th><th>tok/s/W</th><th>Provenance</th><th>Live</th></tr>
+      <tr><th>{_esc(u["th_model"])}</th><th>{_esc(u["th_best"])}</th><th>{_esc(u["th_sim"])}</th><th>{_esc(u["th_score"])}</th><th>tok/s/$</th><th>tok/s/W</th><th>{_esc(u["th_prov"])}</th><th>{_esc(u["th_live"])}</th></tr>
     </thead>
     <tbody>{"".join(m_rows)}</tbody>
   </table>
@@ -723,18 +1369,18 @@ def _build_chip_pages(chips, models, subs, lb_by_model):
 
 {recipes_section}
 
-<h2>SDK, Runtime &amp; Deployment Guide</h2>
+<h2>{_esc(u["sdk_h2"])}</h2>
 <div class="card">
-  <div><strong>SDK:</strong> {_esc(u.get("sdk_name") or "—")} · <strong>Runtimes:</strong> {_esc(", ".join(u.get("supported_runtimes") or []))}</div>
-  <div style="font-size:13px;color:var(--muted);margin-top:4px;"><strong>OS:</strong> {_esc(", ".join(u.get("os_support") or []))} · <strong>Quant:</strong> {_esc(", ".join(u.get("quant_formats") or []))}</div>
+  <div><strong>{_esc(u["sdk_lbl"])}</strong> {_esc(usage.get("sdk_name") or "—")} · <strong>{_esc(u["rt_lbl"])}</strong> {_esc(", ".join(usage.get("supported_runtimes") or []))}</div>
+  <div style="font-size:13px;color:var(--muted);margin-top:4px;"><strong>{_esc(u["os_lbl"])}</strong> {_esc(", ".join(usage.get("os_support") or []))} · <strong>{_esc(u["quant_lbl"])}</strong> {_esc(", ".join(usage.get("quant_formats") or []))}</div>
   {usage_links}
   {quickstart_html}
-  {f"<h3>Known Pitfalls &amp; Notes</h3>{gotchas_html}" if gotchas_html else ""}
+  {f"<h3>{_esc(u['pitfalls_h3'])}</h3>{gotchas_html}" if gotchas_html else ""}
 </div>
 
 {vs_html}
 
-<h2>Embed XChips Benchmark Badge</h2>
+<h2>{_esc(u["badge_h2"])}</h2>
 <div class="badge-box">
   <div><img src="{_esc(badge_img)}" alt="XChips badge for {_esc(c['name'])}" /></div>
   <pre>{_esc(badge_md)}</pre>
@@ -745,36 +1391,39 @@ def _build_chip_pages(chips, models, subs, lb_by_model):
                 "@context": "https://schema.org",
                 "@type": "BreadcrumbList",
                 "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": "XChips", "item": f"{SITE_URL}/"},
-                    {"@type": "ListItem", "position": 2, "name": "Chips", "item": f"{SITE_URL}/chips/"},
-                    {"@type": "ListItem", "position": 3, "name": c["name"], "item": f"{SITE_URL}/chips/{cid}/"},
+                    {"@type": "ListItem", "position": 1, "name": "XChips", "item": SITE_URL + _lp(lang, "/")},
+                    {"@type": "ListItem", "position": 2, "name": u["nav_chips"], "item": SITE_URL + _lp(lang, "/chips/")},
+                    {"@type": "ListItem", "position": 3, "name": c["name"], "item": SITE_URL + _lp(lang, f"/chips/{cid}/")},
                 ],
             },
             {
                 "@context": "https://schema.org",
                 "@type": "TechArticle",
-                "headline": f"{c['name']} Edge AI LLM Benchmark & NPU Speeds",
+                "inLanguage": HTML_LANG[lang],
+                "headline": u["chip_h1"].format(name=c["name"]),
                 "description": meta_desc,
-                "url": f"{SITE_URL}/chips/{cid}/",
+                "url": SITE_URL + _lp(lang, f"/chips/{cid}/"),
                 "publisher": {"@type": "Organization", "name": "XChips", "url": f"{SITE_URL}/"},
             },
         ]
         (c_dir / "index.html").write_text(
             _render_shell(
-                title=f"{c['name']} LLM Benchmark — Decode tok/s, Qwen3.5 NPU & Specs | XChips",
+                lang=lang,
+                title=u["chip_title"].format(name=c["name"]),
                 description=meta_desc,
-                canonical_path=f"/chips/{cid}/",
+                rel_path=f"/chips/{cid}/",
                 active_nav="chips",
                 body_html=body,
                 jsonld_list=jsonld,
-                keywords=f"{c['name']} LLM benchmark, {c['name']} tok/s, {c['name']} Qwen3.5, {c.get('vendor', '')} NPU, XChips",
+                keywords=f"{c['name']}, {c.get('vendor', '')}, LLM benchmark, tok/s, Qwen3.5 NPU, XChips",
             ),
             encoding="utf-8",
         )
 
 
-def _build_model_pages(chips, models, lb_by_model):
-    models_dir = DOCS_DIR / "models"
+def _build_model_pages(lang: str, base_dir: pathlib.Path, models, lb_by_model):
+    u = UI[lang]
+    models_dir = base_dir / "models"
     _clean_subdir(models_dir)
 
     dir_rows = []
@@ -784,11 +1433,12 @@ def _build_model_pages(chips, models, lb_by_model):
         ver = [e for e in lb["entries"] if e["verification_tier"] != "sim_baseline"]
         top_v = max(ver, key=lambda x: float(x["decode_tps"])) if ver else None
         fp = sim.model_footprint(m, kv_len=m.get("default_kv_len", 256))
-        top_str = f"{top_v['chip']['name']} ({_fmt_tps(top_v['decode_tps'])} tok/s)" if top_v else "Roofline only"
+        top_str = f"{top_v['chip']['name']} ({_fmt_tps(top_v['decode_tps'])} tok/s)" if top_v else u["roofline_only"]
+        p_lbl = PARADIGM_LABELS[lang].get(m.get("paradigm", ""), m.get("paradigm", ""))
         dir_rows.append(
             f'<tr class="{"verified-row" if ver else ""}">'
-            f'<td><a href="/models/{_esc(mid)}/"><strong>{_esc(m["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(m.get("family", ""))}</div></td>'
-            f'<td>{_esc(PARADIGM_META.get(m.get("paradigm", ""), m.get("paradigm", "")))}</td>'
+            f'<td><a href="{_lp(lang, f"/models/{mid}/")}"><strong>{_esc(m["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(m.get("family", ""))}</div></td>'
+            f'<td>{_esc(p_lbl)}</td>'
             f'<td class="num">{_esc(m.get("total_params_b", "—"))}B / {_esc(m.get("active_params_b", "—"))}B</td>'
             f'<td class="num">{fp["rss_mb"]:.0f} MB</td>'
             f'<td class="num">{len(ver)}</td>'
@@ -797,18 +1447,18 @@ def _build_model_pages(chips, models, lb_by_model):
         )
 
     dir_body = f"""
-<div class="crumb"><a href="/">XChips</a> / <span>Models</span></div>
-<h1>All 15 Benchmarked Edge AI Models</h1>
-<p class="lead">Four model paradigms tracked across 82 edge chips: Dense GQA Transformers, Qwen3.5 Hybrid GatedDeltaNet, Gemma 4 / Edge-v2.3 Multimodal Omni, and Qwen3.5-35B-A3B Sparse MoE.</p>
+<div class="crumb"><a href="{_lp(lang, '/')}">XChips</a> / <span>{_esc(u["nav_models"])}</span></div>
+<h1>{_esc(u["models_h1"])}</h1>
+<p class="lead">{_esc(u["models_lead"])}</p>
 <div class="hero-actions">
-  <a class="btn btn-dark" href="/">Open Interactive Leaderboard →</a>
-  <a class="btn" href="/chips/">Browse 82 Chips</a>
-  <a class="btn" href="/vs/">Head-to-Head Comparisons</a>
+  <a class="btn btn-dark" href="{_lp(lang, '/')}">{_esc(u["btn_open_lb"])}</a>
+  <a class="btn" href="{_lp(lang, '/chips/')}">{_esc(u["btn_browse_chips"])}</a>
+  <a class="btn" href="{_lp(lang, '/vs/')}">{_esc(u["btn_vs"])}</a>
 </div>
 <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>Model</th><th>Paradigm</th><th>Total / Active</th><th>Est. RSS</th><th>Verified Chips</th><th>Fastest Verified</th></tr>
+      <tr><th>{_esc(u["th_model"])}</th><th>{_esc(u["th_paradigm"])}</th><th>{_esc(u["th_params"])}</th><th>{_esc(u["th_rss"])}</th><th>{_esc(u["th_vchips"])}</th><th>{_esc(u["th_fastest"])}</th></tr>
     </thead>
     <tbody>{"".join(dir_rows)}</tbody>
   </table>
@@ -816,9 +1466,10 @@ def _build_model_pages(chips, models, lb_by_model):
 """
     (models_dir / "index.html").write_text(
         _render_shell(
-            title="All 15 Edge AI Models — Qwen3.5, Gemma 4, 35B MoE Leaderboards | XChips",
-            description="Compare edge chip decode speed (tok/s) across 15 LLMs and multimodal models including Qwen3.5-0.8B/2B/4B, Qwen3.5-35B-A3B MoE, Gemma 4 E2B, and Qwen3-4B.",
-            canonical_path="/models/",
+            lang=lang,
+            title=u["models_title"],
+            description=u["models_desc"],
+            rel_path="/models/",
             active_nav="models",
             body_html=dir_body,
             jsonld_list=[
@@ -826,8 +1477,8 @@ def _build_model_pages(chips, models, lb_by_model):
                     "@context": "https://schema.org",
                     "@type": "BreadcrumbList",
                     "itemListElement": [
-                        {"@type": "ListItem", "position": 1, "name": "XChips", "item": f"{SITE_URL}/"},
-                        {"@type": "ListItem", "position": 2, "name": "Models", "item": f"{SITE_URL}/models/"},
+                        {"@type": "ListItem", "position": 1, "name": "XChips", "item": SITE_URL + _lp(lang, "/")},
+                        {"@type": "ListItem", "position": 2, "name": u["nav_models"], "item": SITE_URL + _lp(lang, "/models/")},
                     ],
                 }
             ],
@@ -845,54 +1496,57 @@ def _build_model_pages(chips, models, lb_by_model):
         oom_count = sum(1 for e in entries if e["oom"])
         fp = sim.model_footprint(m, kv_len=m.get("default_kv_len", 256))
         mlinks = _render_links_bar(m.get("links"))
+        p_lbl = PARADIGM_LABELS[lang].get(m.get("paradigm", ""), m.get("paradigm", ""))
 
         rows = []
         for e in entries:
             is_ver = e["verification_tier"] != "sim_baseline"
+            ecid = e["chip_id"]
+            chip_href = _lp(lang, f"/chips/{ecid}/")
             tps_txt = '<span class="oom">OOM</span>' if e["oom"] else f'<strong>{_fmt_tps(e["decode_tps"])} tok/s</strong>'
             cc = f' <span class="pill pill-blue">{e["chip_count"]}×</span>' if e.get("chip_count", 1) > 1 else ""
-            par = ' <span class="pill pill-green">Pareto</span>' if e.get("is_pareto") else ""
-            cpu = ' <span class="pill pill-amber">CPU Fallback</span>' if e.get("cpu_fallback") else ""
+            par = f' <span class="pill pill-green">{_esc(u["pareto"])}</span>' if e.get("is_pareto") else ""
+            cpu = f' <span class="pill pill-amber">{_esc(u["cpu_fb"])}</span>' if e.get("cpu_fallback") else ""
             rows.append(
                 f'<tr class="{"verified-row" if is_ver else ""}">'
                 f'<td class="num">#{e["rank"]}</td>'
-                f'<td><a href="/chips/{_esc(e["chip_id"])}/"><strong>{_esc(e["chip"]["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(e["chip"]["vendor"])} · {_esc(_fmt_price(e["effective_price_usd"]))}</div></td>'
+                f'<td><a href="{chip_href}"><strong>{_esc(e["chip"]["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(e["chip"]["vendor"])} · {_esc(_fmt_price(e["effective_price_usd"], lang))}</div></td>'
                 f'<td class="num">{tps_txt}{cc}</td>'
                 f'<td class="num">{e["arena_elo"]}</td>'
                 f'<td class="num">{e["tps_per_dollar"]:.2f}</td>'
                 f'<td class="num">{e["tps_per_watt"]:.2f}</td>'
-                f'<td>{_tier_pill(e["verification_tier"])}{par}{cpu}</td>'
-                f'<td><a href="/?chip={_esc(e["chip_id"])}&amp;model={_esc(mid)}">Inspect →</a></td>'
+                f'<td>{_tier_pill(e["verification_tier"], lang)}{par}{cpu}</td>'
+                f'<td><a href="{_lp(lang, "/")}?chip={_esc(ecid)}&amp;model={_esc(mid)}">{_esc(u["inspect"])}</a></td>'
                 f"</tr>"
             )
 
         meta_desc = (
-            f"{m['name']} edge hardware leaderboard across 82 SoCs & NPUs: {len(ver_entries)} verified chip benchmarks, "
-            f"{fp['rss_mb']:.0f} MB footprint, {oom_count} OOM chips, tok/s/$, and Qwen3.5/Gemma 4 NPU compatibility on XChips."
+            f"{m['name']} · {u['verified_chips_n'].format(n=len(ver_entries))} · "
+            f"{fp['rss_mb']:.0f} MB RSS · {u['oom_chips_n'].format(n=oom_count)} · XChips."
         )
         body = f"""
-<div class="crumb"><a href="/">XChips</a> / <a href="/models/">Models</a> / <span>{_esc(m["name"])}</span></div>
-<h1>{_esc(m["name"])} — Edge Chip Leaderboard (82 SoCs)</h1>
-<p class="lead">{_esc(PARADIGM_META.get(m.get("paradigm", ""), m.get("paradigm", "")))} · {_esc(m.get("family", ""))} · Modalities: {_esc(", ".join(m.get("modalities") or ["text"]))}.</p>
+<div class="crumb"><a href="{_lp(lang, '/')}">XChips</a> / <a href="{_lp(lang, '/models/')}">{_esc(u["nav_models"])}</a> / <span>{_esc(m["name"])}</span></div>
+<h1>{_esc(u["model_h1"].format(name=m["name"]))}</h1>
+<p class="lead">{_esc(p_lbl)} · {_esc(m.get("family", ""))} · {_esc(", ".join(m.get("modalities") or ["text"]))}</p>
 <div class="hero-actions">
-  <a class="btn btn-dark" href="/?model={_esc(mid)}">Filter {_esc(m["name"])} in Live App →</a>
-  <span class="pill pill-green">{len(ver_entries)} Verified Chips</span>
-  <span class="pill pill-rose">{oom_count} Chips OOM</span>
+  <a class="btn btn-dark" href="{_lp(lang, '/')}?model={_esc(mid)}">{_esc(u["model_filter_btn"].format(name=m["name"]))}</a>
+  <span class="pill pill-green">{_esc(u["verified_chips_n"].format(n=len(ver_entries)))}</span>
+  <span class="pill pill-rose">{_esc(u["oom_chips_n"].format(n=oom_count))}</span>
 </div>
 {mlinks}
 
 <div class="grid">
-  <div class="card"><div class="stat-k">Total / Active Params</div><div class="stat-v">{_esc(m.get("total_params_b", "—"))}B / {_esc(m.get("active_params_b", "—"))}B</div><div class="stat-s">Vocab {_esc(m.get("vocab_size", "—"))}</div></div>
-  <div class="card"><div class="stat-k">Est. Resident RSS</div><div class="stat-v">{fp["rss_mb"]:.0f} MB</div><div class="stat-s">Weights {fp.get("total_weights_mb", fp["weights_mb"]):.0f} MB</div></div>
-  <div class="card"><div class="stat-k">1-Token Read Bytes</div><div class="stat-v">{fp["weights_mb"]:.0f} MB</div><div class="stat-s">KV @ {m.get("default_kv_len", 256)}: {fp["kv_mb"]:.1f} MB</div></div>
-  <div class="card"><div class="stat-k">Layers / Width</div><div class="stat-v">{_esc(m.get("n_layers", "—"))}L</div><div class="stat-s">d_model {_esc(m.get("d_model", "—"))} · {_esc(m.get("architecture", ""))}</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_params"])}</div><div class="stat-v">{_esc(m.get("total_params_b", "—"))}B / {_esc(m.get("active_params_b", "—"))}B</div><div class="stat-s">Vocab {_esc(m.get("vocab_size", "—"))}</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_rss"])}</div><div class="stat-v">{fp["rss_mb"]:.0f} MB</div><div class="stat-s">Weights {fp.get("total_weights_mb", fp["weights_mb"]):.0f} MB</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_read"])}</div><div class="stat-v">{fp["weights_mb"]:.0f} MB</div><div class="stat-s">KV @ {m.get("default_kv_len", 256)}: {fp["kv_mb"]:.1f} MB</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_layers"])}</div><div class="stat-v">{_esc(m.get("n_layers", "—"))}L</div><div class="stat-s">d_model {_esc(m.get("d_model", "—"))} · {_esc(m.get("architecture", ""))}</div></div>
 </div>
 
-<h2>All 82 Chips Ranked for {_esc(m["name"])}</h2>
+<h2>{_esc(u["model_tbl_h2"].format(name=m["name"]))}</h2>
 <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>Rank</th><th>Chip</th><th>Decode Speed</th><th>ChipScore</th><th>tok/s/$</th><th>tok/s/W</th><th>Provenance</th><th>Live</th></tr>
+      <tr><th>{_esc(u["th_rank"])}</th><th>{_esc(u["th_chip"])}</th><th>{_esc(u["th_speed"])}</th><th>{_esc(u["th_score"])}</th><th>tok/s/$</th><th>tok/s/W</th><th>{_esc(u["th_prov"])}</th><th>{_esc(u["th_live"])}</th></tr>
     </thead>
     <tbody>{"".join(rows)}</tbody>
   </table>
@@ -903,36 +1557,39 @@ def _build_model_pages(chips, models, lb_by_model):
                 "@context": "https://schema.org",
                 "@type": "BreadcrumbList",
                 "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": "XChips", "item": f"{SITE_URL}/"},
-                    {"@type": "ListItem", "position": 2, "name": "Models", "item": f"{SITE_URL}/models/"},
-                    {"@type": "ListItem", "position": 3, "name": m["name"], "item": f"{SITE_URL}/models/{mid}/"},
+                    {"@type": "ListItem", "position": 1, "name": "XChips", "item": SITE_URL + _lp(lang, "/")},
+                    {"@type": "ListItem", "position": 2, "name": u["nav_models"], "item": SITE_URL + _lp(lang, "/models/")},
+                    {"@type": "ListItem", "position": 3, "name": m["name"], "item": SITE_URL + _lp(lang, f"/models/{mid}/")},
                 ],
             },
             {
                 "@context": "https://schema.org",
                 "@type": "TechArticle",
-                "headline": f"{m['name']} Edge AI Chip Benchmark Leaderboard",
+                "inLanguage": HTML_LANG[lang],
+                "headline": u["model_h1"].format(name=m["name"]),
                 "description": meta_desc,
-                "url": f"{SITE_URL}/models/{mid}/",
+                "url": SITE_URL + _lp(lang, f"/models/{mid}/"),
                 "publisher": {"@type": "Organization", "name": "XChips", "url": f"{SITE_URL}/"},
             },
         ]
         (m_dir / "index.html").write_text(
             _render_shell(
-                title=f"{m['name']} Edge Chip Leaderboard — Real tok/s on 82 SoCs | XChips",
+                lang=lang,
+                title=u["model_title"].format(name=m["name"]),
                 description=meta_desc,
-                canonical_path=f"/models/{mid}/",
+                rel_path=f"/models/{mid}/",
                 active_nav="models",
                 body_html=body,
                 jsonld_list=jsonld,
-                keywords=f"{m['name']} benchmark, {m['name']} tok/s, {m['name']} NPU, edge AI leaderboard, XChips",
+                keywords=f"{m['name']}, benchmark, tok/s, NPU, XChips",
             ),
             encoding="utf-8",
         )
 
 
-def _build_vs_pages(chips, models, lb_by_model):
-    vs_dir = DOCS_DIR / "vs"
+def _build_vs_pages(lang: str, base_dir: pathlib.Path, chips, models, lb_by_model):
+    u = UI[lang]
+    vs_dir = base_dir / "vs"
     _clean_subdir(vs_dir)
     chip_map = {c["id"]: c for c in chips}
 
@@ -946,16 +1603,15 @@ def _build_vs_pages(chips, models, lb_by_model):
         sb = "OOM" if qb["oom"] else f"{_fmt_tps(qb['decode_tps'])} tok/s"
         cards_html.append(
             f'<div class="card">'
-            f'<h3 style="margin-top:0;"><a href="/vs/{_esc(slug)}/">{_esc(label)}</a></h3>'
+            f'<h3 style="margin-top:0;"><a href="{_lp(lang, f"/vs/{slug}/")}">{_esc(label)}</a></h3>'
             f'<div style="font-size:13px;color:var(--ink2);margin-bottom:8px;">'
-            f'<strong>{_esc(ca["name"])}</strong> ({_esc(_fmt_price(ca.get("price_usd")))}, {_esc(ca.get("mem_bw_eff_gbs"))} GB/s) vs '
-            f'<strong>{_esc(cb["name"])}</strong> ({_esc(_fmt_price(cb.get("price_usd")))}, {_esc(cb.get("mem_bw_eff_gbs"))} GB/s)'
+            f'<strong>{_esc(ca["name"])}</strong> ({_esc(_fmt_price(ca.get("price_usd"), lang))}, {_esc(ca.get("mem_bw_eff_gbs"))} GB/s) vs '
+            f'<strong>{_esc(cb["name"])}</strong> ({_esc(_fmt_price(cb.get("price_usd"), lang))}, {_esc(cb.get("mem_bw_eff_gbs"))} GB/s)'
             f'</div>'
             f'<div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">{_esc(sa)}</span> vs <span class="num">{_esc(sb)}</span></div>'
             f"</div>"
         )
 
-        # Individual VS page
         pair_dir = vs_dir / slug
         pair_dir.mkdir(parents=True, exist_ok=True)
         ua = arena._normalize_usage(ca.get("usage"))
@@ -971,19 +1627,19 @@ def _build_vs_pages(chips, models, lb_by_model):
             b_val = 0.0 if eb["oom"] else float(eb["decode_tps"])
 
             if a_val == 0.0 and b_val == 0.0:
-                winner = "Both OOM"
+                winner = u["both_oom"]
                 ratio = "—"
                 ties += 1
             elif a_val > b_val * 1.02:
                 winner = ca["name"]
-                ratio = f"{a_val / b_val:.2f}×" if b_val > 0 else "Only fit"
+                ratio = f"{a_val / b_val:.2f}×" if b_val > 0 else u["only_fit"]
                 wins_a += 1
             elif b_val > a_val * 1.02:
                 winner = cb["name"]
-                ratio = f"{b_val / a_val:.2f}×" if a_val > 0 else "Only fit"
+                ratio = f"{b_val / a_val:.2f}×" if a_val > 0 else u["only_fit"]
                 wins_b += 1
             else:
-                winner = "Tie"
+                winner = u["tie"]
                 ratio = "~1.0×"
                 ties += 1
 
@@ -991,56 +1647,55 @@ def _build_vs_pages(chips, models, lb_by_model):
             b_cell = '<span class="oom">OOM</span>' if eb["oom"] else f'<span class="{"win" if winner == cb["name"] else ""}">{_fmt_tps(b_val)} tok/s</span>'
             m_rows.append(
                 f"<tr>"
-                f'<td><a href="/models/{_esc(mid)}/"><strong>{_esc(m["name"])}</strong></a></td>'
-                f'<td class="num">{a_cell} {_tier_pill(ea["verification_tier"])}</td>'
-                f'<td class="num">{b_cell} {_tier_pill(eb["verification_tier"])}</td>'
+                f'<td><a href="{_lp(lang, f"/models/{mid}/")}"><strong>{_esc(m["name"])}</strong></a></td>'
+                f'<td class="num">{a_cell} {_tier_pill(ea["verification_tier"], lang)}</td>'
+                f'<td class="num">{b_cell} {_tier_pill(eb["verification_tier"], lang)}</td>'
                 f'<td class="num">{_esc(ratio)}</td>'
                 f'<td><strong>{_esc(winner)}</strong></td>'
                 f"</tr>"
             )
 
+        lead_txt = u["vs_lead"].format(a=ca["name"], b=cb["name"], wa=wins_a, wb=wins_b, ties=ties)
         meta_desc = (
-            f"{ca['name']} vs {cb['name']} LLM inference benchmark across 15 models: decode tok/s, "
-            f"effective DRAM bandwidth ({ca.get('mem_bw_eff_gbs')} vs {cb.get('mem_bw_eff_gbs')} GB/s), "
-            f"price ({_fmt_price(ca.get('price_usd'))} vs {_fmt_price(cb.get('price_usd'))}), TDP, and Qwen3.5 NPU support."
+            f"{ca['name']} vs {cb['name']} · {ca.get('mem_bw_eff_gbs')} vs {cb.get('mem_bw_eff_gbs')} GB/s · "
+            f"{_fmt_price(ca.get('price_usd'), lang)} vs {_fmt_price(cb.get('price_usd'), lang)} · {lead_txt}"
         )
-
         vs_body = f"""
-<div class="crumb"><a href="/">XChips</a> / <a href="/vs/">VS</a> / <span>{_esc(label)}</span></div>
-<h1>{_esc(ca["name"])} vs {_esc(cb["name"])} — Edge AI LLM Benchmark</h1>
-<p class="lead">Data-backed comparison across all 15 XChips models. Head-to-head decode speed tally: <strong>{_esc(ca["name"])} wins {wins_a}</strong> · <strong>{_esc(cb["name"])} wins {wins_b}</strong> · Ties/Both OOM: {ties}.</p>
+<div class="crumb"><a href="{_lp(lang, '/')}">XChips</a> / <a href="{_lp(lang, '/vs/')}">{_esc(u["nav_vs"])}</a> / <span>{_esc(label)}</span></div>
+<h1>{_esc(u["vs_h1"].format(a=ca["name"], b=cb["name"]))}</h1>
+<p class="lead">{_esc(lead_txt)}</p>
 <div class="hero-actions">
-  <a class="btn btn-dark" href="/?view=compare">Open Live PK View →</a>
-  <a class="btn" href="/chips/{_esc(a_id)}/">{_esc(ca["name"])} Page</a>
-  <a class="btn" href="/chips/{_esc(b_id)}/">{_esc(cb["name"])} Page</a>
+  <a class="btn btn-dark" href="{_lp(lang, '/')}?view=compare">{_esc(u["vs_open_pk"])}</a>
+  <a class="btn" href="{_lp(lang, f'/chips/{a_id}/')}">{_esc(u["vs_page_btn"].format(name=ca["name"]))}</a>
+  <a class="btn" href="{_lp(lang, f'/chips/{b_id}/')}">{_esc(u["vs_page_btn"].format(name=cb["name"]))}</a>
 </div>
 
 <div class="grid-2">
   <div class="card">
-    <h3 style="margin-top:0;"><a href="/chips/{_esc(a_id)}/">{_esc(ca["name"])}</a> ({_esc(ca.get("vendor", ""))})</h3>
-    <div style="margin-bottom:8px;">{_q35_pill(ua.get("qwen35_npu_status", "nda_unverified"))}</div>
+    <h3 style="margin-top:0;"><a href="{_lp(lang, f'/chips/{a_id}/')}">{_esc(ca["name"])}</a> ({_esc(ca.get("vendor", ""))})</h3>
+    <div style="margin-bottom:8px;">{_q35_pill(ua.get("qwen35_npu_status", "nda_unverified"), lang)}</div>
     <div style="font-size:13.5px;color:var(--ink2);">
-      <strong>RAM:</strong> {_esc(ca.get("ram_gb_default"))} GB · <strong>Eff. BW:</strong> {_esc(ca.get("mem_bw_eff_gbs"))} GB/s<br/>
-      <strong>NPU:</strong> {_esc(ca.get("npu_tops_int8", 0))} TOPS INT8 · <strong>TDP:</strong> {_esc(ca.get("tdp_w"))} W · <strong>Price:</strong> {_esc(_fmt_price(ca.get("price_usd")))}<br/>
-      <strong>SDK:</strong> {_esc(ua.get("sdk_name") or "—")}
+      <strong>{_esc(u["th_ram"])}:</strong> {_esc(ca.get("ram_gb_default"))} GB · <strong>{_esc(u["th_bw"])}:</strong> {_esc(ca.get("mem_bw_eff_gbs"))} GB/s<br/>
+      <strong>NPU:</strong> {_esc(ca.get("npu_tops_int8", 0))} TOPS INT8 · <strong>TDP:</strong> {_esc(ca.get("tdp_w"))} W · <strong>{_esc(u["th_price"])}:</strong> {_esc(_fmt_price(ca.get("price_usd"), lang))}<br/>
+      <strong>{_esc(u["sdk_lbl"])}</strong> {_esc(ua.get("sdk_name") or "—")}
     </div>
   </div>
   <div class="card">
-    <h3 style="margin-top:0;"><a href="/chips/{_esc(b_id)}/">{_esc(cb["name"])}</a> ({_esc(cb.get("vendor", ""))})</h3>
-    <div style="margin-bottom:8px;">{_q35_pill(ub.get("qwen35_npu_status", "nda_unverified"))}</div>
+    <h3 style="margin-top:0;"><a href="{_lp(lang, f'/chips/{b_id}/')}">{_esc(cb["name"])}</a> ({_esc(cb.get("vendor", ""))})</h3>
+    <div style="margin-bottom:8px;">{_q35_pill(ub.get("qwen35_npu_status", "nda_unverified"), lang)}</div>
     <div style="font-size:13.5px;color:var(--ink2);">
-      <strong>RAM:</strong> {_esc(cb.get("ram_gb_default"))} GB · <strong>Eff. BW:</strong> {_esc(cb.get("mem_bw_eff_gbs"))} GB/s<br/>
-      <strong>NPU:</strong> {_esc(cb.get("npu_tops_int8", 0))} TOPS INT8 · <strong>TDP:</strong> {_esc(cb.get("tdp_w"))} W · <strong>Price:</strong> {_esc(_fmt_price(cb.get("price_usd")))}<br/>
-      <strong>SDK:</strong> {_esc(ub.get("sdk_name") or "—")}
+      <strong>{_esc(u["th_ram"])}:</strong> {_esc(cb.get("ram_gb_default"))} GB · <strong>{_esc(u["th_bw"])}:</strong> {_esc(cb.get("mem_bw_eff_gbs"))} GB/s<br/>
+      <strong>NPU:</strong> {_esc(cb.get("npu_tops_int8", 0))} TOPS INT8 · <strong>TDP:</strong> {_esc(cb.get("tdp_w"))} W · <strong>{_esc(u["th_price"])}:</strong> {_esc(_fmt_price(cb.get("price_usd"), lang))}<br/>
+      <strong>{_esc(u["sdk_lbl"])}</strong> {_esc(ub.get("sdk_name") or "—")}
     </div>
   </div>
 </div>
 
-<h2>15-Model Decode Speed Comparison</h2>
+<h2>{_esc(u["vs_tbl_h2"])}</h2>
 <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>Model</th><th>{_esc(ca["name"])}</th><th>{_esc(cb["name"])}</th><th>Margin</th><th>Faster Chip</th></tr>
+      <tr><th>{_esc(u["th_model"])}</th><th>{_esc(ca["name"])}</th><th>{_esc(cb["name"])}</th><th>{_esc(u["th_margin"])}</th><th>{_esc(u["th_faster"])}</th></tr>
     </thead>
     <tbody>{"".join(m_rows)}</tbody>
   </table>
@@ -1051,44 +1706,47 @@ def _build_vs_pages(chips, models, lb_by_model):
                 "@context": "https://schema.org",
                 "@type": "BreadcrumbList",
                 "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": "XChips", "item": f"{SITE_URL}/"},
-                    {"@type": "ListItem", "position": 2, "name": "VS", "item": f"{SITE_URL}/vs/"},
-                    {"@type": "ListItem", "position": 3, "name": label, "item": f"{SITE_URL}/vs/{slug}/"},
+                    {"@type": "ListItem", "position": 1, "name": "XChips", "item": SITE_URL + _lp(lang, "/")},
+                    {"@type": "ListItem", "position": 2, "name": u["nav_vs"], "item": SITE_URL + _lp(lang, "/vs/")},
+                    {"@type": "ListItem", "position": 3, "name": label, "item": SITE_URL + _lp(lang, f"/vs/{slug}/")},
                 ],
             },
             {
                 "@context": "https://schema.org",
                 "@type": "TechArticle",
-                "headline": f"{label} Edge AI LLM Benchmark Comparison",
+                "inLanguage": HTML_LANG[lang],
+                "headline": u["vs_h1"].format(a=ca["name"], b=cb["name"]),
                 "description": meta_desc,
-                "url": f"{SITE_URL}/vs/{slug}/",
+                "url": SITE_URL + _lp(lang, f"/vs/{slug}/"),
                 "publisher": {"@type": "Organization", "name": "XChips", "url": f"{SITE_URL}/"},
             },
         ]
         (pair_dir / "index.html").write_text(
             _render_shell(
-                title=f"{label} LLM Benchmark — tok/s, Bandwidth & Qwen3.5 NPU | XChips",
+                lang=lang,
+                title=u["vs_title"].format(label=label),
                 description=meta_desc,
-                canonical_path=f"/vs/{slug}/",
+                rel_path=f"/vs/{slug}/",
                 active_nav="vs",
                 body_html=vs_body,
                 jsonld_list=jsonld,
-                keywords=f"{ca['name']} vs {cb['name']}, {ca['name']} LLM, {cb['name']} LLM, edge AI chip comparison, XChips",
+                keywords=f"{ca['name']} vs {cb['name']}, LLM benchmark, tok/s, XChips",
             ),
             encoding="utf-8",
         )
 
     vs_idx_body = f"""
-<div class="crumb"><a href="/">XChips</a> / <span>VS Comparisons</span></div>
-<h1>Head-to-Head Edge AI Chip Comparisons</h1>
-<p class="lead">Side-by-side LLM decode speeds, DRAM bandwidth ceilings, Qwen3.5 GatedDeltaNet NPU support, and pricing across the most debated edge AI chips and local LLM boards.</p>
+<div class="crumb"><a href="{_lp(lang, '/')}">XChips</a> / <span>{_esc(u["nav_vs"])}</span></div>
+<h1>{_esc(u["vs_idx_h1"])}</h1>
+<p class="lead">{_esc(u["vs_idx_lead"])}</p>
 <div class="grid-2">{"".join(cards_html)}</div>
 """
     (vs_dir / "index.html").write_text(
         _render_shell(
-            title="Edge AI Chip Comparisons (RK3588, RK3576, Jetson, Apple M4/M6, AX8860) | XChips",
-            description="Head-to-head LLM tok/s comparisons for edge AI hardware: RK3588 vs RK3576, RK1828 vs AX8860, Jetson Orin Nano Super vs Apple M4, DGX Spark vs M5 Max, Pi 5 vs RK3588.",
-            canonical_path="/vs/",
+            lang=lang,
+            title=u["vs_idx_title"],
+            description=u["vs_idx_desc"],
+            rel_path="/vs/",
             active_nav="vs",
             body_html=vs_idx_body,
             jsonld_list=[
@@ -1096,8 +1754,8 @@ def _build_vs_pages(chips, models, lb_by_model):
                     "@context": "https://schema.org",
                     "@type": "BreadcrumbList",
                     "itemListElement": [
-                        {"@type": "ListItem", "position": 1, "name": "XChips", "item": f"{SITE_URL}/"},
-                        {"@type": "ListItem", "position": 2, "name": "VS", "item": f"{SITE_URL}/vs/"},
+                        {"@type": "ListItem", "position": 1, "name": "XChips", "item": SITE_URL + _lp(lang, "/")},
+                        {"@type": "ListItem", "position": 2, "name": u["nav_vs"], "item": SITE_URL + _lp(lang, "/vs/")},
                     ],
                 }
             ],
@@ -1108,32 +1766,54 @@ def _build_vs_pages(chips, models, lb_by_model):
 
 def _write_sitemap(chips, models):
     today = datetime.date.today().isoformat()
-    urls = [
+    rel_pages = [
         ("/", "1.0"),
         ("/chips/", "0.9"),
         ("/models/", "0.9"),
         ("/vs/", "0.9"),
-        ("/llms.txt", "0.8"),
     ]
     for m in models:
-        urls.append((f"/models/{m['id']}/", "0.85"))
+        rel_pages.append((f"/models/{m['id']}/", "0.85"))
     for slug, _a, _b, _lbl in VS_PAIRS:
-        urls.append((f"/vs/{slug}/", "0.85"))
+        rel_pages.append((f"/vs/{slug}/", "0.85"))
     for c in chips:
-        urls.append((f"/chips/{c['id']}/", "0.8"))
+        rel_pages.append((f"/chips/{c['id']}/", "0.8"))
 
-    entries = [
-        f"  <url><loc>{_esc(SITE_URL + path)}</loc><lastmod>{today}</lastmod><priority>{prio}</priority></url>"
-        for path, prio in urls
-    ]
+    entries = []
+    for rel, prio in rel_pages:
+        alts = "\n".join(
+            f'    <xhtml:link rel="alternate" hreflang="{HREFLANG[lc]}" href="{_esc(SITE_URL + _lp(lc, rel))}"/>'
+            for lc in LOCALES
+        ) + f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{_esc(SITE_URL + _lp("en", rel))}"/>'
+        for lc in LOCALES:
+            loc = SITE_URL + _lp(lc, rel)
+            entries.append(
+                f"  <url>\n"
+                f"    <loc>{_esc(loc)}</loc>\n"
+                f"    <lastmod>{today}</lastmod>\n"
+                f"    <priority>{prio}</priority>\n"
+                f"{alts}\n"
+                f"  </url>"
+            )
+
+    for txt_path in ("/llms.txt", "/zh/llms.txt"):
+        entries.append(
+            f"  <url>\n"
+            f"    <loc>{_esc(SITE_URL + txt_path)}</loc>\n"
+            f"    <lastmod>{today}</lastmod>\n"
+            f"    <priority>0.8</priority>\n"
+            f"  </url>"
+        )
+
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
         + "\n".join(entries)
         + "\n</urlset>\n"
     )
     (DOCS_DIR / "sitemap.xml").write_text(xml, encoding="utf-8")
-    return len(urls)
+    return len(entries)
 
 
 def build():
@@ -1194,22 +1874,28 @@ def build():
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (DOCS_DIR / "CNAME").write_text("xchips.org\n", encoding="utf-8")
 
-    # Precompute leaderboards for programmatic SEO pages
     lb_by_model = {m["id"]: arena.get_leaderboard(model_id=m["id"], sort_by="arena_elo") for m in models}
 
     _write_favicon()
     og_ok = _write_og_card(ov["stats"])
     _write_robots()
-    _write_llms_txt(chips, models, subs, ov["stats"], lb_by_model)
-    _build_chip_pages(chips, models, subs, lb_by_model)
-    _build_model_pages(chips, models, lb_by_model)
-    _build_vs_pages(chips, models, lb_by_model)
+    _write_localized_app_entries()
+    _write_llms_txt(chips, models, ov["stats"], lb_by_model)
+
+    for lang in LOCALES:
+        base_dir = DOCS_DIR if lang == "en" else (DOCS_DIR / lang)
+        base_dir.mkdir(parents=True, exist_ok=True)
+        _build_chip_pages(lang, base_dir, chips, models, subs, lb_by_model)
+        _build_model_pages(lang, base_dir, models, lb_by_model)
+        _build_vs_pages(lang, base_dir, chips, models, lb_by_model)
+
     sitemap_count = _write_sitemap(chips, models)
 
     print(
-        f"Built XChips static site into docs/: index.html + arena_bundle.json ({bundle_path.stat().st_size:,} bytes) "
-        f"+ {len(chips)} chip pages + {len(models)} model pages + {len(VS_PAIRS)} vs pages "
-        f"+ sitemap.xml ({sitemap_count} URLs) + llms.txt + robots.txt + favicon.svg"
+        f"Built XChips multilingual site ({', '.join(LOCALES)}) into docs/: "
+        f"index.html + arena_bundle.json ({bundle_path.stat().st_size:,} bytes) "
+        f"+ 4×({len(chips)} chips + {len(models)} models + {len(VS_PAIRS)} vs + app) "
+        f"+ sitemap.xml ({sitemap_count} URLs) + llms.txt + zh/llms.txt + robots.txt + favicon.svg"
         + (" + og-card.png" if og_ok else " (PIL missing: skipped og-card.png)")
     )
 

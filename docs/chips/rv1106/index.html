@@ -4,22 +4,27 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Rockchip RV1106 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips</title>
-<meta name="description" content="Rockchip RV1106 (Rockchip) edge AI LLM benchmark: 1.6 GB/s effective DRAM BW, 0.5 TOPS INT8, Undisclosed, Qwen3.5 NPU status: Unsupported (Fallback). 0 verified recipes across 15 models on XChips." />
-<meta name="keywords" content="Rockchip RV1106 LLM benchmark, Rockchip RV1106 tok/s, Rockchip RV1106 Qwen3.5, Rockchip NPU, XChips" />
+<meta name="description" content="Rockchip RV1106 (Rockchip) · 1.6 GB/s · 0.5 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Unsupported (Fallback) · 0 Verified Recipes." />
+<meta name="keywords" content="Rockchip RV1106, Rockchip, LLM benchmark, tok/s, Qwen3.5 NPU, XChips" />
 <link rel="canonical" href="https://xchips.org/chips/rv1106/" />
+<link rel="alternate" hreflang="en" href="https://xchips.org/chips/rv1106/" />
+<link rel="alternate" hreflang="zh-Hans" href="https://xchips.org/zh/chips/rv1106/" />
+<link rel="alternate" hreflang="ja" href="https://xchips.org/ja/chips/rv1106/" />
+<link rel="alternate" hreflang="ko" href="https://xchips.org/ko/chips/rv1106/" />
+<link rel="alternate" hreflang="x-default" href="https://xchips.org/chips/rv1106/" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/chips/rv1106/" />
 <meta property="og:title" content="Rockchip RV1106 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips" />
-<meta property="og:description" content="Rockchip RV1106 (Rockchip) edge AI LLM benchmark: 1.6 GB/s effective DRAM BW, 0.5 TOPS INT8, Undisclosed, Qwen3.5 NPU status: Unsupported (Fallback). 0 verified recipes across 15 models on XChips." />
+<meta property="og:description" content="Rockchip RV1106 (Rockchip) · 1.6 GB/s · 0.5 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Unsupported (Fallback) · 0 Verified Recipes." />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Rockchip RV1106 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips" />
-<meta name="twitter:description" content="Rockchip RV1106 (Rockchip) edge AI LLM benchmark: 1.6 GB/s effective DRAM BW, 0.5 TOPS INT8, Undisclosed, Qwen3.5 NPU status: Unsupported (Fallback). 0 verified recipes across 15 models on XChips." />
+<meta name="twitter:description" content="Rockchip RV1106 (Rockchip) · 1.6 GB/s · 0.5 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Unsupported (Fallback) · 0 Verified Recipes." />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/"}, {"@type": "ListItem", "position": 2, "name": "Chips", "item": "https://xchips.org/chips/"}, {"@type": "ListItem", "position": 3, "name": "Rockchip RV1106", "item": "https://xchips.org/chips/rv1106/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Rockchip RV1106 Edge AI LLM Benchmark & NPU Speeds", "description": "Rockchip RV1106 (Rockchip) edge AI LLM benchmark: 1.6 GB/s effective DRAM BW, 0.5 TOPS INT8, Undisclosed, Qwen3.5 NPU status: Unsupported (Fallback). 0 verified recipes across 15 models on XChips.", "url": "https://xchips.org/chips/rv1106/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/"}, {"@type": "ListItem", "position": 2, "name": "Chips (82)", "item": "https://xchips.org/chips/"}, {"@type": "ListItem", "position": 3, "name": "Rockchip RV1106", "item": "https://xchips.org/chips/rv1106/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "en", "headline": "Rockchip RV1106 — Edge AI LLM Benchmark & Specs", "description": "Rockchip RV1106 (Rockchip) · 1.6 GB/s · 0.5 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Unsupported (Fallback) · 0 Verified Recipes.", "url": "https://xchips.org/chips/rv1106/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <style>
 :root {
   --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
@@ -28,21 +33,25 @@
   --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
   --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
   --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
-  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Segoe UI",Roboto,sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Hiragino Sans GB","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.topbar-in{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
 .brand:hover{text-decoration:none}
 .brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
-.nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
 .nav a{color:var(--ink2)}
 .nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.lang-sw{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--subtle)}
+.lang-sw a{padding:3px 7px;border-radius:6px;font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none}
+.lang-sw a:hover{color:var(--ink);text-decoration:none}
+.lang-sw a.cur{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
 .btn:hover{background:var(--subtle);text-decoration:none}
 .btn-dark{background:#111827;color:#fff;border-color:#111827}
@@ -92,13 +101,14 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
     <a class="brand" href="/"><span class="brand-mark">X</span><span>XChips</span></a>
     <nav class="nav">
       <a href="/" class="">Live App</a><a href="/chips/" class="active">Chips (82)</a><a href="/models/" class="">Models (15)</a><a href="/vs/" class="">VS Comparisons</a><a href="/llms.txt" class="">llms.txt</a>
+      <div class="lang-sw" aria-label="Language"><a href="/chips/rv1106/" class="cur" hreflang="en">EN</a><a href="/zh/chips/rv1106/" class="" hreflang="zh-Hans">中文</a><a href="/ja/chips/rv1106/" class="" hreflang="ja">日本語</a><a href="/ko/chips/rv1106/" class="" hreflang="ko">한국어</a></div>
       <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
 </header>
 <main class="wrap">
 
-<div class="crumb"><a href="/">XChips</a> / <a href="/chips/">Chips</a> / <span>Rockchip RV1106</span></div>
+<div class="crumb"><a href="/">XChips</a> / <a href="/chips/">Chips (82)</a> / <span>Rockchip RV1106</span></div>
 <h1>Rockchip RV1106 — Edge AI LLM Benchmark &amp; Specs</h1>
 <p class="lead">Tiny IPC chip; 128-256 MB RAM cannot fit 0.3B+ LLMs.</p>
 <div class="hero-actions">
@@ -125,7 +135,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   </table>
 </div>
 
-<h2>Verified Recipes (0 yet — Roofline Projected)</h2><div class="card"><p style="margin:0;">Have this board on your desk? <a href="/?chip=rv1106">Submit a verified tok/s measurement with a GitHub / ModelScope link</a> to turn this chip green on XChips.</p></div>
+<h2>Verified Recipes (0 yet — Roofline Projected)</h2><div class="card"><p style="margin:0;"><a href="/?chip=rv1106">Have this board on your desk? Submit a verified tok/s measurement with a GitHub / ModelScope link to turn this chip green on XChips.</a></p></div>
 
 <h2>SDK, Runtime &amp; Deployment Guide</h2>
 <div class="card">
@@ -148,9 +158,9 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div><strong>XChips (xchips.org)</strong> — Open Edge AI Chip Speed &amp; Score Benchmark · Calibrated Roofline (2.00% MAPE)</div>
   <div>
     <a href="/">Interactive Leaderboard</a> ·
-    <a href="/chips/">82 Chips</a> ·
-    <a href="/models/">15 Models</a> ·
-    <a href="/vs/">VS</a> ·
+    <a href="/chips/">Chips (82)</a> ·
+    <a href="/models/">Models (15)</a> ·
+    <a href="/vs/">VS Comparisons</a> ·
     <a href="/llms.txt">llms.txt</a> ·
     <a href="/data/arena_bundle.json">JSON API</a> ·
     <a href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">Submit via PR</a>

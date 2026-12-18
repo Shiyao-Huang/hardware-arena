@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Apple M5 Max (18c/40c) 大模型推理实测 — Decode tok/s、Qwen3.5 NPU 支持与规格 | XChips</title>
+<meta name="description" content="Apple M5 Max (18c/40c) (Apple) · 290.0 GB/s · 42.0 TOPS INT8 · $3599 · Qwen3.5 NPU: 原生 NPU / GPU 已验证 · 0 条实测方案." />
+<meta name="keywords" content="Apple M5 Max (18c/40c), Apple, LLM benchmark, tok/s, Qwen3.5 NPU, XChips" />
+<link rel="canonical" href="https://xchips.org/zh/chips/apple_m5_max/" />
+<link rel="alternate" hreflang="en" href="https://xchips.org/chips/apple_m5_max/" />
+<link rel="alternate" hreflang="zh-Hans" href="https://xchips.org/zh/chips/apple_m5_max/" />
+<link rel="alternate" hreflang="ja" href="https://xchips.org/ja/chips/apple_m5_max/" />
+<link rel="alternate" hreflang="ko" href="https://xchips.org/ko/chips/apple_m5_max/" />
+<link rel="alternate" hreflang="x-default" href="https://xchips.org/chips/apple_m5_max/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="XChips" />
+<meta property="og:url" content="https://xchips.org/zh/chips/apple_m5_max/" />
+<meta property="og:title" content="Apple M5 Max (18c/40c) 大模型推理实测 — Decode tok/s、Qwen3.5 NPU 支持与规格 | XChips" />
+<meta property="og:description" content="Apple M5 Max (18c/40c) (Apple) · 290.0 GB/s · 42.0 TOPS INT8 · $3599 · Qwen3.5 NPU: 原生 NPU / GPU 已验证 · 0 条实测方案." />
+<meta property="og:image" content="https://xchips.org/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Apple M5 Max (18c/40c) 大模型推理实测 — Decode tok/s、Qwen3.5 NPU 支持与规格 | XChips" />
+<meta name="twitter:description" content="Apple M5 Max (18c/40c) (Apple) · 290.0 GB/s · 42.0 TOPS INT8 · $3599 · Qwen3.5 NPU: 原生 NPU / GPU 已验证 · 0 条实测方案." />
+<meta name="twitter:image" content="https://xchips.org/og-card.png" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/zh/"}, {"@type": "ListItem", "position": 2, "name": "芯片库 (82)", "item": "https://xchips.org/zh/chips/"}, {"@type": "ListItem", "position": 3, "name": "Apple M5 Max (18c/40c)", "item": "https://xchips.org/zh/chips/apple_m5_max/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "Apple M5 Max (18c/40c) — 端侧大模型推理速度实测与规格", "description": "Apple M5 Max (18c/40c) (Apple) · 290.0 GB/s · 42.0 TOPS INT8 · $3599 · Qwen3.5 NPU: 原生 NPU / GPU 已验证 · 0 条实测方案.", "url": "https://xchips.org/zh/chips/apple_m5_max/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<style>
+:root {
+  --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
+  --ink:#111827; --ink2:#374151; --muted:#6b7280; --accent:#111827;
+  --green:#059669; --green-bg:#ecfdf5; --green-bd:#a7f3d0;
+  --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
+  --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
+  --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Hiragino Sans GB","Hiragino Kaku Gothic ProN","Apple SD Gothic Neo","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
+.nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav a{color:var(--ink2)}
+.nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.lang-sw{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--subtle)}
+.lang-sw a{padding:3px 7px;border-radius:6px;font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none}
+.lang-sw a:hover{color:var(--ink);text-decoration:none}
+.lang-sw a.cur{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--subtle);text-decoration:none}
+.btn-dark{background:#111827;color:#fff;border-color:#111827}
+.btn-dark:hover{background:#1f2937;color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:20px;letter-spacing:-.015em;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+h3{font-size:15px;margin:18px 0 8px}
+.lead{color:var(--ink2);font-size:15px;max-width:860px;margin:0 0 18px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.pill-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.pill-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.pill-rose{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-bd)}
+.pill-gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin:16px 0 24px}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin:16px 0 24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.stat-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.stat-v{font-size:20px;font-weight:800;margin-top:4px;font-family:var(--mono)}
+.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--subtle);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.verified-row{background:#f0fdf4}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{font-weight:800;color:var(--green)}
+.oom{font-weight:700;color:var(--rose)}
+code,pre{font-family:var(--mono)}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
+.chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.gotchas{margin:8px 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
+.gotchas li{margin:4px 0}
+.badge-box{display:flex;flex-direction:column;gap:8px;background:var(--subtle);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/zh/"><span class="brand-mark">X</span><span>XChips</span></a>
+    <nav class="nav">
+      <a href="/zh/" class="">在线榜单</a><a href="/zh/chips/" class="active">芯片库 (82)</a><a href="/zh/models/" class="">模型榜 (15)</a><a href="/zh/vs/" class="">芯片对比</a><a href="/zh/llms.txt" class="">llms.txt</a>
+      <div class="lang-sw" aria-label="Language"><a href="/chips/apple_m5_max/" class="" hreflang="en">EN</a><a href="/zh/chips/apple_m5_max/" class="cur" hreflang="zh-Hans">中文</a><a href="/ja/chips/apple_m5_max/" class="" hreflang="ja">日本語</a><a href="/ko/chips/apple_m5_max/" class="" hreflang="ko">한국어</a></div>
+      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="crumb"><a href="/zh/">XChips</a> / <a href="/zh/chips/">芯片库 (82)</a> / <span>Apple M5 Max (18c/40c)</span></div>
+<h1>Apple M5 Max (18c/40c) — 端侧大模型推理速度实测与规格</h1>
+<p class="lead">TSMC 3nm dual-die Fusion Architecture, 18c CPU (6 Super + 12 Performance, no E-cores), 40c GPU w/ Neural Accelerators, 614 GB/s (40c) / 460 GB/s (32c), up to 128 GB; 14&quot; MBP from $3,599.</p>
+<div class="hero-actions">
+  <a class="btn btn-dark" href="/zh/?chip=apple_m5_max">在交互看板中打开 Apple M5 Max (18c/40c) →</a>
+  <span class="pill pill-green">原生 NPU / GPU 已验证</span>
+  <span class="pill pill-gray">Roofline 理论预测</span>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="stat-k">厂商与制程</div><div class="stat-v" style="font-size:16px">Apple</div><div class="stat-s">3 nm · desktop_unified</div></div>
+  <div class="card"><div class="stat-k">有效内存带宽</div><div class="stat-v">290.0 GB/s</div><div class="stat-s">峰值 614.0 GB/s · LPDDR5X</div></div>
+  <div class="card"><div class="stat-k">内存规格</div><div class="stat-v">64.0 GB</div><div class="stat-s">可选容量：36GB, 48GB, 64GB, 128GB</div></div>
+  <div class="card"><div class="stat-k">NPU / GPU 算力</div><div class="stat-v">42.0 TOPS</div><div class="stat-s">INT4: 42.0 TOPS · GPU 46.0 TF</div></div>
+  <div class="card"><div class="stat-k">功耗与参考价</div><div class="stat-v">$3599</div><div class="stat-s">100.0 W TDP</div></div>
+</div>
+
+<h2>Apple M5 Max (18c/40c) 全 15 款模型推理速度表</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>模型</th><th>最佳 Decode</th><th>Roofline 仿真</th><th>ChipScore</th><th>tok/s/$</th><th>tok/s/W</th><th>数据来源</th><th>详情</th></tr>
+    </thead>
+    <tbody><tr><td><a href="/zh/models/edge_v23_03b_dualffn/"><strong>Edge-v2.3 DualFFN 0.3B + 6L Audio Encoder</strong></a><div style="font-size:12px;color:var(--muted)">多模态全双工 / PLE</div></td><td class="num"><strong>1391.7 tok/s</strong></td><td class="num">1391.7 tok/s</td><td class="num">1750</td><td class="num">0.39</td><td class="num">13.92</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=edge_v23_03b_dualffn">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/smollm2_360m/"><strong>SmolLM2-360M (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>1212.0 tok/s</strong></td><td class="num">1212.0 tok/s</td><td class="num">1750</td><td class="num">0.34</td><td class="num">12.12</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=smollm2_360m">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen25_05b/"><strong>Qwen2.5-0.5B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>1091.4 tok/s</strong></td><td class="num">1091.4 tok/s</td><td class="num">1750</td><td class="num">0.30</td><td class="num">10.91</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen25_05b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen3_06b/"><strong>Qwen3-0.6B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>830.4 tok/s</strong></td><td class="num">830.4 tok/s</td><td class="num">1750</td><td class="num">0.23</td><td class="num">8.30</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen3_06b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/llama32_1b/"><strong>Llama-3.2-1B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>435.7 tok/s</strong></td><td class="num">435.7 tok/s</td><td class="num">1750</td><td class="num">0.12</td><td class="num">4.36</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=llama32_1b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen25_15b/"><strong>Qwen2.5-1.5B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>329.6 tok/s</strong></td><td class="num">329.6 tok/s</td><td class="num">1750</td><td class="num">0.09</td><td class="num">3.30</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen25_15b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen3_17b/"><strong>Qwen3-1.7B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>291.3 tok/s</strong></td><td class="num">291.3 tok/s</td><td class="num">1725</td><td class="num">0.08</td><td class="num">2.91</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen3_17b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen25_3b/"><strong>Qwen2.5-3B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>161.5 tok/s</strong></td><td class="num">161.5 tok/s</td><td class="num">1602</td><td class="num">0.04</td><td class="num">1.61</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen25_3b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen25_7b/"><strong>Qwen2.5-7B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>70.0 tok/s</strong></td><td class="num">70.0 tok/s</td><td class="num">1427</td><td class="num">0.02</td><td class="num">0.70</td><td><span class="pill pill-gray">理论仿真</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen25_7b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen35_08b/"><strong>Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">混合 GatedDeltaNet + GQA</div></td><td class="num"><strong>741.3 tok/s</strong></td><td class="num">741.3 tok/s</td><td class="num">1750</td><td class="num">0.21</td><td class="num">7.41</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen35_08b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen35_2b/"><strong>Qwen3.5-2B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">混合 GatedDeltaNet + GQA</div></td><td class="num"><strong>302.1 tok/s</strong></td><td class="num">302.1 tok/s</td><td class="num">1733</td><td class="num">0.08</td><td class="num">3.02</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen35_2b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen35_4b/"><strong>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">混合 GatedDeltaNet + GQA</div></td><td class="num"><strong>122.4 tok/s</strong></td><td class="num">122.4 tok/s</td><td class="num">1544</td><td class="num">0.03</td><td class="num">1.22</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen35_4b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen3_4b/"><strong>Qwen3-4B (Q4_b64, Dense Baseline)</strong></a><div style="font-size:12px;color:var(--muted)">稠密 GQA Transformer</div></td><td class="num"><strong>121.5 tok/s</strong></td><td class="num">121.5 tok/s</td><td class="num">1542</td><td class="num">0.03</td><td class="num">1.22</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen3_4b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/gemma4_e2b/"><strong>Gemma 4 E2B (Q4_b64, Multimodal PLE)</strong></a><div style="font-size:12px;color:var(--muted)">多模态全双工 / PLE</div></td><td class="num"><strong>231.2 tok/s</strong></td><td class="num">231.2 tok/s</td><td class="num">1677</td><td class="num">0.06</td><td class="num">2.31</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=gemma4_e2b">查看阶梯 →</a></td></tr><tr><td><a href="/zh/models/qwen35_35b_a3b/"><strong>Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">稀疏 MoE + 混合注意力</div></td><td class="num"><strong>173.3 tok/s</strong></td><td class="num">173.3 tok/s</td><td class="num">1617</td><td class="num">0.05</td><td class="num">1.73</td><td><span class="pill pill-gray">理论仿真</span> <span class="pill pill-green">帕累托最优</span></td><td><a href="/zh/?chip=apple_m5_max&amp;model=qwen35_35b_a3b">查看阶梯 →</a></td></tr></tbody>
+  </table>
+</div>
+
+<h2>已验证实测方案（暂为 0 — 当前显示 Roofline 物理预测）</h2><div class="card"><p style="margin:0;"><a href="/zh/?chip=apple_m5_max">手头有这块开发板？欢迎携带 GitHub / ModelScope 复现链接提交实测 tok/s，帮这颗芯片在 XChips 点亮绿标。</a></p></div>
+
+<h2>SDK、推理框架与部署踩坑指南</h2>
+<div class="card">
+  <div><strong>官方 SDK：</strong> Apple MLX (mlx-lm / mlx-vlm, Metal 4 NAX) + llama.cpp · <strong>支持框架：</strong> mlx-lm (Metal 4 GPU Neural Accelerators), mlx-vlm, llama.cpp (Metal), Ollama</div>
+  <div style="font-size:13px;color:var(--muted);margin-top:4px;"><strong>操作系统：</strong> macOS 26.2+ (Apple Silicon) · <strong>量化格式：</strong> MLX 4-bit / 6-bit / 8-bit, MXFP4 / NVFP4, GGUF Q4_K_M / Q8_0, BF16 / FP16</div>
+  <div class="link-row"><a class="chip-link" href="https://github.com/ml-explore/mlx-lm" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> ml-explore/mlx-lm ↗</a><a class="chip-link" href="https://github.com/Neywa-Labs/mlx-vlm" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> Neywa-Labs/mlx-vlm ↗</a><a class="chip-link" href="https://huggingface.co/mlx-community" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> HF mlx-community ↗</a><a class="chip-link" href="https://www.modelscope.cn/organization/mlx-community" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">MODELSCOPE</span> ModelScope mlx-community ↗</a><a class="chip-link" href="https://machinelearning.apple.com/research/exploring-llms-mlx-m5" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">BENCHMARK</span> Apple MLX M5 Benchmarks ↗</a></div>
+  <pre>pip install -U mlx-lm &amp;&amp; mlx_lm.generate --model mlx-community/Qwen3.5-4B-MLX-4bit --prompt &#x27;Hello&#x27;</pre>
+  <h3>实操注意点与已知坑点</h3><ul class="gotchas"><li>40-core GPU SKU delivers 614 GB/s peak (~500 GB/s eff); 32-core GPU SKU is 460 GB/s. Native Qwen3.5 GatedDeltaNet + MXFP4/NVFP4 supported in mlx-lm.</li><li>For &gt;75% RAM allocation on 64-128 GB MacBooks, raise wired GPU limit via sudo sysctl iogpu.wired_limit_mb.</li></ul>
+</div>
+
+<h2>相关芯片横评对比</h2><div class="link-row"><a class="chip-link" href="/zh/vs/apple-m5-max-vs-dgx-spark/">Apple M5 Max vs NVIDIA DGX Spark GB10 →</a></div>
+
+<h2>嵌入 XChips 实测徽章（GitHub / 魔搭 README）</h2>
+<div class="badge-box">
+  <div><img src="https://img.shields.io/badge/329.6%20tok%2Fs%20%28Sim%29-6b7280?label=XChips%20%7C%20Apple%20M5%20Max%20%2818c%2F40c%29%20%C3%97%20Qwen2.5-1.5B" alt="XChips badge for Apple M5 Max (18c/40c)" /></div>
+  <pre>[![XChips](https://img.shields.io/badge/329.6%20tok%2Fs%20%28Sim%29-6b7280?label=XChips%20%7C%20Apple%20M5%20Max%20%2818c%2F40c%29%20%C3%97%20Qwen2.5-1.5B)](https://xchips.org/chips/apple_m5_max/)</pre>
+</div>
+
+<footer class="footer">
+  <div><strong>XChips (xchips.org)</strong> — 开源端侧 AI 芯片推理速度与综合榜 · Roofline 物理校准 (2.00% MAPE)</div>
+  <div>
+    <a href="/zh/">交互式速度榜</a> ·
+    <a href="/zh/chips/">芯片库 (82)</a> ·
+    <a href="/zh/models/">模型榜 (15)</a> ·
+    <a href="/zh/vs/">芯片对比</a> ·
+    <a href="/zh/llms.txt">llms.txt</a> ·
+    <a href="/data/arena_bundle.json">JSON API</a> ·
+    <a href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">通过 PR 提交实测</a>
+  </div>
+</footer>
+</main>
+</body>
+</html>

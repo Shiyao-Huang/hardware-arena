@@ -7,6 +7,11 @@
 <meta name="description" content="Open, physics-calibrated edge AI chip benchmark (2.00% MAPE Roofline). Compare real decode tok/s, TTFT, tok/s/$, tok/s/W, and Qwen3.5 GatedDeltaNet / Gemma 4 E2B / 35B MoE NPU vs CPU support across 82 edge SoCs, NPUs, and desktop accelerators." />
 <meta name="keywords" content="edge AI chip benchmark, NPU LLM tok/s, Qwen3.5 GatedDeltaNet NPU support, Gemma 4 E2B benchmark, RK3588 RK3576 RK1828 AX8860 CIX P1 Jetson Apple M6, local AI hardware leaderboard, roofline model, ChipSpeed, ChipScore, XChips" />
 <link rel="canonical" href="https://xchips.org/" />
+<link rel="alternate" hreflang="en" href="https://xchips.org/" />
+<link rel="alternate" hreflang="zh-Hans" href="https://xchips.org/zh/" />
+<link rel="alternate" hreflang="ja" href="https://xchips.org/ja/" />
+<link rel="alternate" hreflang="ko" href="https://xchips.org/ko/" />
+<link rel="alternate" hreflang="x-default" href="https://xchips.org/" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
@@ -215,6 +220,19 @@
     display: flex; flex-direction: column; gap: 6px;
   }
   .sb-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .lang-bar {
+    display: inline-flex; align-items: center; gap: 2px;
+    padding: 2px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-family: var(--font); font-size: 11px; font-weight: 600;
+    padding: 3px 7px; border-radius: 6px; cursor: pointer; line-height: 1.3;
+  }
+  .lang-btn:hover { color: var(--ink); }
+  .lang-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .sidebar.collapsed .lang-bar { display: none; }
 
   /* ===== MAIN SCROLL AREA ===== */
   .main {
@@ -626,50 +644,56 @@
   <nav class="sb-nav">
     <button class="sb-item active" data-view="leaderboard" onclick="switchView('leaderboard')">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      <span class="sb-text">ChipSpeed Board</span>
+      <span class="sb-text" data-i18n="nav_leaderboard">ChipSpeed Board</span>
     </button>
     <button class="sb-item" data-view="battle" onclick="switchView('battle')">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/></svg>
-      <span class="sb-text">Blind Test</span>
+      <span class="sb-text" data-i18n="nav_battle">Blind Test</span>
     </button>
     <button class="sb-item" data-view="scatter" onclick="switchView('scatter')">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="7.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/><circle cx="11.5" cy="11.5" r="2"/><circle cx="17.5" cy="14.5" r="2"/><path d="M3 3v18h18"/></svg>
-      <span class="sb-text">Pareto Frontier</span>
+      <span class="sb-text" data-i18n="nav_scatter">Pareto Frontier</span>
     </button>
     <button class="sb-item" data-view="heatmap" onclick="switchView('heatmap')">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-      <span class="sb-text">Chip × Model Matrix</span>
+      <span class="sb-text" data-i18n="nav_heatmap">Chip × Model Matrix</span>
     </button>
     <button class="sb-item" data-view="compare" onclick="switchView('compare')">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span class="sb-text">Win-Rate &amp; PK</span>
+      <span class="sb-text" data-i18n="nav_compare">Win-Rate &amp; PK</span>
     </button>
     <button class="sb-item" data-view="codesign" onclick="switchView('codesign')">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
-      <span class="sb-text">Pre-Silicon Co-Design</span>
+      <span class="sb-text" data-i18n="nav_codesign">Pre-Silicon Co-Design</span>
     </button>
   </nav>
 
-  <div class="sb-section-label">Models</div>
+  <div class="sb-section-label" data-i18n="sb_models">Models</div>
   <div class="sb-models" id="sb-models"></div>
 
   <div class="sb-footer">
     <button class="btn btn-primary" style="width:100%;" onclick="openSubmitModal()">
       <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span class="sb-text">Submit Benchmark</span>
+      <span class="sb-text" data-i18n="btn_submit">Submit Benchmark</span>
     </button>
+    <div class="lang-bar" style="width:100%;justify-content:space-between;" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+      <button type="button" class="lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+      <button type="button" class="lang-btn" data-lang="ja" onclick="setLang('ja')">日本語</button>
+      <button type="button" class="lang-btn" data-lang="ko" onclick="setLang('ko')">한국어</button>
+    </div>
     <div class="sb-footer-row">
       <button class="btn btn-sm" style="flex:1;" onclick="toggleTheme()" id="theme-btn">Dark</button>
       <a class="btn btn-sm" style="flex:1;" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
     <div class="sb-footer-meta" style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);">
-      <a href="chips/" style="color:inherit;text-decoration:none;">Chips</a>
+      <a id="nav-dir-chips" href="chips/" style="color:inherit;text-decoration:none;" data-i18n="dir_chips">Chips</a>
       <span>·</span>
-      <a href="models/" style="color:inherit;text-decoration:none;">Models</a>
+      <a id="nav-dir-models" href="models/" style="color:inherit;text-decoration:none;" data-i18n="dir_models">Models</a>
       <span>·</span>
-      <a href="vs/" style="color:inherit;text-decoration:none;">VS</a>
+      <a id="nav-dir-vs" href="vs/" style="color:inherit;text-decoration:none;" data-i18n="dir_vs">VS</a>
       <span>·</span>
-      <a href="llms.txt" style="color:inherit;text-decoration:none;">llms.txt</a>
+      <a id="nav-dir-llms" href="llms.txt" style="color:inherit;text-decoration:none;">llms.txt</a>
     </div>
     <div class="sb-footer-meta" style="font-size:11px;color:var(--muted-2);text-align:center;" id="sb-meta">82 Chips · 15 Models · 2.0% MAPE</div>
   </div>
@@ -692,49 +716,57 @@
         <div>
           <h1 id="lb-title">XChips Speed &amp; Score Leaderboard</h1>
           <div class="lb-hero-meta" id="lb-meta">
-            <span>Last updated Dec 2026</span><span class="meta-sep">·</span>
+            <span data-i18n="meta_updated">Last updated Dec 2026</span><span class="meta-sep">·</span>
             <span id="meta-chips">82 Chips</span><span class="meta-sep">·</span>
             <span id="meta-subs">163 Verified Runs</span><span class="meta-sep">·</span>
             <span id="meta-votes">0 Blind Votes</span>
           </div>
         </div>
-        <button class="btn" onclick="switchView('battle')">Side-by-Side Blind Test →</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="lang-bar" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+            <button type="button" class="lang-btn" data-lang="ja" onclick="setLang('ja')">日本語</button>
+            <button type="button" class="lang-btn" data-lang="ko" onclick="setLang('ko')">한국어</button>
+          </div>
+          <button class="btn" onclick="switchView('battle')" data-i18n="btn_side_by_side">Side-by-Side Blind Test →</button>
+        </div>
       </div>
     </header>
 
     <!-- Category Tabs -->
     <div class="underline-tabs" id="cat-bar">
-      <button class="u-tab active" data-cat="overall">Overall</button>
-      <button class="u-tab" data-cat="ultra_budget">≤$10 Ultra-Budget</button>
-      <button class="u-tab" data-cat="low_power">≤5W Low-Power</button>
-      <button class="u-tab" data-cat="mp_ready">MP Ready</button>
-      <button class="u-tab" data-cat="verified_only">Verified Only</button>
+      <button class="u-tab active" data-cat="overall" data-i18n="cat_overall">Overall</button>
+      <button class="u-tab" data-cat="ultra_budget" data-i18n="cat_ultra_budget">≤$10 Ultra-Budget</button>
+      <button class="u-tab" data-cat="low_power" data-i18n="cat_low_power">≤5W Low-Power</button>
+      <button class="u-tab" data-cat="mp_ready" data-i18n="cat_mp_ready">MP Ready</button>
+      <button class="u-tab" data-cat="verified_only" data-i18n="cat_verified_only">Verified Only</button>
     </div>
 
     <div class="lb-toolbar">
       <div class="search-box">
         <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="input" id="f-query" type="search" placeholder="Search chips, vendors, engines..." />
+        <input class="input" id="f-query" type="search" placeholder="Search chips, vendors, engines..." data-i18n-ph="search_ph" />
       </div>
       <div class="lb-filters">
         <select class="select" id="f-vendor"><option value="">All Vendors</option></select>
         <select class="select" id="f-price">
-          <option value="">Any Price</option>
+          <option value="" data-i18n="price_any">Any Price</option>
           <option value="10">≤ $10</option>
           <option value="25">≤ $25</option>
           <option value="60">≤ $60</option>
           <option value="150">≤ $150</option>
         </select>
         <select class="select" id="f-sort">
-          <option value="arena_elo">Sort: ChipScore</option>
-          <option value="decode_tps">Sort: Decode tok/s</option>
-          <option value="open_driver_score">Sort: Open-Driver Score</option>
-          <option value="dram_bw_util_pct">Sort: DRAM BW Util %</option>
-          <option value="verified_first">Sort: Verified First</option>
-          <option value="tps_per_dollar">Sort: Value (tok/s/$)</option>
-          <option value="tps_per_watt">Sort: Efficiency (tok/s/W)</option>
-          <option value="ttft_ms">Sort: TTFT Latency</option>
-          <option value="price_usd">Sort: Lowest Price</option>
+          <option value="arena_elo" data-i18n="sort_elo">Sort: ChipScore</option>
+          <option value="decode_tps" data-i18n="sort_tps">Sort: Decode tok/s</option>
+          <option value="open_driver_score" data-i18n="sort_driver">Sort: Open-Driver Score</option>
+          <option value="dram_bw_util_pct" data-i18n="sort_bw">Sort: DRAM BW Util %</option>
+          <option value="verified_first" data-i18n="sort_verified">Sort: Verified First</option>
+          <option value="tps_per_dollar" data-i18n="sort_val">Sort: Value (tok/s/$)</option>
+          <option value="tps_per_watt" data-i18n="sort_eff">Sort: Efficiency (tok/s/W)</option>
+          <option value="ttft_ms" data-i18n="sort_ttft">Sort: TTFT Latency</option>
+          <option value="price_usd" data-i18n="sort_price">Sort: Lowest Price</option>
         </select>
       </div>
     </div>
@@ -743,15 +775,15 @@
       <table class="lb">
         <thead>
           <tr>
-            <th style="text-align:center;">Rank</th>
-            <th>Chip</th>
-            <th id="th-model" class="hidden">Model</th>
-            <th>ChipScore</th>
-            <th>Decode vs Roofline</th>
-            <th>TTFT</th>
-            <th>Value / Eff</th>
-            <th>Status</th>
-            <th>Organization &amp; SOTA Engine</th>
+            <th style="text-align:center;" data-i18n="th_rank">Rank</th>
+            <th data-i18n="th_chip">Chip</th>
+            <th id="th-model" class="hidden" data-i18n="th_model">Model</th>
+            <th data-i18n="th_score">ChipScore</th>
+            <th data-i18n="th_decode">Decode vs Roofline</th>
+            <th data-i18n="th_ttft">TTFT</th>
+            <th data-i18n="th_val">Value / Eff</th>
+            <th data-i18n="th_status">Status</th>
+            <th data-i18n="th_org">Organization &amp; SOTA Engine</th>
           </tr>
         </thead>
         <tbody id="lb-tbody"></tbody>
@@ -763,59 +795,59 @@
   <div class="page-wrap battle-mode hidden" id="view-battle">
     <div class="battle-top">
       <div class="battle-heading">
-        <span>Blind Side-by-Side Battle</span>
-        <span class="pill pill-sim"><span class="dot"></span>Real Physical TTFT &amp; tok/s</span>
+        <span data-i18n="battle_title">Blind Side-by-Side Battle</span>
+        <span class="pill pill-sim"><span class="dot"></span><span data-i18n="battle_pill">Real Physical TTFT &amp; tok/s</span></span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <select class="select" id="battle-model-sel"></select>
-        <button class="btn btn-sm" onclick="startNewBattle()">New Round</button>
+        <button class="btn btn-sm" onclick="startNewBattle()" data-i18n="battle_new">New Round</button>
       </div>
     </div>
 
     <div class="battle-stage">
       <div class="assistant-pane" id="bcard-A">
         <div class="pane-head">
-          <span id="btitle-A">Assistant A</span>
+          <span id="btitle-A" data-i18n="battle_a">Assistant A</span>
           <span class="pill pill-sim" id="bstatus-A"><span class="dot"></span>Ready</span>
         </div>
-        <div class="pane-body" id="bstream-A" style="color:var(--muted);">Enter a prompt below or click a scenario chip to stream both hidden chips side-by-side at their real hardware speed.</div>
+        <div class="pane-body" id="bstream-A" style="color:var(--muted);" data-i18n="battle_empty">Enter a prompt below or click a scenario chip to stream both hidden chips side-by-side at their real hardware speed.</div>
         <div class="pane-progress"><div class="pane-progress-fill" id="bprog-A"></div></div>
         <div class="pane-foot">
           <span id="btok-A">0 tok</span>
           <span id="btime-A">0.00 s</span>
-          <span id="btps-A">Hidden until vote</span>
+          <span id="btps-A" data-i18n="battle_hidden">Hidden until vote</span>
         </div>
         <div class="pane-reveal hidden" id="breveal-A"></div>
       </div>
 
       <div class="assistant-pane" id="bcard-B">
         <div class="pane-head">
-          <span id="btitle-B">Assistant B</span>
+          <span id="btitle-B" data-i18n="battle_b">Assistant B</span>
           <span class="pill pill-sim" id="bstatus-B"><span class="dot"></span>Ready</span>
         </div>
-        <div class="pane-body" id="bstream-B" style="color:var(--muted);">Enter a prompt below or click a scenario chip to stream both hidden chips side-by-side at their real hardware speed.</div>
+        <div class="pane-body" id="bstream-B" style="color:var(--muted);" data-i18n="battle_empty">Enter a prompt below or click a scenario chip to stream both hidden chips side-by-side at their real hardware speed.</div>
         <div class="pane-progress"><div class="pane-progress-fill" id="bprog-B"></div></div>
         <div class="pane-foot">
           <span id="btok-B">0 tok</span>
           <span id="btime-B">0.00 s</span>
-          <span id="btps-B">Hidden until vote</span>
+          <span id="btps-B" data-i18n="battle_hidden">Hidden until vote</span>
         </div>
         <div class="pane-reveal hidden" id="breveal-B"></div>
       </div>
     </div>
 
     <div class="vote-row">
-      <button class="vote-btn" id="vote-A" disabled onclick="castVote('A')">← A is better</button>
-      <button class="vote-btn" id="vote-B" disabled onclick="castVote('B')">B is better →</button>
-      <button class="vote-btn" id="vote-tie" disabled onclick="castVote('tie')">Tie</button>
-      <button class="vote-btn" id="vote-bad" disabled onclick="castVote('both_bad')">Both are bad</button>
+      <button class="vote-btn" id="vote-A" disabled onclick="castVote('A')" data-i18n="vote_a">← A is better</button>
+      <button class="vote-btn" id="vote-B" disabled onclick="castVote('B')" data-i18n="vote_b">B is better →</button>
+      <button class="vote-btn" id="vote-tie" disabled onclick="castVote('tie')" data-i18n="vote_tie">Tie</button>
+      <button class="vote-btn" id="vote-bad" disabled onclick="castVote('both_bad')" data-i18n="vote_bad">Both are bad</button>
     </div>
     <div id="battle-summary" class="hidden" style="text-align:center;margin-bottom:14px;"></div>
 
     <div class="composer-area">
       <div class="preset-chips" id="battle-presets"></div>
       <div class="composer-box">
-        <input class="composer-input" id="battle-prompt-input" placeholder="Ask an edge AI task to race two hidden chips..." onkeydown="if(event.key==='Enter') runBattleStream()" />
+        <input class="composer-input" id="battle-prompt-input" placeholder="Ask an edge AI task to race two hidden chips..." data-i18n-ph="battle_ph" onkeydown="if(event.key==='Enter') runBattleStream()" />
         <button class="send-circle" onclick="runBattleStream()" title="Run Side-by-Side Battle">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
         </button>
@@ -828,20 +860,20 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title">Cost &amp; Efficiency Pareto Frontier</div>
-          <div class="card-sub">Dashed emerald line marks Pareto-optimal chips. Solid circles = verified hardware runs; hollow = Roofline baseline.</div>
+          <div class="card-title" data-i18n="sc_title">Cost &amp; Efficiency Pareto Frontier</div>
+          <div class="card-sub" data-i18n="sc_sub">Dashed emerald line marks Pareto-optimal chips. Solid circles = verified hardware runs; hollow = Roofline baseline.</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <select class="select" id="sc-x">
-            <option value="price_usd">X: Chip Price ($ · log)</option>
-            <option value="tdp_w">X: TDP Power (W)</option>
-            <option value="mem_bw_eff_gbs">X: Memory BW (GB/s)</option>
+            <option value="price_usd" data-i18n="sc_x_price">X: Chip Price ($ · log)</option>
+            <option value="tdp_w" data-i18n="sc_x_tdp">X: TDP Power (W)</option>
+            <option value="mem_bw_eff_gbs" data-i18n="sc_x_bw">X: Memory BW (GB/s)</option>
           </select>
           <select class="select" id="sc-y">
-            <option value="decode_tps">Y: Decode (tok/s)</option>
-            <option value="arena_elo">Y: Arena Score (Elo)</option>
-            <option value="tps_per_dollar">Y: Value (tok/s/$)</option>
-            <option value="tps_per_watt">Y: Efficiency (tok/s/W)</option>
+            <option value="decode_tps" data-i18n="sc_y_tps">Y: Decode (tok/s)</option>
+            <option value="arena_elo" data-i18n="sc_y_elo">Y: ChipScore (Elo)</option>
+            <option value="tps_per_dollar" data-i18n="sc_y_val">Y: Value (tok/s/$)</option>
+            <option value="tps_per_watt" data-i18n="sc_y_eff">Y: Efficiency (tok/s/W)</option>
           </select>
         </div>
       </div>
@@ -849,11 +881,11 @@
         <svg id="scatter-svg" viewBox="0 0 1120 490" style="width:100%;height:auto;display:block;"></svg>
       </div>
       <div class="chart-legend">
-        <span class="leg-item"><span class="leg-dot" style="background:#059669;"></span>Lab Verified</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#2563eb;"></span>Vendor / Public</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#7c3aed;"></span>Community PR</span>
-        <span class="leg-item"><span class="leg-dot" style="background:transparent;border:2px solid #9ca3af;"></span>Roofline Sim</span>
-        <span class="leg-item"><span style="display:inline-block;width:18px;border-top:2px dashed #059669;"></span>Pareto Frontier</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#059669;"></span><span data-i18n="tier_lab_verified">Lab Verified</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#2563eb;"></span><span data-i18n="tier_vendor_reported">Vendor Reported</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#7c3aed;"></span><span data-i18n="tier_community_pr">Community PR</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:transparent;border:2px solid #9ca3af;"></span><span data-i18n="tier_sim_baseline">Roofline Sim</span></span>
+        <span class="leg-item"><span style="display:inline-block;width:18px;border-top:2px dashed #059669;"></span><span data-i18n="nav_scatter">Pareto Frontier</span></span>
       </div>
     </div>
   </div>
@@ -864,7 +896,7 @@
       <div class="card-head">
         <div>
           <div class="card-title" id="heatmap-title">82 Chips × 15 Models Decode Matrix (tok/s)</div>
-          <div class="card-sub">Corner dot + dark border = verified hardware measurement. Click any cell for its optimization ladder.</div>
+          <div class="card-sub" data-i18n="hm_sub">Corner dot + dark border = verified hardware measurement. Click any cell for its optimization ladder.</div>
         </div>
         <div style="display:flex;gap:5px;font-size:11px;font-weight:700;">
           <span style="padding:2px 7px;border-radius:5px;background:#059669;color:#fff;">≥40</span>
@@ -884,8 +916,8 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title">Pairwise Predicted Win-Rate Matrix (Bradley-Terry)</div>
-          <div class="card-sub">Predicted probability (%) that the row chip beats the column chip. Click any cell to launch a direct blind battle.</div>
+          <div class="card-title" data-i18n="wr_title">Pairwise Predicted Win-Rate Matrix (Bradley-Terry)</div>
+          <div class="card-sub" data-i18n="wr_sub">Predicted probability (%) that the row chip beats the column chip. Click any cell to launch a direct blind battle.</div>
         </div>
       </div>
       <div class="table-wrap" style="padding:14px 18px 18px;" id="winrate-wrap"></div>
@@ -894,19 +926,19 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title">Multi-Chip Head-to-Head Compare</div>
+          <div class="card-title" data-i18n="cmp_title">Multi-Chip Head-to-Head Compare</div>
           <div class="card-sub" id="compare-sub">Compare up to 4 chips across all 15 models (0.3B → 35B MoE) and 5 capability dimensions.</div>
         </div>
       </div>
       <div class="compare-picker" id="compare-picker"></div>
       <div class="compare-grid">
         <div class="card" style="margin:0;">
-          <div class="card-head"><div class="card-title" style="font-size:14px;">Decode Throughput Across Models (tok/s)</div></div>
+          <div class="card-head"><div class="card-title" style="font-size:14px;" data-i18n="cmp_bar">Decode Throughput Across Models (tok/s)</div></div>
           <div class="chart-box" style="padding-bottom:6px;"><svg id="compare-bar-svg" viewBox="0 0 700 340" style="width:100%;height:auto;display:block;"></svg></div>
           <div class="compare-legend" id="compare-legend"></div>
         </div>
         <div class="card" style="margin:0;">
-          <div class="card-head"><div class="card-title" style="font-size:14px;">5-Axis Silicon Radar</div></div>
+          <div class="card-head"><div class="card-title" style="font-size:14px;" data-i18n="cmp_radar">5-Axis Silicon Radar</div></div>
           <div class="chart-box"><svg id="compare-radar-svg" viewBox="0 0 420 350" style="width:100%;height:auto;display:block;"></svg></div>
         </div>
       </div>
@@ -919,8 +951,8 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title">Pre-Silicon Co-Design Simulator <span class="pill pill-pareto" style="margin-left:6px;">Analytical Sim · Not Taped-Out</span></div>
-          <div class="card-sub">Explore next-gen Edge AI silicon before tape-out: model Memory Wall (LPDDR5X UMA vs 3D-DRAM), Open Mini-CUDA 6-primitive ISA, Spec3, Die COGS &amp; PCB impact.</div>
+          <div class="card-title"><span data-i18n="cs_title">Pre-Silicon Co-Design Simulator</span> <span class="pill pill-pareto" style="margin-left:6px;" data-i18n="cs_badge">Analytical Sim · Not Taped-Out</span></div>
+          <div class="card-sub" data-i18n="cs_sub">Explore next-gen Edge AI silicon before tape-out: model Memory Wall (LPDDR5X UMA vs 3D-DRAM), Open Mini-CUDA 6-primitive ISA, Spec3, Die COGS &amp; PCB impact.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-primary" onclick="loadCodesignPreset('companion')">Preset: Companion-1 ($6–$11)</button>
@@ -988,7 +1020,7 @@
         <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;" id="drawer-title">Chip × Model</div>
         <div style="font-size:12.5px;color:var(--muted);margin-top:2px;" id="drawer-sub"></div>
       </div>
-      <button class="btn btn-sm" onclick="closeDrawer()">Close</button>
+      <button class="btn btn-sm" onclick="closeDrawer()" data-i18n="btn_close">Close</button>
     </div>
     <div class="drawer-body" id="drawer-body"></div>
   </aside>
@@ -999,10 +1031,10 @@
   <div class="modal">
     <div class="card-head">
       <div>
-        <div class="card-title">Submit Acceleration Recipe / Benchmark</div>
-        <div class="card-sub">Automatically sanity-checked against the hardware Roofline bandwidth ceiling.</div>
+        <div class="card-title" data-i18n="sub_title">Submit Acceleration Recipe / Benchmark</div>
+        <div class="card-sub" data-i18n="sub_sub">Automatically sanity-checked against the hardware Roofline bandwidth ceiling.</div>
       </div>
-      <button class="btn btn-sm" onclick="closeSubmitModal()">Close</button>
+      <button class="btn btn-sm" onclick="closeSubmitModal()" data-i18n="btn_close">Close</button>
     </div>
     <form id="submit-form" onsubmit="handleSubmit(event)">
       <div class="form-grid">
@@ -1023,8 +1055,8 @@
         <div class="form-field full"><label>Notes</label><input class="input" name="notes" placeholder="Board rev, OS kernel, governor, temp" /></div>
         <div class="form-field full" id="submit-feedback" style="font-size:12.5px;"></div>
         <div class="form-field full" style="flex-direction:row;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn" onclick="closeSubmitModal()">Cancel</button>
-          <button type="submit" class="btn btn-primary">Submit to Arena</button>
+          <button type="button" class="btn" onclick="closeSubmitModal()" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_submit_go">Submit to XChips</button>
         </div>
       </div>
     </form>
@@ -1038,11 +1070,535 @@ const STATE = {
   category: "overall",
   verifiedOnly: false,
   view: "leaderboard",
+  lang: "en",
   entries: [],
   compareIds: ["rk3562", "rk3576", "rdk_s100", "cix_p1"],
   battle: { match: null, timers: [], running: false, voted: false, selectedPromptIdx: 0 },
 };
 const COMPARE_COLORS = ["#059669", "#2563eb", "#d97706", "#7c3aed"];
+
+const I18N = {
+  en: {
+    html_lang: "en",
+    page_title: "XChips — Edge AI Chip Speed & Score Benchmark (82 SoCs × 15 LLMs)",
+    nav_leaderboard: "ChipSpeed Board",
+    nav_battle: "Blind Test",
+    nav_scatter: "Pareto Frontier",
+    nav_heatmap: "Chip × Model Matrix",
+    nav_compare: "Win-Rate & PK",
+    nav_codesign: "Pre-Silicon Co-Design",
+    sb_models: "Models",
+    sb_all_verified: "All Verified",
+    btn_submit: "Submit Benchmark",
+    theme_dark: "Dark",
+    theme_light: "Light",
+    dir_chips: "Chips",
+    dir_models: "Models",
+    dir_vs: "VS",
+    meta_updated: "Last updated Dec 2026",
+    meta_chips: "{n} Chips",
+    meta_subs: "{n} Verified Runs",
+    meta_votes: "{n} Blind Votes",
+    sb_meta: "{c} Chips · {m} Models · 2.0% MAPE",
+    lb_title_all: "XChips Speed & Score Leaderboard",
+    lb_title_model: "{m} Speed Leaderboard",
+    btn_side_by_side: "Side-by-Side Blind Test →",
+    cat_overall: "Overall",
+    cat_ultra_budget: "≤$10 Ultra-Budget",
+    cat_low_power: "≤5W Low-Power",
+    cat_mp_ready: "MP Ready",
+    cat_verified_only: "Verified Only",
+    search_ph: "Search chips, vendors, engines...",
+    all_vendors: "All Vendors ({n})",
+    price_any: "Any Price",
+    sort_elo: "Sort: ChipScore",
+    sort_tps: "Sort: Decode tok/s",
+    sort_driver: "Sort: Open-Driver Score",
+    sort_bw: "Sort: DRAM BW Util %",
+    sort_verified: "Sort: Verified First",
+    sort_val: "Sort: Value (tok/s/$)",
+    sort_eff: "Sort: Efficiency (tok/s/W)",
+    sort_ttft: "Sort: TTFT Latency",
+    sort_price: "Sort: Lowest Price",
+    th_rank: "Rank",
+    th_chip: "Chip",
+    th_model: "Model",
+    th_score: "ChipScore",
+    th_decode: "Decode vs Roofline",
+    th_ttft: "TTFT",
+    th_val: "Value / Eff",
+    th_status: "Status",
+    th_org: "Organization & SOTA Engine",
+    empty_filter: "No matching chips for this filter.",
+    votes_unit: "{n} votes",
+    model_prefix: "Model: {m}",
+    battle_title: "Blind Side-by-Side Battle",
+    battle_pill: "Real Physical TTFT & tok/s",
+    battle_new: "New Round",
+    battle_a: "Assistant A",
+    battle_b: "Assistant B",
+    battle_empty: "Enter a prompt below or click a scenario chip to stream both hidden chips side-by-side at their real hardware speed.",
+    battle_hidden: "Hidden until vote",
+    vote_a: "← A is better",
+    vote_b: "B is better →",
+    vote_tie: "Tie",
+    vote_bad: "Both are bad",
+    battle_ph: "Ask an edge AI task to race two hidden chips...",
+    sc_title: "Cost & Efficiency Pareto Frontier",
+    sc_sub: "Dashed emerald line marks Pareto-optimal chips. Solid circles = verified hardware runs; hollow = Roofline baseline.",
+    sc_x_price: "X: Chip Price ($ · log)",
+    sc_x_tdp: "X: TDP Power (W)",
+    sc_x_bw: "X: Memory BW (GB/s)",
+    sc_y_tps: "Y: Decode (tok/s)",
+    sc_y_elo: "Y: ChipScore (Elo)",
+    sc_y_val: "Y: Value (tok/s/$)",
+    sc_y_eff: "Y: Efficiency (tok/s/W)",
+    hm_title: "{c} Chips × {m} Models Decode Matrix (tok/s)",
+    hm_sub: "Corner dot + dark border = verified hardware measurement. Click any cell for its optimization ladder.",
+    wr_title: "Pairwise Predicted Win-Rate Matrix (Bradley-Terry)",
+    wr_sub: "Predicted probability (%) that the row chip beats the column chip. Click any cell to launch a direct blind battle.",
+    cmp_title: "Multi-Chip Head-to-Head Compare",
+    cmp_sub: "Compare up to 4 chips across all {m} models (0.3B → 35B MoE) and 5 capability dimensions.",
+    cmp_bar: "Decode Throughput Across Models (tok/s)",
+    cmp_radar: "5-Axis Silicon Radar",
+    cs_title: "Pre-Silicon Co-Design Simulator",
+    cs_badge: "Analytical Sim · Not Taped-Out",
+    cs_sub: "Explore next-gen Edge AI silicon before tape-out: model Memory Wall (LPDDR5X UMA vs 3D-DRAM), Open Mini-CUDA 6-primitive ISA, Spec3, Die COGS & PCB impact.",
+    btn_close: "Close",
+    btn_cancel: "Cancel",
+    btn_copy: "Copy",
+    btn_copied: "Copied",
+    btn_copy_badge: "Copy MD Badge",
+    btn_chip_page: "Chip Page ↗",
+    btn_submit_recipe: "+ Submit Recipe",
+    drawer_ladder: "Optimization Ladder (Baseline → SOTA)",
+    drawer_roofline: "Roofline Speedup Breakdown",
+    drawer_recipes: "Submitted Recipes ({n})",
+    sub_title: "Submit Acceleration Recipe / Benchmark",
+    sub_sub: "Automatically sanity-checked against the hardware Roofline bandwidth ceiling.",
+    btn_submit_go: "Submit to XChips",
+    tier_lab_verified: "Lab Verified",
+    tier_vendor_reported: "Vendor Reported",
+    tier_vendor_repo: "Vendor Repo",
+    tier_community_verified: "Community Verified",
+    tier_community_pr: "Community PR",
+    tier_community_repo: "Community Repo",
+    tier_sim_baseline: "Roofline Sim",
+  },
+  zh: {
+    html_lang: "zh-CN",
+    page_title: "XChips — 端侧 AI 芯片推理速度与综合榜（82 款芯片 × 15 款大模型）",
+    nav_leaderboard: "芯片速度榜",
+    nav_battle: "双盲测速",
+    nav_scatter: "帕累托前沿",
+    nav_heatmap: "芯片 × 模型矩阵",
+    nav_compare: "胜率矩阵 & PK",
+    nav_codesign: "流片前协同仿真",
+    sb_models: "模型列表",
+    sb_all_verified: "全部实测",
+    btn_submit: "提交实测数据",
+    theme_dark: "深色",
+    theme_light: "浅色",
+    dir_chips: "芯片库",
+    dir_models: "模型榜",
+    dir_vs: "对比",
+    meta_updated: "更新于 2026年12月",
+    meta_chips: "{n} 款芯片",
+    meta_subs: "{n} 条实测记录",
+    meta_votes: "{n} 次盲测投票",
+    sb_meta: "{c} 芯片 · {m} 模型 · 2.0% MAPE",
+    lb_title_all: "XChips 端侧 AI 芯片速度与综合榜",
+    lb_title_model: "{m} 端侧速度榜",
+    btn_side_by_side: "同屏双盲测速 →",
+    cat_overall: "全部芯片",
+    cat_ultra_budget: "≤$10 超低价",
+    cat_low_power: "≤5W 低功耗",
+    cat_mp_ready: "已量产 MP",
+    cat_verified_only: "仅看实测",
+    search_ph: "搜索芯片、厂商、推理引擎...",
+    all_vendors: "全部厂商 ({n})",
+    price_any: "不限价格",
+    sort_elo: "排序：ChipScore 综合分",
+    sort_tps: "排序：Decode 速度 (tok/s)",
+    sort_driver: "排序：驱动开放度",
+    sort_bw: "排序：内存带宽利用率 %",
+    sort_verified: "排序：实测优先",
+    sort_val: "排序：性价比 (tok/s/$)",
+    sort_eff: "排序：能效比 (tok/s/W)",
+    sort_ttft: "排序：首字延迟 TTFT",
+    sort_price: "排序：最低价格",
+    th_rank: "排名",
+    th_chip: "芯片",
+    th_model: "模型",
+    th_score: "ChipScore",
+    th_decode: "实测速度 vs Roofline",
+    th_ttft: "首字延迟",
+    th_val: "性价比 / 能效",
+    th_status: "来源状态",
+    th_org: "厂商与 SOTA 引擎",
+    empty_filter: "当前筛选条件下暂无匹配芯片。",
+    votes_unit: "{n} 票",
+    model_prefix: "模型：{m}",
+    battle_title: "同屏真实物理速度双盲对战",
+    battle_pill: "按真实 TTFT 与 tok/s 流式输出",
+    battle_new: "换一组芯片",
+    battle_a: "匿名芯片 A",
+    battle_b: "匿名芯片 B",
+    battle_empty: "在下方输入任务或点击预设场景，按两颗隐藏芯片的真实硬件速度同屏流式吐字。",
+    battle_hidden: "投票后揭晓",
+    vote_a: "← A 更快更流畅",
+    vote_b: "B 更快更流畅 →",
+    vote_tie: "平局",
+    vote_bad: "都很卡",
+    battle_ph: "输入一个端侧 AI 任务，同屏盲测两颗隐藏芯片...",
+    sc_title: "成本与能效帕累托前沿",
+    sc_sub: "绿色虚线为帕累托最优前沿；实心圆 = 实机/官方实测，空心圆 = Roofline 理论仿真。",
+    sc_x_price: "X 轴：芯片价格 ($ · 对数)",
+    sc_x_tdp: "X 轴：热设计功耗 TDP (W)",
+    sc_x_bw: "X 轴：有效内存带宽 (GB/s)",
+    sc_y_tps: "Y 轴：生成速度 (tok/s)",
+    sc_y_elo: "Y 轴：ChipScore (Elo)",
+    sc_y_val: "Y 轴：性价比 (tok/s/$)",
+    sc_y_eff: "Y 轴：能效比 (tok/s/W)",
+    hm_title: "{c} 款芯片 × {m} 款模型 Decode 速度热力图 (tok/s)",
+    hm_sub: "深色边框 + 角标圆点 = 已验证实测；点击任意单元格查看优化阶梯与复现命令。",
+    wr_title: "两两预测胜率矩阵（Bradley-Terry）",
+    wr_sub: "行芯片击败列芯片的预测概率 (%)；点击任意单元格可直接开启该组合双盲对战。",
+    cmp_title: "多芯片横评 PK",
+    cmp_sub: "最多同时对比 4 款芯片在全部 {m} 款模型（0.3B → 35B MoE）与 5 维能力上的表现。",
+    cmp_bar: "全模型 Decode 吞吐对比 (tok/s)",
+    cmp_radar: "五维芯片能力雷达图",
+    cs_title: "流片前软硬件协同仿真器",
+    cs_badge: "解析仿真 · 未流片探索",
+    cs_sub: "流片前探索下一代端侧 AI 芯片：建模内存墙（LPDDR5X UMA vs 3D-DRAM）、开放 Mini-CUDA 原语、Spec3 与 Die/PCB 成本。",
+    btn_close: "关闭",
+    btn_cancel: "取消",
+    btn_copy: "复制",
+    btn_copied: "已复制",
+    btn_copy_badge: "复制 MD 徽章",
+    btn_chip_page: "芯片详情页 ↗",
+    btn_submit_recipe: "+ 提交优化方案",
+    drawer_ladder: "优化阶梯（Baseline → SOTA）",
+    drawer_roofline: "Roofline 理论加速拆解",
+    drawer_recipes: "已提交方案 ({n})",
+    sub_title: "提交端侧加速方案 / 实测数据",
+    sub_sub: "自动基于物理 Roofline 带宽上限与 0.85 内存红线校验合理性。",
+    btn_submit_go: "提交至 XChips",
+    tier_lab_verified: "实机实测",
+    tier_vendor_reported: "厂商实测",
+    tier_vendor_repo: "厂商仓库",
+    tier_community_verified: "社区实测",
+    tier_community_pr: "社区提交",
+    tier_community_repo: "社区仓库",
+    tier_sim_baseline: "理论仿真",
+  },
+  ja: {
+    html_lang: "ja",
+    page_title: "XChips — エッジAIチップ推論速度ベンチマーク（82 SoC × 15 LLM）",
+    nav_leaderboard: "速度ランキング",
+    nav_battle: "ブラインド対戦",
+    nav_scatter: "パレート最適",
+    nav_heatmap: "チップ × モデル行列",
+    nav_compare: "勝率 & 直接比較",
+    nav_codesign: "設計前シミュレータ",
+    sb_models: "モデル一覧",
+    sb_all_verified: "実測のみ全体",
+    btn_submit: "実測を投稿",
+    theme_dark: "ダーク",
+    theme_light: "ライト",
+    dir_chips: "チップ一覧",
+    dir_models: "モデル一覧",
+    dir_vs: "比較",
+    meta_updated: "最終更新 2026年12月",
+    meta_chips: "{n} チップ",
+    meta_subs: "{n} 実測データ",
+    meta_votes: "{n} 投票",
+    sb_meta: "{c} チップ · {m} モデル · 2.0% MAPE",
+    lb_title_all: "XChips エッジAIチップ推論速度リーダーボード",
+    lb_title_model: "{m} 推論速度ランキング",
+    btn_side_by_side: "実速度ブラインド対戦 →",
+    cat_overall: "すべて",
+    cat_ultra_budget: "≤$10 超低価格",
+    cat_low_power: "≤5W 省電力",
+    cat_mp_ready: "量産済み",
+    cat_verified_only: "実測のみ",
+    search_ph: "チップ・ベンダー・推論エンジンを検索...",
+    all_vendors: "全ベンダー ({n})",
+    price_any: "価格指定なし",
+    sort_elo: "並び替え: ChipScore",
+    sort_tps: "並び替え: 生成速度 tok/s",
+    sort_driver: "並び替え: ドライバ開放度",
+    sort_bw: "並び替え: DRAM帯域利用率 %",
+    sort_verified: "並び替え: 実測優先",
+    sort_val: "並び替え: コスパ (tok/s/$)",
+    sort_eff: "並び替え: 電力効率 (tok/s/W)",
+    sort_ttft: "並び替え: TTFT レイテンシ",
+    sort_price: "並び替え: 価格が安い順",
+    th_rank: "順位",
+    th_chip: "チップ",
+    th_model: "モデル",
+    th_score: "ChipScore",
+    th_decode: "実測 vs Roofline",
+    th_ttft: "TTFT",
+    th_val: "コスパ / 効率",
+    th_status: "検証区分",
+    th_org: "開発元 & 推論エンジン",
+    empty_filter: "条件に一致するチップがありません。",
+    votes_unit: "{n} 票",
+    model_prefix: "モデル: {m}",
+    battle_title: "実ハードウェア速度ブラインド対戦",
+    battle_pill: "実測 TTFT & tok/s 再生",
+    battle_new: "次の対戦",
+    battle_a: "チップ A（非公開）",
+    battle_b: "チップ B（非公開）",
+    battle_empty: "下にプロンプトを入力すると、2つの非公開チップが実測の推論速度で同時に出力します。",
+    battle_hidden: "投票後に公開",
+    vote_a: "← A の勝ち",
+    vote_b: "B の勝ち →",
+    vote_tie: "引き分け",
+    vote_bad: "両方遅い",
+    battle_ph: "エッジAIタスクを入力して2チップを同時比較...",
+    sc_title: "コスト・電力効率パレートフロンティア",
+    sc_sub: "緑の破線はパレート最適チップ。塗りつぶし＝実測、白抜き＝Roofline 理論値。",
+    sc_x_price: "X軸: 価格 ($ · 対数)",
+    sc_x_tdp: "X軸: 消費電力 TDP (W)",
+    sc_x_bw: "X軸: 実効メモリ帯域 (GB/s)",
+    sc_y_tps: "Y軸: 生成速度 (tok/s)",
+    sc_y_elo: "Y軸: ChipScore (Elo)",
+    sc_y_val: "Y軸: コスパ (tok/s/$)",
+    sc_y_eff: "Y軸: 電力効率 (tok/s/W)",
+    hm_title: "{c} チップ × {m} モデル 推論速度マトリクス (tok/s)",
+    hm_sub: "濃枠＋角ドット＝検証済み実測。セルをクリックすると最適化ステップと再現コマンドを表示。",
+    wr_title: "ペアワイズ予測勝率マトリクス (Bradley-Terry)",
+    wr_sub: "行のチップが列のチップに勝つ予測確率 (%)。セルクリックで直接対戦。",
+    cmp_title: "複数チップ直接比較",
+    cmp_sub: "最大4チップを全 {m} モデル（0.3B → 35B MoE）と5軸レーダーで比較。",
+    cmp_bar: "モデル別スループット比較 (tok/s)",
+    cmp_radar: "5軸シリコンレーダー",
+    cs_title: "テープアウト前 協調設計シミュレータ",
+    cs_badge: "解析シミュレーション",
+    cs_sub: "メモリ壁（LPDDR5X UMA vs 3D-DRAM）、オープンISA、Spec3、コストへの影響を探索。",
+    btn_close: "閉じる",
+    btn_cancel: "キャンセル",
+    btn_copy: "コピー",
+    btn_copied: "コピー済",
+    btn_copy_badge: "MDバッジをコピー",
+    btn_chip_page: "チップ詳細 ↗",
+    btn_submit_recipe: "+ 実測を投稿",
+    drawer_ladder: "最適化ステップ（ベースライン → SOTA）",
+    drawer_roofline: "Roofline 理論高速化内訳",
+    drawer_recipes: "登録済みレシピ ({n})",
+    sub_title: "実測ベンチマーク・最適化レシピ投稿",
+    sub_sub: "ハードウェア Roofline 帯域上限と 0.85 メモリ上限で自動検証されます。",
+    btn_submit_go: "XChips に投稿",
+    tier_lab_verified: "ラボ実測",
+    tier_vendor_reported: "ベンダー実測",
+    tier_vendor_repo: "公式リポジトリ",
+    tier_community_verified: "コミュニティ実測",
+    tier_community_pr: "コミュニティPR",
+    tier_community_repo: "コミュニティRepo",
+    tier_sim_baseline: "理論シミュレーション",
+  },
+  ko: {
+    html_lang: "ko",
+    page_title: "XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)",
+    nav_leaderboard: "속도 리더보드",
+    nav_battle: "블라인드 대결",
+    nav_scatter: "파레토 프론티어",
+    nav_heatmap: "칩 × 모델 매트릭스",
+    nav_compare: "승률 & 직접 비교",
+    nav_codesign: "설계 전 시뮬레이터",
+    sb_models: "모델 목록",
+    sb_all_verified: "전체 실측",
+    btn_submit: "벤치마크 제출",
+    theme_dark: "다크",
+    theme_light: "라이트",
+    dir_chips: "칩 디렉토리",
+    dir_models: "모델 목록",
+    dir_vs: "비교",
+    meta_updated: "업데이트: 2026년 12월",
+    meta_chips: "{n}개 칩",
+    meta_subs: "{n}건 실측",
+    meta_votes: "{n}표 블라인드 투표",
+    sb_meta: "{c} 칩 · {m} 모델 · 2.0% MAPE",
+    lb_title_all: "XChips 엣지 AI 칩 속도 & 점수 리더보드",
+    lb_title_model: "{m} 추론 속도 리더보드",
+    btn_side_by_side: "실시간 블라인드 대결 →",
+    cat_overall: "전체",
+    cat_ultra_budget: "≤$10 초저가",
+    cat_low_power: "≤5W 저전력",
+    cat_mp_ready: "양산 제품",
+    cat_verified_only: "실측만 보기",
+    search_ph: "칩, 제조사, 추론 엔진 검색...",
+    all_vendors: "전체 제조사 ({n})",
+    price_any: "가격 무관",
+    sort_elo: "정렬: ChipScore",
+    sort_tps: "정렬: 생성 속도 (tok/s)",
+    sort_driver: "정렬: 드라이버 개방성",
+    sort_bw: "정렬: DRAM 대역폭 활용률 %",
+    sort_verified: "정렬: 실측 우선",
+    sort_val: "정렬: 가성비 (tok/s/$)",
+    sort_eff: "정렬: 전성비 (tok/s/W)",
+    sort_ttft: "정렬: TTFT 지연시간",
+    sort_price: "정렬: 최저가순",
+    th_rank: "순위",
+    th_chip: "칩",
+    th_model: "모델",
+    th_score: "ChipScore",
+    th_decode: "실측 vs Roofline",
+    th_ttft: "TTFT",
+    th_val: "가성비 / 전성비",
+    th_status: "검증 상태",
+    th_org: "제조사 & SOTA 엔진",
+    empty_filter: "조건에 맞는 칩이 없습니다.",
+    votes_unit: "{n}표",
+    model_prefix: "모델: {m}",
+    battle_title: "실제 하드웨어 속도 블라인드 대결",
+    battle_pill: "실제 TTFT & tok/s 스트리밍",
+    battle_new: "새 라운드",
+    battle_a: "칩 A (비공개)",
+    battle_b: "칩 B (비공개)",
+    battle_empty: "아래에 프롬프트를 입력하면 숨겨진 두 칩이 실제 추론 속도로 나란히 출력합니다.",
+    battle_hidden: "투표 후 공개",
+    vote_a: "← A가 더 좋음",
+    vote_b: "B가 더 좋음 →",
+    vote_tie: "무승부",
+    vote_bad: "둘 다 느림",
+    battle_ph: "엣지 AI 작업을 입력해 두 칩을 대결시켜 보세요...",
+    sc_title: "비용 & 효율 파레토 프론티어",
+    sc_sub: "초록 점선은 파레토 최적 칩. 채워진 원 = 실측 검증, 빈 원 = Roofline 시뮬레이션.",
+    sc_x_price: "X축: 칩 가격 ($ · 로그)",
+    sc_x_tdp: "X축: TDP 전력 (W)",
+    sc_x_bw: "X축: 유효 메모리 대역폭 (GB/s)",
+    sc_y_tps: "Y축: 생성 속도 (tok/s)",
+    sc_y_elo: "Y축: ChipScore (Elo)",
+    sc_y_val: "Y축: 가성비 (tok/s/$)",
+    sc_y_eff: "Y축: 전성비 (tok/s/W)",
+    hm_title: "{c} 칩 × {m} 모델 추론 속도 매트릭스 (tok/s)",
+    hm_sub: "진한 테두리 + 점 = 검증된 실측값. 셀을 클릭해 최적화 단계와 재현 명령어를 확인하세요.",
+    wr_title: "1:1 예측 승률 매트릭스 (Bradley-Terry)",
+    wr_sub: "행 칩이 열 칩을 이길 예측 확률(%). 셀 클릭 시 직접 대결 시작.",
+    cmp_title: "멀티 칩 직접 비교",
+    cmp_sub: "최대 4개 칩을 전체 {m}개 모델(0.3B → 35B MoE)과 5축 레이더로 비교합니다.",
+    cmp_bar: "모델별 생성 속도 비교 (tok/s)",
+    cmp_radar: "5축 실리콘 레이더",
+    cs_title: "테이프아웃 전 공동 설계 시뮬레이터",
+    cs_badge: "해석적 시뮬레이션",
+    cs_sub: "메모리 장벽(LPDDR5X UMA vs 3D-DRAM), 오픈 ISA, Spec3, 비용 영향을 탐색합니다.",
+    btn_close: "닫기",
+    btn_cancel: "취소",
+    btn_copy: "복사",
+    btn_copied: "복사됨",
+    btn_copy_badge: "MD 배지 복사",
+    btn_chip_page: "칩 상세 페이지 ↗",
+    btn_submit_recipe: "+ 실측 제출",
+    drawer_ladder: "최적화 사다리 (기준 → SOTA)",
+    drawer_roofline: "Roofline 이론 가속 분석",
+    drawer_recipes: "제출된 레시피 ({n})",
+    sub_title: "추론 가속 레시피 / 벤치마크 제출",
+    sub_sub: "하드웨어 Roofline 대역폭 상한과 0.85 RAM 한도로 자동 검증됩니다.",
+    btn_submit_go: "XChips에 제출",
+    tier_lab_verified: "랩 실측",
+    tier_vendor_reported: "제조사 실측",
+    tier_vendor_repo: "공식 저장소",
+    tier_community_verified: "커뮤니티 실측",
+    tier_community_pr: "커뮤니티 PR",
+    tier_community_repo: "커뮤니티 Repo",
+    tier_sim_baseline: "이론 시뮬레이션",
+  },
+};
+
+function _staticBasePrefix() {
+  try {
+    const metaBase = typeof document !== "undefined" && document.querySelector ? document.querySelector('meta[name="xchips-base"]') : null;
+    if (metaBase && metaBase.getAttribute("content")) return metaBase.getAttribute("content");
+    const p = String((typeof location !== "undefined" && location.pathname) || "");
+    if (/\/(zh|ja|ko)(\/|$)/.test(p)) return "../";
+  } catch {}
+  return "./";
+}
+function _langDirPrefix(lang = STATE.lang) {
+  const base = _staticBasePrefix();
+  const normBase = base === "./" ? "" : base;
+  return lang && lang !== "en" ? `${normBase}${lang}/` : normBase;
+}
+function detectInitialLang() {
+  const valid = new Set(["en", "zh", "ja", "ko"]);
+  try {
+    const qLang = new URLSearchParams(location.search || "").get("lang");
+    if (qLang && valid.has(qLang.toLowerCase())) return qLang.toLowerCase();
+  } catch {}
+  try {
+    const metaLang = typeof document !== "undefined" && document.querySelector ? document.querySelector('meta[name="xchips-lang"]') : null;
+    const ml = metaLang && metaLang.getAttribute("content");
+    if (ml && valid.has(ml.toLowerCase())) return ml.toLowerCase();
+  } catch {}
+  try {
+    const saved = localStorage.getItem("xchips_lang");
+    if (saved && valid.has(saved)) return saved;
+  } catch {}
+  try {
+    const nav = String((typeof navigator !== "undefined" && (navigator.language || (navigator.languages && navigator.languages[0]))) || "").toLowerCase();
+    if (nav.startsWith("zh")) return "zh";
+    if (nav.startsWith("ja")) return "ja";
+    if (nav.startsWith("ko")) return "ko";
+  } catch {}
+  return "en";
+}
+STATE.lang = detectInitialLang();
+function t(key, vars = null) {
+  const dict = I18N[STATE.lang] || I18N.en;
+  let str = dict[key] ?? I18N.en[key] ?? key;
+  if (vars) {
+    Object.keys(vars).forEach(k => { str = str.replaceAll(`{${k}}`, String(vars[k])); });
+  }
+  return str;
+}
+function applyI18n() {
+  if (typeof document === "undefined") return;
+  try { document.documentElement.lang = t("html_lang"); } catch {}
+  try { document.title = t("page_title"); } catch {}
+  if (typeof document.querySelectorAll === "function") {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (k) el.textContent = t(k);
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+      const k = el.getAttribute("data-i18n-ph");
+      if (k) el.setAttribute("placeholder", t(k));
+    });
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-lang") === STATE.lang);
+    });
+  }
+  const dirPref = _langDirPrefix(STATE.lang);
+  const basePref = _staticBasePrefix() === "./" ? "" : _staticBasePrefix();
+  const cEl = document.getElementById("nav-dir-chips"); if (cEl) cEl.href = `${dirPref}chips/`;
+  const mEl = document.getElementById("nav-dir-models"); if (mEl) mEl.href = `${dirPref}models/`;
+  const vEl = document.getElementById("nav-dir-vs"); if (vEl) vEl.href = `${dirPref}vs/`;
+  const lEl = document.getElementById("nav-dir-llms"); if (lEl) lEl.href = STATE.lang === "zh" ? `${basePref}zh/llms.txt` : `${basePref}llms.txt`;
+  const themeBtn = document.getElementById("theme-btn");
+  if (themeBtn) {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    themeBtn.textContent = isDark ? t("theme_light") : t("theme_dark");
+  }
+}
+function setLang(lang) {
+  if (!I18N[lang]) return;
+  STATE.lang = lang;
+  try { localStorage.setItem("xchips_lang", lang); } catch {}
+  applyI18n();
+  if (STATE.overview) {
+    const curVendor = (document.getElementById("f-vendor") || {}).value || "";
+    const curBattleModel = (document.getElementById("battle-model-sel") || {}).value || "";
+    renderSidebarAndMeta();
+    populateSelectors();
+    if (curVendor && document.getElementById("f-vendor")) document.getElementById("f-vendor").value = curVendor;
+    if (curBattleModel && document.getElementById("battle-model-sel")) document.getElementById("battle-model-sel").value = curBattleModel;
+    loadLeaderboard();
+    if (STATE.view === "compare") { loadWinrate(); loadCompare(); }
+  }
+}
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
 function priceFmt(p) { return p && Number(p) > 0 ? `$${p}` : "—"; }
@@ -1068,16 +1624,17 @@ function tierColorHex(tier) {
   return k === "lab" ? "#059669" : k === "vendor" ? "#2563eb" : k === "community" ? "#7c3aed" : "#9ca3af";
 }
 function tierBadge(tier) {
-  const map = {
-    lab_verified: ["pill-lab", "Lab Verified"],
-    vendor_reported: ["pill-vendor", "Vendor Reported"],
-    vendor_repo: ["pill-vendor", "Vendor Repo"],
-    community_verified: ["pill-community", "Community Verified"],
-    community_pr: ["pill-community", "Community PR"],
-    community_repo: ["pill-community", "Community Repo"],
-    sim_baseline: ["pill-sim", "Sim Baseline"],
+  const clsMap = {
+    lab_verified: "pill-lab",
+    vendor_reported: "pill-vendor",
+    vendor_repo: "pill-vendor",
+    community_verified: "pill-community",
+    community_pr: "pill-community",
+    community_repo: "pill-community",
+    sim_baseline: "pill-sim",
   };
-  const [cls, txt] = map[tier] || ["pill-sim", String(tier || "Unknown")];
+  const cls = clsMap[tier] || "pill-sim";
+  const txt = t("tier_" + tier) !== ("tier_" + tier) ? t("tier_" + tier) : String(tier || "Unknown");
   return `<span class="pill ${cls}"><span class="dot"></span>${esc(txt)}</span>`;
 }
 const VALID_LINK_KINDS = new Set(["modelscope", "huggingface", "github", "benchmark", "docs", "paper", "modelers", "gitee"]);
@@ -1198,21 +1755,23 @@ function formatBenchProtocol(bp) {
 function copyCmd(btn) {
   const txt = btn.getAttribute("data-cmd") || "";
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
-  btn.textContent = "Copied";
-  setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+  const orig = btn.getAttribute("data-orig-label") || btn.textContent;
+  btn.setAttribute("data-orig-label", orig);
+  btn.textContent = t("btn_copied");
+  setTimeout(() => { btn.textContent = orig; }, 1400);
 }
 function toggleTheme() {
   const html = document.documentElement;
   const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
   html.setAttribute("data-theme", next);
-  document.getElementById("theme-btn").textContent = next === "dark" ? "Light" : "Dark";
+  document.getElementById("theme-btn").textContent = next === "dark" ? t("theme_light") : t("theme_dark");
   try { localStorage.setItem("ha_theme", next); } catch {}
 }
 try {
   const savedTheme = localStorage.getItem("ha_theme");
   if (savedTheme === "dark") {
     document.documentElement.setAttribute("data-theme", "dark");
-    document.getElementById("theme-btn").textContent = "Light";
+    document.getElementById("theme-btn").textContent = t("theme_light");
   }
 } catch {}
 
@@ -1264,7 +1823,7 @@ const _ACCEL_ENGINE_KW = [
 
 async function ensureStaticBundle() {
   if (STATIC_MODE.bundle) return STATIC_MODE.bundle;
-  const r = await fetch("./data/arena_bundle.json");
+  const r = await fetch(_staticBasePrefix() + "data/arena_bundle.json");
   if (!r.ok) throw new Error("Failed to load static arena_bundle.json");
   STATIC_MODE.bundle = await r.json();
   return STATIC_MODE.bundle;
@@ -1761,6 +2320,7 @@ function switchView(viewName) {
 }
 
 async function init() {
+  applyI18n();
   STATE.overview = await fetchJson("/api/arena/overview");
   const qp = new URLSearchParams(location.search);
   const qModel = qp.get("model");
@@ -1786,17 +2346,17 @@ async function init() {
 
 function renderSidebarAndMeta() {
   const st = STATE.overview.stats;
-  document.getElementById("meta-chips").textContent = `${st.total_chips} Chips`;
-  document.getElementById("meta-subs").textContent = `${st.total_submissions} Verified Runs`;
-  document.getElementById("meta-votes").textContent = `${st.total_votes ?? 0} Blind Votes`;
-  document.getElementById("sb-meta").textContent = `${st.total_chips} Chips · ${st.total_models} Models · 2.0% MAPE`;
+  document.getElementById("meta-chips").textContent = t("meta_chips", { n: st.total_chips });
+  document.getElementById("meta-subs").textContent = t("meta_subs", { n: st.total_submissions });
+  document.getElementById("meta-votes").textContent = t("meta_votes", { n: st.total_votes ?? 0 });
+  document.getElementById("sb-meta").textContent = t("sb_meta", { c: st.total_chips, m: st.total_models });
   const hmTitle = document.getElementById("heatmap-title");
-  if (hmTitle) hmTitle.textContent = `${st.total_chips} Chips × ${st.total_models} Models Decode Matrix (tok/s)`;
+  if (hmTitle) hmTitle.textContent = t("hm_title", { c: st.total_chips, m: st.total_models });
   const cmpSub = document.getElementById("compare-sub");
-  if (cmpSub) cmpSub.textContent = `Compare up to 4 chips across all ${st.total_models} models (0.3B → 35B MoE) and 5 capability dimensions.`;
+  if (cmpSub) cmpSub.textContent = t("cmp_sub", { m: st.total_models });
 
   const wrap = document.getElementById("sb-models");
-  const allBtn = `<button class="sb-model-btn ${STATE.modelId === "verified_all" ? "active" : ""}" data-model="verified_all"><span>All Verified</span><span class="sb-cnt">${st.verified_cells_count}</span></button>`;
+  const allBtn = `<button class="sb-model-btn ${STATE.modelId === "verified_all" ? "active" : ""}" data-model="verified_all"><span>${esc(t("sb_all_verified"))}</span><span class="sb-cnt">${st.verified_cells_count}</span></button>`;
   const mBtns = STATE.overview.models.map(m => {
     const cnt = m.submission_count > 0 ? `<span class="sb-cnt">${m.submission_count}</span>` : "";
     const pTag = paradigmShortTag(m.paradigm || m.architecture);
@@ -1819,14 +2379,14 @@ function renderSidebarAndMeta() {
 }
 
 function populateSelectors() {
-  document.getElementById("f-vendor").innerHTML = `<option value="">All Vendors (${STATE.overview.vendors.length})</option>` +
+  document.getElementById("f-vendor").innerHTML = `<option value="">${esc(t("all_vendors", { n: STATE.overview.vendors.length }))}</option>` +
     STATE.overview.vendors.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
   document.getElementById("sub-chip").innerHTML = STATE.overview.chips.map(c =>
     `<option value="${esc(c.id)}">${esc(c.name)} (${priceFmt(c.price_usd)})</option>`
   ).join("");
   document.getElementById("sub-model").innerHTML = STATE.overview.models.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
   document.getElementById("battle-model-sel").innerHTML = STATE.overview.models.map(m =>
-    `<option value="${esc(m.id)}" ${m.id === "qwen25_15b" ? "selected" : ""}>Model: ${esc(shortModelName(m.name))}</option>`
+    `<option value="${esc(m.id)}" ${m.id === "qwen25_15b" ? "selected" : ""}>${esc(t("model_prefix", { m: shortModelName(m.name) }))}</option>`
   ).join("");
   renderComparePicker();
 }
@@ -1868,7 +2428,7 @@ async function loadLeaderboard() {
 
   const mObj = STATE.overview.models.find(m => m.id === STATE.modelId);
   document.getElementById("lb-title").textContent =
-    STATE.modelId === "verified_all" ? "XChips Speed & Score Leaderboard" : `${mObj ? shortModelName(mObj.name) : STATE.modelId} Speed Leaderboard`;
+    STATE.modelId === "verified_all" ? t("lb_title_all") : t("lb_title_model", { m: mObj ? shortModelName(mObj.name) : STATE.modelId });
   document.getElementById("th-model").classList.toggle("hidden", STATE.modelId !== "verified_all");
   renderLeaderboardTable();
   if (STATE.view === "scatter") renderScatter();
@@ -1880,7 +2440,7 @@ function renderLeaderboardTable() {
   const maxTps = Math.max(10, ...STATE.entries.map(e => Math.max(e.decode_tps, e.roofline_upper_tps || 0)));
 
   if (!STATE.entries.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--muted);">No matching chips for this filter.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--muted);">${esc(t("empty_filter"))}</td></tr>`;
     return;
   }
 
@@ -1914,7 +2474,7 @@ function renderLeaderboardTable() {
         <td class="${showModelCol ? "" : "hidden"}" style="white-space:nowrap;font-weight:500;">${esc(shortModelName(e.model_name))}</td>
         <td style="white-space:nowrap;">
           <span class="score-val">${e.arena_elo}</span><span class="score-ci">±${e.elo_ci}</span>
-          <div style="font-size:11px;color:var(--muted-2);">${e.votes} votes</div>
+          <div style="font-size:11px;color:var(--muted-2);">${esc(t("votes_unit", { n: e.votes }))}</div>
         </td>
         <td class="spd-wrap">
           ${e.oom ? `<span class="pill pill-oom">OOM</span>` : `
@@ -2403,17 +2963,17 @@ async function openCellDrawer(chipId, modelId) {
 
   document.getElementById("drawer-body").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-      <div style="font-weight:700;font-size:14px;">${data.ladder.length ? "Optimization Ladder (Baseline → SOTA)" : "Roofline Speedup Breakdown"}</div>
+      <div style="font-weight:700;font-size:14px;">${esc(data.ladder.length ? t("drawer_ladder") : t("drawer_roofline"))}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm" data-cmd="${esc(mdBadge)}" onclick="copyCmd(this)" title="Copy Markdown benchmark badge for GitHub / ModelScope README">Copy MD Badge</button>
-        <a class="btn btn-sm" href="chips/${esc(c.id)}/" target="_blank" rel="noopener">Chip Page ↗</a>
-        <button class="btn btn-sm" data-chip="${esc(c.id)}" data-model="${esc(m.id)}" onclick="closeDrawer();launchPinnedBattle(this.dataset.chip,'',this.dataset.model)">Blind Test</button>
-        <button class="btn btn-sm btn-primary" data-chip="${esc(c.id)}" data-model="${esc(m.id)}" onclick="openSubmitModal(this.dataset.chip,this.dataset.model)">+ Submit Recipe</button>
+        <button type="button" class="btn btn-sm" data-cmd="${esc(mdBadge)}" onclick="copyCmd(this)" title="Copy Markdown benchmark badge for GitHub / ModelScope README">${esc(t("btn_copy_badge"))}</button>
+        <a class="btn btn-sm" href="${esc(_langDirPrefix())}chips/${esc(c.id)}/" target="_blank" rel="noopener">${esc(t("btn_chip_page"))}</a>
+        <button class="btn btn-sm" data-chip="${esc(c.id)}" data-model="${esc(m.id)}" onclick="closeDrawer();launchPinnedBattle(this.dataset.chip,'',this.dataset.model)">${esc(t("nav_battle"))}</button>
+        <button class="btn btn-sm btn-primary" data-chip="${esc(c.id)}" data-model="${esc(m.id)}" onclick="openSubmitModal(this.dataset.chip,this.dataset.model)">${esc(t("btn_submit_recipe"))}</button>
       </div>
     </div>
     ${oomBannerHtml}
     ${ladderSvg}
-    <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Submitted Recipes (${data.recipes.length})</div>
+    <div style="font-weight:700;font-size:14px;margin-bottom:8px;">${esc(t("drawer_recipes", { n: data.recipes.length }))}</div>
     ${recipesHtml}
     ${usageHtml}
   `;
