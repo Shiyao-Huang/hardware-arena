@@ -1,4 +1,4 @@
-# Contributing to Hardware Arena
+# Contributing to XChips (`xchips.org`)
 
 We welcome benchmark submissions, faster inference kernels, new model paradigms, and new edge SoC profiles from developers, open-source engine authors, and silicon vendors!
 

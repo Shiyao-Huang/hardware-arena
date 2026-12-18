@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Edge AI Chip Comparisons (RK3588, RK3576, Jetson, Apple M4/M6, AX8860) | XChips</title>
+<meta name="description" content="Head-to-head LLM tok/s comparisons for edge AI hardware: RK3588 vs RK3576, RK1828 vs AX8860, Jetson Orin Nano Super vs Apple M4, DGX Spark vs M5 Max, Pi 5 vs RK3588." />
+<link rel="canonical" href="https://xchips.org/vs/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="XChips" />
+<meta property="og:url" content="https://xchips.org/vs/" />
+<meta property="og:title" content="Edge AI Chip Comparisons (RK3588, RK3576, Jetson, Apple M4/M6, AX8860) | XChips" />
+<meta property="og:description" content="Head-to-head LLM tok/s comparisons for edge AI hardware: RK3588 vs RK3576, RK1828 vs AX8860, Jetson Orin Nano Super vs Apple M4, DGX Spark vs M5 Max, Pi 5 vs RK3588." />
+<meta property="og:image" content="https://xchips.org/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Edge AI Chip Comparisons (RK3588, RK3576, Jetson, Apple M4/M6, AX8860) | XChips" />
+<meta name="twitter:description" content="Head-to-head LLM tok/s comparisons for edge AI hardware: RK3588 vs RK3576, RK1828 vs AX8860, Jetson Orin Nano Super vs Apple M4, DGX Spark vs M5 Max, Pi 5 vs RK3588." />
+<meta name="twitter:image" content="https://xchips.org/og-card.png" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/"}, {"@type": "ListItem", "position": 2, "name": "VS", "item": "https://xchips.org/vs/"}]}</script>
+<style>
+:root {
+  --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
+  --ink:#111827; --ink2:#374151; --muted:#6b7280; --accent:#111827;
+  --green:#059669; --green-bg:#ecfdf5; --green-bd:#a7f3d0;
+  --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
+  --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
+  --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
+.nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav a{color:var(--ink2)}
+.nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--subtle);text-decoration:none}
+.btn-dark{background:#111827;color:#fff;border-color:#111827}
+.btn-dark:hover{background:#1f2937;color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:20px;letter-spacing:-.015em;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+h3{font-size:15px;margin:18px 0 8px}
+.lead{color:var(--ink2);font-size:15px;max-width:860px;margin:0 0 18px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.pill-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.pill-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.pill-rose{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-bd)}
+.pill-gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin:16px 0 24px}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin:16px 0 24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.stat-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.stat-v{font-size:20px;font-weight:800;margin-top:4px;font-family:var(--mono)}
+.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--subtle);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.verified-row{background:#f0fdf4}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{font-weight:800;color:var(--green)}
+.oom{font-weight:700;color:var(--rose)}
+code,pre{font-family:var(--mono)}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
+.chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.gotchas{margin:8px 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
+.gotchas li{margin:4px 0}
+.badge-box{display:flex;flex-direction:column;gap:8px;background:var(--subtle);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="brand-mark">X</span><span>XChips</span></a>
+    <nav class="nav">
+      <a href="/" class="">Live App</a><a href="/chips/" class="">Chips (82)</a><a href="/models/" class="">Models (15)</a><a href="/vs/" class="active">VS Comparisons</a><a href="/llms.txt" class="">llms.txt</a>
+      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="crumb"><a href="/">XChips</a> / <span>VS Comparisons</span></div>
+<h1>Head-to-Head Edge AI Chip Comparisons</h1>
+<p class="lead">Side-by-side LLM decode speeds, DRAM bandwidth ceilings, Qwen3.5 GatedDeltaNet NPU support, and pricing across the most debated edge AI chips and local LLM boards.</p>
+<div class="grid-2"><div class="card"><h3 style="margin-top:0;"><a href="/vs/rk3588-vs-rk3576/">RK3588 vs RK3576</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Rockchip RK3588 / RK3588S</strong> ($50, 24.0 GB/s) vs <strong>Rockchip RK3576</strong> ($17, 14.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">13.6 tok/s</span> vs <span class="num">11.0 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/rk3588-vs-apple-m4/">RK3588 vs Apple M4</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Rockchip RK3588 / RK3588S</strong> ($50, 24.0 GB/s) vs <strong>Apple M4</strong> (Undisclosed, 95.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">13.6 tok/s</span> vs <span class="num">100.8 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/rk1828-vs-ax8860/">RK1828 vs AX8860</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Rockchip RK1828 (3D-Stacked NPU)</strong> ($160, 24.0 GB/s) vs <strong>Axera AX8860 / AX8860P</strong> (Undisclosed, 50.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">109.5 tok/s</span> vs <span class="num">128.5 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/rk1828-vs-rk1820/">RK1828 vs RK1820</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Rockchip RK1828 (3D-Stacked NPU)</strong> ($160, 24.0 GB/s) vs <strong>Rockchip RK1820 (3D-Stacked NPU)</strong> ($110, 5.147 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">109.5 tok/s</span> vs <span class="num">109.5 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/rk3576-vs-cix-p1/">RK3576 vs CIX P1</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Rockchip RK3576</strong> ($17, 14.0 GB/s) vs <strong>CIX P1 (Sky1)</strong> ($148, 58.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">11.0 tok/s</span> vs <span class="num">22.5 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/rk3588-vs-jetson-orin-nano-super/">RK3588 vs Jetson Orin Nano Super</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Rockchip RK3588 / RK3588S</strong> ($50, 24.0 GB/s) vs <strong>NVIDIA Jetson Orin Nano Super 8GB</strong> ($249, 42.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">13.6 tok/s</span> vs <span class="num">43.1 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/jetson-orin-nano-super-vs-apple-m4/">Jetson Orin Nano Super vs Apple M4</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>NVIDIA Jetson Orin Nano Super 8GB</strong> ($249, 42.0 GB/s) vs <strong>Apple M4</strong> (Undisclosed, 95.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">43.1 tok/s</span> vs <span class="num">100.8 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/apple-m6-vs-apple-m4/">Apple M6 vs Apple M4</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Apple M6</strong> ($899, 135.0 GB/s) vs <strong>Apple M4</strong> (Undisclosed, 95.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">85.6 tok/s</span> vs <span class="num">100.8 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/ax8850-vs-rk3588/">AX8850 vs RK3588</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Axera AX8850 / AX8850N</strong> ($139, 22.0 GB/s) vs <strong>Rockchip RK3588 / RK3588S</strong> ($50, 24.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">13.4 tok/s</span> vs <span class="num">13.6 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/rdk-s600-vs-jetson-agx-orin/">RDK S600 vs Jetson AGX Orin 64GB</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>D-Robotics RDK S600</strong> ($2499, 100.0 GB/s) vs <strong>NVIDIA Jetson AGX Orin 64GB</strong> (Undisclosed, 85.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">84.0 tok/s</span> vs <span class="num">85.6 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/snapdragon-x2-elite-vs-apple-m5/">Snapdragon X2 Elite vs Apple M5</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong> ($999, 160.0 GB/s) vs <strong>Apple M5</strong> ($1599, 120.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">66.2 tok/s</span> vs <span class="num">127.2 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/rk3562-vs-allwinner-a733/">RK3562 vs Allwinner A733</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Rockchip RK3562</strong> ($5, 5.147 GB/s) vs <strong>Allwinner A733</strong> (Undisclosed, 12.7 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">5.30 tok/s</span> vs <span class="num">13.5 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/pi5-vs-rk3588/">Raspberry Pi 5 vs RK3588</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Broadcom BCM2712 (Raspberry Pi 5)</strong> (Undisclosed, 11.8 GB/s) vs <strong>Rockchip RK3588 / RK3588S</strong> ($50, 24.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">12.5 tok/s</span> vs <span class="num">13.6 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/hailo-10h-vs-rk3588/">Hailo-10H AI HAT+ 2 vs RK3588</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Hailo-10H (Raspberry Pi AI HAT+ 2)</strong> ($130, 11.8 GB/s) vs <strong>Rockchip RK3588 / RK3588S</strong> ($50, 24.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">12.5 tok/s</span> vs <span class="num">13.6 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/apple-m5-max-vs-dgx-spark/">Apple M5 Max vs NVIDIA DGX Spark GB10</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>Apple M5 Max (18c/40c)</strong> ($3599, 290.0 GB/s) vs <strong>NVIDIA DGX Spark (GB10, 128GB)</strong> ($4699, 150.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">302.1 tok/s</span> vs <span class="num">156.2 tok/s</span></div></div><div class="card"><h3 style="margin-top:0;"><a href="/vs/dgx-spark-vs-ryzen-ai-max-395/">NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+</a></h3><div style="font-size:13px;color:var(--ink2);margin-bottom:8px;"><strong>NVIDIA DGX Spark (GB10, 128GB)</strong> ($4699, 150.0 GB/s) vs <strong>AMD Ryzen AI Max+ 395 (Strix Halo)</strong> ($1499, 195.0 GB/s)</div><div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">156.2 tok/s</span> vs <span class="num">204.4 tok/s</span></div></div></div>
+
+<footer class="footer">
+  <div><strong>XChips (xchips.org)</strong> — Open Edge AI Chip Speed &amp; Score Benchmark · Calibrated Roofline (2.00% MAPE)</div>
+  <div>
+    <a href="/">Interactive Leaderboard</a> ·
+    <a href="/chips/">82 Chips</a> ·
+    <a href="/models/">15 Models</a> ·
+    <a href="/vs/">VS</a> ·
+    <a href="/llms.txt">llms.txt</a> ·
+    <a href="/data/arena_bundle.json">JSON API</a> ·
+    <a href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">Submit via PR</a>
+  </div>
+</footer>
+</main>
+</body>
+</html>

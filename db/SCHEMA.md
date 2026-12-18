@@ -1,4 +1,4 @@
-# Hardware Arena Database Schema v2.0
+# XChips (`xchips.org`) Database Schema v2.0
 
 > **Schema Version**: `2.0`  
 > **Canonical Matrix**: `82` Chips × `15` Models (`1,230` cells)  
@@ -163,7 +163,7 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 {
   "schema_version": "2.0",
   "updated_at": "2026-12-16",
-  "description": "Hardware Arena verified & community benchmark submissions (Chip x Model x Acceleration Recipe).",
+  "description": "XChips verified & community benchmark submissions (Chip x Model x Acceleration Recipe).",
   "submissions": [ /* Submission[] */ ]
 }
 ```

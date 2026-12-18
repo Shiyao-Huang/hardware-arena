@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hardware Arena engine:
+XChips (xchips.org) benchmark engine:
 - Unified Chip x Model x Acceleration Recipe leaderboard
 - Strict separation of Lab-Verified / Vendor-Reported / Community-PR vs Sim Roofline baseline
 - Optimization ladder per (chip, model) cell
@@ -268,7 +268,7 @@ def _save_submissions(subs: List[Dict[str, Any]]) -> None:
     payload = {
         "schema_version": "2.0",
         "updated_at": datetime.date.today().isoformat(),
-        "description": "Hardware Arena verified & community benchmark submissions (Chip x Model x Acceleration Recipe).",
+        "description": "XChips verified & community benchmark submissions (Chip x Model x Acceleration Recipe).",
         "submissions": subs,
     }
     fd, tmp_path = tempfile.mkstemp(prefix=".arena_subs_", suffix=".json", dir=str(SUBMISSIONS_PATH.parent))
@@ -305,7 +305,7 @@ def _save_votes(vdata: Dict[str, Any]) -> None:
 
 
 def _compute_elo(decode_tps: float, tps_per_dollar: float, tier: str, chip_id: str, vdata: Dict[str, Any], oom: bool) -> Tuple[int, int, int]:
-    """Compute LMArena-style Bradley-Terry / Elo score + 95% CI + vote count."""
+    """Compute Bradley-Terry / Elo ChipScore + 95% CI + vote count."""
     votes = int((vdata.get("vote_counts") or {}).get(chip_id, 0))
     if oom or decode_tps <= 0:
         return 700, 40, votes
@@ -1108,7 +1108,7 @@ def create_battle_match(
     chip_a_id: str = "",
     chip_b_id: str = "",
 ) -> Dict[str, Any]:
-    """Create a blind side-by-side Hardware Arena match (hiding chip identities until vote)."""
+    """Create a blind side-by-side latency match (hiding chip identities until vote)."""
     chips, models, subs = load_arena_db()
     vdata = _load_votes()
     chip_map = {c["id"]: c for c in chips}
@@ -1280,7 +1280,7 @@ def vote_battle(match_id: str, winner: str) -> Tuple[int, Dict[str, Any]]:
 
 
 def get_winrate_matrix(model_id: str = "qwen25_15b", limit: int = 8) -> Dict[str, Any]:
-    """Compute LMArena-style Bradley-Terry pairwise predicted win-rate matrix for top chips."""
+    """Compute Bradley-Terry pairwise predicted win-rate matrix for top chips."""
     lb = get_leaderboard(
         model_id="qwen25_15b" if model_id == "verified_all" else model_id,
         sort_by="arena_elo",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Hardware Arena — Zero-dependency HTTP server.
-Serves the interactive LMArena-style Edge AI Hardware Leaderboard, Blind Battle,
+XChips (xchips.org) — Zero-dependency HTTP server.
+Serves the interactive Edge AI ChipSpeed & ChipScore Leaderboard, Blind Latency Test,
 Pareto Scatter, 82x15 Heatmap, Pairwise Win-Rate Matrix, and Community Submission APIs.
 """
 
@@ -17,6 +17,16 @@ import sim
 
 ROOT = pathlib.Path(__file__).resolve().parent
 WEB_DIR = ROOT / "web"
+DOCS_DIR = ROOT / "docs"
+
+STATIC_MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".txt": "text/plain; charset=utf-8",
+    ".xml": "application/xml; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+}
 
 
 class ArenaHandler(BaseHTTPRequestHandler):
@@ -155,6 +165,17 @@ class ArenaHandler(BaseHTTPRequestHandler):
                 })
             return self._send_json(200, {"rows": rows, "mape_pct": round(sum(errs) / max(len(errs), 1), 2)})
 
+        if path in ("/favicon.svg", "/og-card.png", "/robots.txt", "/sitemap.xml", "/llms.txt") or path.startswith(("/chips/", "/models/", "/vs/", "/data/")):
+            rel = path.lstrip("/")
+            cand = (DOCS_DIR / rel).resolve()
+            docs_root = DOCS_DIR.resolve()
+            if str(cand).startswith(str(docs_root) + "/") or cand == docs_root:
+                if cand.is_dir():
+                    cand = cand / "index.html"
+                if cand.is_file():
+                    ctype = STATIC_MIME.get(cand.suffix.lower(), "application/octet-stream")
+                    return self._send(200, ctype, cand.read_bytes())
+
         return self._send_json(404, {"error": "not_found"})
 
     def do_POST(self):
@@ -188,16 +209,27 @@ class ArenaHandler(BaseHTTPRequestHandler):
             )
             return self._send_json(code, res)
 
+        if path in ("/favicon.svg", "/og-card.png", "/robots.txt", "/sitemap.xml", "/llms.txt") or path.startswith(("/chips/", "/models/", "/vs/", "/data/")):
+            rel = path.lstrip("/")
+            cand = (DOCS_DIR / rel).resolve()
+            docs_root = DOCS_DIR.resolve()
+            if str(cand).startswith(str(docs_root) + "/") or cand == docs_root:
+                if cand.is_dir():
+                    cand = cand / "index.html"
+                if cand.is_file():
+                    ctype = STATIC_MIME.get(cand.suffix.lower(), "application/octet-stream")
+                    return self._send(200, ctype, cand.read_bytes())
+
         return self._send_json(404, {"error": "not_found"})
 
 
 def main():
-    p = argparse.ArgumentParser(description="Hardware Arena — Edge AI Silicon Leaderboard & Blind Battle")
+    p = argparse.ArgumentParser(description="XChips (xchips.org) — Edge AI Chip Speed & Score Benchmark")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=18765)
     args = p.parse_args()
     srv = ThreadingHTTPServer((args.host, args.port), ArenaHandler)
-    print(f"Hardware Arena running at http://{args.host}:{args.port}/", flush=True)
+    print(f"XChips running at http://{args.host}:{args.port}/", flush=True)
     srv.serve_forever()
 
 

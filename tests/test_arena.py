@@ -563,9 +563,72 @@ class TestHardwareArena(unittest.TestCase):
             self.assertEqual(code, 404)
             self.assertIn("application/json", ctype)
             self.assertIn("error", body)
+
+            # XChips static SEO assets served cleanly with path-traversal protection
+            for spath, expected_ct in (
+                ("/robots.txt", "text/plain"),
+                ("/llms.txt", "text/plain"),
+                ("/sitemap.xml", "application/xml"),
+                ("/favicon.svg", "image/svg+xml"),
+                ("/chips/rk3588/", "text/html"),
+                ("/models/qwen35_2b/", "text/html"),
+                ("/vs/rk3588-vs-rk3576/", "text/html"),
+            ):
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}{spath}", timeout=5) as r:
+                    self.assertEqual(r.status, 200, f"Expected 200 for {spath}")
+                    self.assertIn(expected_ct, r.headers.get("Content-Type", ""))
         finally:
             srv.shutdown()
             srv.server_close()
+
+    def test_xchips_rebrand_and_programmatic_seo(self):
+        import xml.etree.ElementTree as ET
+        import build_pages
+
+        # Zero LMArena / arena.ai brand strings in source docs and code
+        for rel in ("README.md", "CONTRIBUTING.md", "db/SCHEMA.md", "server.py", "arena.py", "web/arena.html"):
+            txt = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotRegex(txt, r"(?i)\blmarena\b", f"Stale LMArena reference in {rel}")
+            self.assertNotRegex(txt, r"(?i)\barena\.ai\b", f"Stale arena.ai reference in {rel}")
+
+        # web/arena.html auto-enables STATIC_MODE on xchips.org and stays byte-identical to docs/index.html
+        web_html = (ROOT / "web" / "arena.html").read_text(encoding="utf-8")
+        docs_html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(web_html, docs_html, "docs/index.html must be byte-identical to web/arena.html")
+        self.assertIn("xchips.org", web_html)
+        self.assertIn('href="https://xchips.org/"', web_html)
+
+        # Custom domain + SEO/GEO artifacts exist and parse cleanly
+        docs_dir = ROOT / "docs"
+        self.assertEqual((docs_dir / "CNAME").read_text(encoding="utf-8").strip(), "xchips.org")
+        self.assertIn("Sitemap: https://xchips.org/sitemap.xml", (docs_dir / "robots.txt").read_text(encoding="utf-8"))
+        llms = (docs_dir / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn("https://xchips.org/", llms)
+        self.assertIn("AX8860", llms)
+        self.assertTrue((docs_dir / "favicon.svg").is_file())
+        self.assertTrue((docs_dir / "og-card.png").is_file())
+        self.assertGreater((docs_dir / "og-card.png").stat().st_size, 10000)
+
+        # Programmatic pages: 82 chips + 15 models + all VS_PAIRS
+        chips, models, _ = arena.load_arena_db()
+        for c in chips:
+            p = docs_dir / "chips" / c["id"] / "index.html"
+            self.assertTrue(p.is_file(), f"Missing chip SEO page: {p}")
+        for m in models:
+            p = docs_dir / "models" / m["id"] / "index.html"
+            self.assertTrue(p.is_file(), f"Missing model SEO page: {p}")
+        for slug, _a, _b, _lbl in build_pages.VS_PAIRS:
+            p = docs_dir / "vs" / slug / "index.html"
+            self.assertTrue(p.is_file(), f"Missing vs SEO page: {p}")
+
+        # Valid sitemap.xml with expected URL count
+        tree = ET.parse(docs_dir / "sitemap.xml")
+        urls = [u[0].text for u in tree.getroot().findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url")]
+        expected_urls = 5 + len(chips) + len(models) + len(build_pages.VS_PAIRS)
+        self.assertEqual(len(urls), expected_urls)
+        self.assertEqual(len(urls), len(set(urls)), "Duplicate URLs in sitemap.xml")
+        for u in urls:
+            self.assertTrue(u.startswith("https://xchips.org/"), f"Unexpected sitemap URL: {u}")
 
 
 if __name__ == "__main__":

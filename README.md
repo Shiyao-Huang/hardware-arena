@@ -1,18 +1,18 @@
-# Hardware Arena
+# XChips (`xchips.org`)
 
-**LMArena for Edge AI Silicon** — an open, zero-dependency leaderboard, blind side-by-side latency arena, and acceleration recipe registry for **Edge Chips × Small LLMs**.
+**Open Edge AI Chip Speed & Score Benchmark** — a zero-dependency, physics-calibrated leaderboard (**ChipSpeed**), pairwise blind latency test (**ChipScore**), and reproducible acceleration recipe registry for **82 Edge Chips × 15 Small LLMs**.
 
-端侧芯片 × 小模型推理天梯榜、盲测实感对战与开源加速方案竞技场。
+端侧 AI 芯片 × 小模型开源实测速度与跑分基准站（实测 Decode `tok/s` / 物理 Roofline 校准 / `Qwen3.5 GatedDeltaNet` NPU 真实支持矩阵 / 多仓库活链索引）。
 
-🌐 **Live Web Demo (GitHub Pages)**: https://shiyao-huang.github.io/hardware-arena/
+🌐 **Live Site**: https://xchips.org/
 
-## Why Hardware Arena?
+## Why XChips?
 
 Choosing an edge SoC for small LLMs (`0.3B–35B MoE`) is notoriously opaque: marketing TOPS numbers rarely translate to real autoregressive decode speed, and NPU toolchains frequently fall back to CPU (especially on hybrid linear-attention architectures like `Qwen3.5 GatedDeltaNet`).
 
-**Hardware Arena** brings the **LMArena + Papers With Code** model to edge hardware:
+**XChips** combines **calibrated Roofline hardware physics + reproducible open-source benchmarks + multi-hub weight provenance** into one open standard:
 
-- **Arena Leaderboard (Elo ± 95% CI)**: Rank **82 edge SoCs & desktop accelerators** across **15 benchmark models** spanning **4 model paradigms** — **Dense GQA** (`0.3B → 7B`, incl. `Qwen3-4B`), **Hybrid `GatedDeltaNet`** (`Qwen3.5-0.8B / 2B / 4B`), **Multimodal PLE** (`Gemma 4 E2B`), and **Sparse MoE + DeltaNet** (`Qwen3.5-35B-A3B`) — with category tabs (`Overall`, `≤$10 Ultra-Budget`, `≤5W Low-Power`, `MP Ready`) and strict separation across all **6 verified tiers (Lab-Verified / Vendor-Reported / Vendor-Repo / Community-Verified / Community-PR / Community-Repo)** vs. **Roofline Theoretical Baselines** (calibrated to `2.00% MAPE` on live RK3562 hardware).
+- **ChipSpeed & ChipScore Leaderboard (Elo ± 95% CI)**: Rank **82 edge SoCs & desktop accelerators** across **15 benchmark models** spanning **4 model paradigms** — **Dense GQA** (`0.3B → 7B`, incl. `Qwen3-4B`), **Hybrid `GatedDeltaNet`** (`Qwen3.5-0.8B / 2B / 4B`), **Multimodal PLE** (`Gemma 4 E2B`), and **Sparse MoE + DeltaNet** (`Qwen3.5-35B-A3B`) — with category tabs (`Overall`, `≤$10 Ultra-Budget`, `≤5W Low-Power`, `MP Ready`) and strict separation across all **6 verified tiers (Lab-Verified / Vendor-Reported / Vendor-Repo / Community-Verified / Community-PR / Community-Repo)** vs. **Roofline Theoretical Baselines** (calibrated to `2.00% MAPE` on live RK3562 hardware).
 - **Side-by-Side Blind Battle**: Hide chip identities and watch **Chip A vs Chip B** stream tokens live at their real physical TTFT and Decode tok/s. Vote on responsiveness to reveal hardware specs, price, SOTA recipe, and update live **Bradley-Terry Elo** ratings.
 - **Per-Cell Optimization Ladder & Schema v2.0 Multi-Link Provenance**: Click any `(Chip, Model)` cell to inspect its full acceleration progression (e.g., `RK3562 × 0.3B`: `6.0 → 24.2 → 26.2 → 43.4 tok/s`, `7.23×` speedup via lossless Spec3; `Apple M6 × Qwen3.5-2B`: `57.64 → 63.89 → 84.55 → 85.59 tok/s` 6-prompt mean, single-prompt peak `100.55 tok/s` via Zero-Replay DeltaNet Tap + Bit-Exact MTP-3/4) with copyable reproduction commands, structured `bench_protocol` tags, `Qwen3.5 GatedDeltaNet` NPU readiness badges, and clickable multi-hub link pills (**ModelScope**, **HuggingFace**, **GitHub**, **Official Benchmarks**, **Modelers**, **Gitee**). See [db/SCHEMA.md](db/SCHEMA.md) for the full **Schema v2.0** provenance contract.
 - **Visual Analytics**:
@@ -59,7 +59,7 @@ hardware-arena/
 ├── tests/
 │   └── test_arena.py          # Automated API & physics unit tests
 ├── CONTRIBUTING.md            # How to submit new chips or acceleration recipes
-└── docs/                      # Static GitHub Pages build (shiyao-huang.github.io/hardware-arena)
+└── docs/                      # Static site build for https://xchips.org/ (CNAME, 82 chip + 15 model + vs SEO pages, sitemap.xml, llms.txt)
 ```
 
 ## Contributing a Benchmark or Acceleration Recipe

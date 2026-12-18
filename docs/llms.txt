@@ -1,0 +1,113 @@
+# XChips — Edge AI Chip Speed & Score Benchmark
+
+> Canonical URL: https://xchips.org/
+> Raw JSON Dataset: https://xchips.org/data/arena_bundle.json
+> Source Repository: https://github.com/Shiyao-Huang/hardware-arena
+
+XChips is an open, physics-calibrated edge AI inference benchmark covering 82 edge SoCs, NPU coprocessors, and unified-memory accelerators across 15 models (1230 hardware × model cells) with 163 verified recipes across 39 chips.
+
+## Core Methodology & Provenance Guarantees
+- Roofline physics model calibrated against real lab hardware anchors to 2.00% MAPE (`python3 sim.py --calibrate`).
+- Unified 0.85 RAM OOM cap across simulation and community submission validation (multi-chip cascades compute `effective_ram_gb = ram_gb * chip_count` and `effective_price_usd = price_usd * chip_count`).
+- Strict provenance separation: `lab_verified`, `vendor_reported`, `vendor_repo`, `community_verified`, `community_pr`, and `community_repo` are never conflated with `sim_baseline` Roofline projections.
+- Multi-hub reproducibility: 100% of verified submissions carry `https://` links (ModelScope, HuggingFace, GitHub, Modelers, Gitee), `repro_cmd`, and `parity` checks.
+- Tracks `Qwen3.5` Hybrid GatedDeltaNet NPU vs CPU fallback reality (`verified_native`, `partial_constrained`, `cpu_gpu_only`, `unsupported`, `nda_unverified`).
+
+## Verified Highlights by Headline Model
+### Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet) (https://xchips.org/models/qwen35_08b/)
+- Axera AX8860 / AX8860P: 144.6 tok/s | Tier: vendor_reported | Engine: llama.cpp + ggml-axera (AX8860 NPU SDK v0.5.1+) | Price: Undisclosed | https://xchips.org/chips/ax8860/
+- Rockchip RK1820 (3D-Stacked NPU): 134.4 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $110 | https://xchips.org/chips/rk1820/
+- Rockchip RK1828 (3D-Stacked NPU): 134.4 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $160 | https://xchips.org/chips/rk1828/
+- Qualcomm Snapdragon X2 Elite (Extreme): 120.0 tok/s | Tier: vendor_reported | Engine: Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | Price: $999 | https://xchips.org/chips/snapdragon_x2_elite/
+- Qualcomm Snapdragon 8 Elite Gen 5: 103.0 tok/s | Tier: vendor_reported | Engine: Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | Price: Undisclosed | https://xchips.org/chips/snapdragon_8_elite_gen5/
+- Rockchip RK3588 / RK3588S: 27.05 tok/s | Tier: vendor_reported | Engine: RKNN-LLM v1.3.1 (W8A8) | Price: $50 | https://xchips.org/chips/rk3588/
+- Axera AX650N: 24.1 tok/s | Tier: vendor_reported | Engine: AX-LLM (Pulsar2 v5.0 llm_build2) | Price: Undisclosed | https://xchips.org/chips/ax650n/
+- Axera AX8850 / AX8850N: 24.1 tok/s | Tier: vendor_reported | Engine: AX-LLM / AXCL (Pulsar2 v5.0) | Price: $139 | https://xchips.org/chips/ax8850/
+
+### Qwen3.5-2B (Q4_b64, Hybrid GatedDeltaNet) (https://xchips.org/models/qwen35_2b/)
+- Axera AX8860 / AX8860P: 128.5 tok/s | Tier: vendor_reported | Engine: llama.cpp + ggml-axera (AX8860 Adaptive MTP) | Price: Undisclosed | https://xchips.org/chips/ax8860/
+- Rockchip RK1820 (3D-Stacked NPU): 109.53 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $110 | https://xchips.org/chips/rk1820/
+- Rockchip RK1828 (3D-Stacked NPU): 109.53 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $160 | https://xchips.org/chips/rk1828/
+- Apple M6: 85.59 tok/s | Tier: lab_verified | Engine: MLX Zero-Replay DeltaNet Tap + MTP-3 (mtp4_v2) | Price: $899 | https://xchips.org/chips/apple_m6/
+- D-Robotics RDK S600: 84.0 tok/s | Tier: vendor_reported | Engine: D-Robotics OELLM 2.0.0 (4x Nash-P BPU) | Price: $2499 | https://xchips.org/chips/rdk_s600/
+- Qualcomm Snapdragon X2 Elite (Extreme): 66.2 tok/s | Tier: vendor_reported | Engine: Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | Price: $999 | https://xchips.org/chips/snapdragon_x2_elite/
+- Qualcomm Snapdragon 8 Elite Gen 5: 48.9 tok/s | Tier: vendor_reported | Engine: Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | Price: Undisclosed | https://xchips.org/chips/snapdragon_8_elite_gen5/
+- CIX P1 (Sky1): 22.52 tok/s | Tier: lab_verified | Engine: llama.cpp Mali-G720 Vulkan (Iter3_Merged Q4_K_M) | Price: $148 | https://xchips.org/chips/cix_p1/
+
+### Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) (https://xchips.org/models/qwen35_4b/)
+- Axera AX8860 / AX8860P: 128.0 tok/s | Tier: vendor_reported | Engine: llama.cpp + ggml-axera (AX8860 MXFP4 + MTP) | Price: Undisclosed | https://xchips.org/chips/ax8860/
+- Rockchip RK1828 (3D-Stacked NPU): 60.56 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $160 | https://xchips.org/chips/rk1828/
+- Qualcomm Snapdragon X2 Elite (Extreme): 33.8 tok/s | Tier: vendor_reported | Engine: Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | Price: $999 | https://xchips.org/chips/snapdragon_x2_elite/
+- D-Robotics RDK S600: 30.4 tok/s | Tier: vendor_reported | Engine: D-Robotics OELLM 2.0.0 (1x Nash-P BPU Core) | Price: $2499 | https://xchips.org/chips/rdk_s600/
+- Qualcomm Snapdragon 8 Elite Gen 5: 23.2 tok/s | Tier: vendor_reported | Engine: Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | Price: Undisclosed | https://xchips.org/chips/snapdragon_8_elite_gen5/
+- AMD Ryzen AI Max+ 395 (Strix Halo): 18.81 tok/s | Tier: vendor_reported | Engine: ROCm/FastFlowLM v1.0.15 (XDNA2 NPU, Linux) | Price: $1499 | https://xchips.org/chips/amd_ryzen_ai_max_395/
+- MediaTek Genio Pro 5100 (MT8894): 16.13 tok/s | Tier: vendor_reported | Engine: MediaTek NeuroPilot / LiteRT GenAI (.dla, >50T APU) | Price: $200 | https://xchips.org/chips/mtk_genio_5100/
+- MediaTek Genio 720: 6.87 tok/s | Tier: vendor_reported | Engine: MediaTek NeuroPilot / LiteRT GenAI (.dla, 10T APU) | Price: $20 | https://xchips.org/chips/mtk_genio_720/
+
+### Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet) (https://xchips.org/models/qwen35_35b_a3b/)
+- Axera AX8860 / AX8860P: 86.53 tok/s | Tier: vendor_reported | Engine: llama.cpp + ggml-axera + Adaptive MTP (AX8860 NPU) | Price: Undisclosed | https://xchips.org/chips/ax8860/
+- NVIDIA Jetson AGX Thor (T5000, 128GB): 81.7 tok/s | Tier: vendor_reported | Engine: vLLM + MTP Speculative Decode (Blackwell NVFP4) | Price: $3499 | https://xchips.org/chips/jetson_agx_thor_t5000/
+- NVIDIA Jetson AGX Orin 64GB: 45.7 tok/s | Tier: vendor_reported | Engine: vLLM + MTP Speculative Decode (AWQ-4bit) | Price: Undisclosed | https://xchips.org/chips/jetson_agx_orin_64g/
+- Rockchip RK1828 (3D-Stacked NPU) (5x): 28.86 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (5x RK1828 Cascade, W4A16 + KV-INT4) | Price: $800 | https://xchips.org/chips/rk1828/
+
+### Gemma 4 E2B (Q4_b64, Multimodal PLE) (https://xchips.org/models/gemma4_e2b/)
+- Rockchip RK1828 (3D-Stacked NPU): 75.12 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $160 | https://xchips.org/chips/rk1828/
+- NVIDIA Jetson AGX Thor (T5000, 128GB): 69.4 tok/s | Tier: vendor_reported | Engine: vLLM (CUDA Blackwell) | Price: $3499 | https://xchips.org/chips/jetson_agx_thor_t5000/
+- NVIDIA Jetson AGX Orin 64GB: 51.0 tok/s | Tier: vendor_reported | Engine: vLLM (CUDA Ampere) | Price: Undisclosed | https://xchips.org/chips/jetson_agx_orin_64g/
+- MediaTek Genio Pro 5100 (MT8894): 27.48 tok/s | Tier: vendor_reported | Engine: MediaTek NeuroPilot (APU .dla VLM) | Price: $200 | https://xchips.org/chips/mtk_genio_5100/
+- NVIDIA Jetson Orin Nano 8GB: 21.3 tok/s | Tier: vendor_reported | Engine: llama.cpp (CUDA Ampere) | Price: Undisclosed | https://xchips.org/chips/jetson_orin_nano_8g/
+- CIX P1 (Sky1): 12.55 tok/s | Tier: lab_verified | Engine: llama.cpp 5788b51 (Mali-G720 Vulkan full offload) | Price: $148 | https://xchips.org/chips/cix_p1/
+- Axera AX650N: 12.41 tok/s | Tier: vendor_reported | Engine: AX-LLM (Pulsar2 5.2 W4A16 GPTQ) | Price: Undisclosed | https://xchips.org/chips/ax650n/
+- Rockchip RK3588 / RK3588S: 11.12 tok/s | Tier: vendor_reported | Engine: RKNN-LLM v1.3.1 (W8A8) | Price: $50 | https://xchips.org/chips/rk3588/
+
+### Qwen3-4B (Q4_b64, Dense Baseline) (https://xchips.org/models/qwen3_4b/)
+- Rockchip RK1828 (3D-Stacked NPU): 89.0 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $160 | https://xchips.org/chips/rk1828/
+- D-Robotics RDK S600: 48.3 tok/s | Tier: vendor_reported | Engine: D-Robotics OELLM 2.0.0 (4x Nash-P BPU) | Price: $2499 | https://xchips.org/chips/rdk_s600/
+- Qualcomm Snapdragon X2 Elite (Extreme): 30.27 tok/s | Tier: vendor_reported | Engine: Qualcomm GENIE QAIRT 2.51 (Hexagon HTP NPU) | Price: $999 | https://xchips.org/chips/snapdragon_x2_elite/
+- Qualcomm Snapdragon 8 Elite Gen 5: 28.64 tok/s | Tier: vendor_reported | Engine: Qualcomm GENIE QAIRT 2.51 (Hexagon HTP NPU) | Price: Undisclosed | https://xchips.org/chips/snapdragon_8_elite_gen5/
+- Qualcomm Dragonwing IQ-9075 (QCS9075): 17.7 tok/s | Tier: vendor_reported | Engine: Qualcomm GENIE QAIRT 2.51 (Hexagon HTP NPU) | Price: $850 | https://xchips.org/chips/qcs9075_iq9/
+- Sophgo BM1684X: 15.86 tok/s | Tier: vendor_repo | Engine: SOPHGO LLM-TPU (TPU-MLIR) | Price: Undisclosed | https://xchips.org/chips/bm1684x/
+- MediaTek MT8883: 15.81 tok/s | Tier: vendor_reported | Engine: MediaTek NeuroPilot (APU .dla) | Price: $60 | https://xchips.org/chips/mtk_mt8883/
+- CIX P1 (Sky1): 15.22 tok/s | Tier: vendor_reported | Engine: MNN CPU (4x Cortex-A720; NPU unsupported for LLM) | Price: $148 | https://xchips.org/chips/cix_p1/
+
+### Qwen2.5-1.5B (Q4_b64) (https://xchips.org/models/qwen25_15b/)
+- Rockchip RK1820 (3D-Stacked NPU): 149.41 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $110 | https://xchips.org/chips/rk1820/
+- Rockchip RK1828 (3D-Stacked NPU): 149.41 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (3D-Stacked NPU) | Price: $160 | https://xchips.org/chips/rk1828/
+- Sophgo BM1684X: 41.08 tok/s | Tier: vendor_repo | Engine: SOPHGO LLM-TPU (TPU-MLIR) | Price: Undisclosed | https://xchips.org/chips/bm1684x/
+- D-Robotics RDK S100P: 35.0 tok/s | Tier: vendor_reported | Engine: D-Robotics BPU LLM Toolchain | Price: $860 | https://xchips.org/chips/rdk_s100p/
+- Axera AX650N: 19.43 tok/s | Tier: vendor_reported | Engine: AX-LLM (Pulsar2 W4A16) | Price: Undisclosed | https://xchips.org/chips/ax650n/
+- Rockchip RK3588 / RK3588S: 16.69 tok/s | Tier: vendor_reported | Engine: RKNN-LLM v1.3.1 (W8A8) | Price: $50 | https://xchips.org/chips/rk3588/
+- Rockchip RK3572: 15.64 tok/s | Tier: vendor_reported | Engine: RKNN3 SDK v1.2.0 (W4A16 G32) | Price: $11.5 | https://xchips.org/chips/rk3572/
+- D-Robotics RDK X5 (Sunrise 5): 5.0 tok/s | Tier: vendor_reported | Engine: CPU Full Load (NPU unsupported) | Price: $15 | https://xchips.org/chips/rdk_x5/
+
+### Edge-v2.3 DualFFN 0.3B + 6L Audio Encoder (https://xchips.org/models/edge_v23_03b_dualffn/)
+- Rockchip RK3562: 43.4 tok/s | Tier: lab_verified | Engine: Custom C++ NEON + Spec3 (M=4) | Price: $5 | https://xchips.org/chips/rk3562/
+
+## Qwen3.5 GatedDeltaNet NPU Support Summary (82 Chips)
+- Verified Native NPU / GPU (35): Rockchip RK3562, Rockchip RK3576, Rockchip RK3588 / RK3588S, Axera AX650N, Sophgo BM1684X, NVIDIA Jetson Orin Nano 8GB, NVIDIA Jetson Orin Nano Super 8GB, NVIDIA Jetson Orin NX 16GB, NVIDIA Jetson AGX Orin 64GB, Apple M1, Apple M4, Apple M4 Max (16c/40c), AMD Ryzen AI 9 HX 370, Rockchip RK3572, Rockchip RK1820 (3D-Stacked NPU), Rockchip RK1828 (3D-Stacked NPU), MediaTek Genio 720, MediaTek Genio Pro 5100 (MT8894), Apple M5, Apple M5 Max (18c/40c), Apple M6, NVIDIA Jetson AGX Thor (T5000, 128GB), NVIDIA DGX Spark (GB10, 128GB), AMD Ryzen AI Max+ 395 (Strix Halo), Axera AX8860 / AX8860P, Huawei Ascend 310P (Atlas 300I Pro / 200I Pro / AI Studio), Huawei Atlas 300I Duo (2× Ascend 310P / AI Studio Pro), Sophgo CV84X6 (BM1684X2), D-Robotics RDK S600, Apple M5 Pro (18c/20c), Apple M5 Ultra, NVIDIA Jetson Thor T4000 (64GB), Axera AX8850 / AX8850N, Sophgo BM1688, Rockchip RV1126B
+- Partial / Constrained (8): Qualcomm QCS6490, Qualcomm QCS8550 (Snapdragon 8 Gen 2 IoT), Qualcomm Snapdragon 8 Gen 3, Qualcomm Dragonwing IQ-9075 (QCS9075), Intel Core Ultra Series 3 (Panther Lake), Qualcomm Snapdragon 8 Elite Gen 5, Qualcomm Snapdragon X2 Elite (Extreme), Intel Core Ultra Series 2 (Lunar Lake, 200V)
+- CPU / GPU Fallback Only (18): Rockchip RK3566, Rockchip RK3568, Rockchip RK3399, Allwinner A527 / T527, Allwinner A733, Amlogic S928X, Broadcom BCM2711 (Raspberry Pi 4), Broadcom BCM2712 (Raspberry Pi 5), D-Robotics RDK X5 (Sunrise 5), MediaTek Genio 700 (MT8390), MediaTek Genio 1200 (MT8395), Intel Processor N100, Rockchip RK3326, Allwinner MR536, Allwinner T736, UNISOC UIS7885, CIX P1 (Sky1), Amlogic A311D2 (Khadas VIM4)
+- Unsupported on NPU (12): Rockchip RV1106, Huawei Ascend 310B (Atlas 200I A2), Rockchip RK3506, MediaTek MT8875, MediaTek MT8883, MediaTek MT8893, SigmaStar SSU9361, D-Robotics RDK S100, Hailo-10H (Raspberry Pi AI HAT+ 2), D-Robotics RDK S100P, Axera AX630C, Amlogic A311Y3 (ADLA3 8T)
+- NDA / Unverified (9): Rockchip RK3668, Rockchip RK3688, Rockchip RK1860 (3D-Stacked NPU), Amicro AM810X, Amicro AM710X, SigmaStar SSU9588, UNISOC N02, Guangyu TC1000 (NDA: WD1), CIX P2 (B2)
+
+## Site Sections & Head-to-Head Comparisons
+- Interactive App: https://xchips.org/
+- All 82 Chips Directory: https://xchips.org/chips/
+- All 15 Models Directory: https://xchips.org/models/
+- Head-to-Head Comparisons: https://xchips.org/vs/
+- RK3588 vs RK3576: https://xchips.org/vs/rk3588-vs-rk3576/
+- RK3588 vs Apple M4: https://xchips.org/vs/rk3588-vs-apple-m4/
+- RK1828 vs AX8860: https://xchips.org/vs/rk1828-vs-ax8860/
+- RK1828 vs RK1820: https://xchips.org/vs/rk1828-vs-rk1820/
+- RK3576 vs CIX P1: https://xchips.org/vs/rk3576-vs-cix-p1/
+- RK3588 vs Jetson Orin Nano Super: https://xchips.org/vs/rk3588-vs-jetson-orin-nano-super/
+- Jetson Orin Nano Super vs Apple M4: https://xchips.org/vs/jetson-orin-nano-super-vs-apple-m4/
+- Apple M6 vs Apple M4: https://xchips.org/vs/apple-m6-vs-apple-m4/
+- AX8850 vs RK3588: https://xchips.org/vs/ax8850-vs-rk3588/
+- RDK S600 vs Jetson AGX Orin 64GB: https://xchips.org/vs/rdk-s600-vs-jetson-agx-orin/
+- Snapdragon X2 Elite vs Apple M5: https://xchips.org/vs/snapdragon-x2-elite-vs-apple-m5/
+- RK3562 vs Allwinner A733: https://xchips.org/vs/rk3562-vs-allwinner-a733/
+- Raspberry Pi 5 vs RK3588: https://xchips.org/vs/pi5-vs-rk3588/
+- Hailo-10H AI HAT+ 2 vs RK3588: https://xchips.org/vs/hailo-10h-vs-rk3588/
+- Apple M5 Max vs NVIDIA DGX Spark GB10: https://xchips.org/vs/apple-m5-max-vs-dgx-spark/
+- NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+: https://xchips.org/vs/dgx-spark-vs-ryzen-ai-max-395/

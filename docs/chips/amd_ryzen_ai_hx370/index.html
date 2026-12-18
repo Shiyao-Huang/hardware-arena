@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AMD Ryzen AI 9 HX 370 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips</title>
+<meta name="description" content="AMD Ryzen AI 9 HX 370 (AMD) edge AI LLM benchmark: 82.0 GB/s effective DRAM BW, 50.0 TOPS INT8, Undisclosed, Qwen3.5 NPU status: Verified Native NPU / GPU. 0 verified recipes across 15 models on XChips." />
+<meta name="keywords" content="AMD Ryzen AI 9 HX 370 LLM benchmark, AMD Ryzen AI 9 HX 370 tok/s, AMD Ryzen AI 9 HX 370 Qwen3.5, AMD NPU, XChips" />
+<link rel="canonical" href="https://xchips.org/chips/amd_ryzen_ai_hx370/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="XChips" />
+<meta property="og:url" content="https://xchips.org/chips/amd_ryzen_ai_hx370/" />
+<meta property="og:title" content="AMD Ryzen AI 9 HX 370 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips" />
+<meta property="og:description" content="AMD Ryzen AI 9 HX 370 (AMD) edge AI LLM benchmark: 82.0 GB/s effective DRAM BW, 50.0 TOPS INT8, Undisclosed, Qwen3.5 NPU status: Verified Native NPU / GPU. 0 verified recipes across 15 models on XChips." />
+<meta property="og:image" content="https://xchips.org/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AMD Ryzen AI 9 HX 370 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips" />
+<meta name="twitter:description" content="AMD Ryzen AI 9 HX 370 (AMD) edge AI LLM benchmark: 82.0 GB/s effective DRAM BW, 50.0 TOPS INT8, Undisclosed, Qwen3.5 NPU status: Verified Native NPU / GPU. 0 verified recipes across 15 models on XChips." />
+<meta name="twitter:image" content="https://xchips.org/og-card.png" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/"}, {"@type": "ListItem", "position": 2, "name": "Chips", "item": "https://xchips.org/chips/"}, {"@type": "ListItem", "position": 3, "name": "AMD Ryzen AI 9 HX 370", "item": "https://xchips.org/chips/amd_ryzen_ai_hx370/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "AMD Ryzen AI 9 HX 370 Edge AI LLM Benchmark & NPU Speeds", "description": "AMD Ryzen AI 9 HX 370 (AMD) edge AI LLM benchmark: 82.0 GB/s effective DRAM BW, 50.0 TOPS INT8, Undisclosed, Qwen3.5 NPU status: Verified Native NPU / GPU. 0 verified recipes across 15 models on XChips.", "url": "https://xchips.org/chips/amd_ryzen_ai_hx370/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<style>
+:root {
+  --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
+  --ink:#111827; --ink2:#374151; --muted:#6b7280; --accent:#111827;
+  --green:#059669; --green-bg:#ecfdf5; --green-bd:#a7f3d0;
+  --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
+  --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
+  --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
+.nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav a{color:var(--ink2)}
+.nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--subtle);text-decoration:none}
+.btn-dark{background:#111827;color:#fff;border-color:#111827}
+.btn-dark:hover{background:#1f2937;color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:20px;letter-spacing:-.015em;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+h3{font-size:15px;margin:18px 0 8px}
+.lead{color:var(--ink2);font-size:15px;max-width:860px;margin:0 0 18px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.pill-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.pill-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.pill-rose{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-bd)}
+.pill-gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin:16px 0 24px}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin:16px 0 24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.stat-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.stat-v{font-size:20px;font-weight:800;margin-top:4px;font-family:var(--mono)}
+.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--subtle);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.verified-row{background:#f0fdf4}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{font-weight:800;color:var(--green)}
+.oom{font-weight:700;color:var(--rose)}
+code,pre{font-family:var(--mono)}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
+.chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.gotchas{margin:8px 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
+.gotchas li{margin:4px 0}
+.badge-box{display:flex;flex-direction:column;gap:8px;background:var(--subtle);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="brand-mark">X</span><span>XChips</span></a>
+    <nav class="nav">
+      <a href="/" class="">Live App</a><a href="/chips/" class="active">Chips (82)</a><a href="/models/" class="">Models (15)</a><a href="/vs/" class="">VS Comparisons</a><a href="/llms.txt" class="">llms.txt</a>
+      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="crumb"><a href="/">XChips</a> / <a href="/chips/">Chips</a> / <span>AMD Ryzen AI 9 HX 370</span></div>
+<h1>AMD Ryzen AI 9 HX 370 — Edge AI LLM Benchmark &amp; Specs</h1>
+<p class="lead">AMD Ryzen AI 9 HX 370 by AMD: Roofline-calibrated and community-verified LLM decode speeds across 15 edge models.</p>
+<div class="hero-actions">
+  <a class="btn btn-dark" href="/?chip=amd_ryzen_ai_hx370">Open AMD Ryzen AI 9 HX 370 in Live App →</a>
+  <span class="pill pill-green">Verified Native NPU / GPU</span>
+  <span class="pill pill-gray">Roofline Projected</span>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="stat-k">Vendor &amp; Process</div><div class="stat-v" style="font-size:16px">AMD</div><div class="stat-s">4 nm · x86_mini</div></div>
+  <div class="card"><div class="stat-k">Effective DRAM BW</div><div class="stat-v">82.0 GB/s</div><div class="stat-s">Peak 120.0 GB/s · LPDDR5X-7500</div></div>
+  <div class="card"><div class="stat-k">Memory</div><div class="stat-v">32.0 GB</div><div class="stat-s">Options: 24GB, 32GB, 64GB</div></div>
+  <div class="card"><div class="stat-k">NPU / GPU</div><div class="stat-v">50.0 TOPS</div><div class="stat-s">INT4: 50.0 TOPS · GPU 11.0 TF</div></div>
+  <div class="card"><div class="stat-k">TDP &amp; Ref. Price</div><div class="stat-v">Undisclosed</div><div class="stat-s">28.0 W TDP</div></div>
+</div>
+
+<h2>15-Model LLM Speed Table (AMD Ryzen AI 9 HX 370)</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Model</th><th>Best Decode</th><th>Roofline Sim</th><th>ChipScore</th><th>tok/s/$</th><th>tok/s/W</th><th>Provenance</th><th>Live</th></tr>
+    </thead>
+    <tbody><tr><td><a href="/models/edge_v23_03b_dualffn/"><strong>Edge-v2.3 DualFFN 0.3B + 6L Audio Encoder</strong></a><div style="font-size:12px;color:var(--muted)">Multimodal Omni / PLE</div></td><td class="num"><strong>431.7 tok/s</strong></td><td class="num">431.7 tok/s</td><td class="num">1750</td><td class="num">0.00</td><td class="num">15.42</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=edge_v23_03b_dualffn">Inspect →</a></td></tr><tr><td><a href="/models/smollm2_360m/"><strong>SmolLM2-360M (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>374.6 tok/s</strong></td><td class="num">374.6 tok/s</td><td class="num">1750</td><td class="num">0.00</td><td class="num">13.38</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=smollm2_360m">Inspect →</a></td></tr><tr><td><a href="/models/qwen25_05b/"><strong>Qwen2.5-0.5B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>330.7 tok/s</strong></td><td class="num">330.7 tok/s</td><td class="num">1750</td><td class="num">0.00</td><td class="num">11.81</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen25_05b">Inspect →</a></td></tr><tr><td><a href="/models/qwen3_06b/"><strong>Qwen3-0.6B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>247.9 tok/s</strong></td><td class="num">247.9 tok/s</td><td class="num">1692</td><td class="num">0.00</td><td class="num">8.85</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen3_06b">Inspect →</a></td></tr><tr><td><a href="/models/llama32_1b/"><strong>Llama-3.2-1B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>125.9 tok/s</strong></td><td class="num">125.9 tok/s</td><td class="num">1550</td><td class="num">0.00</td><td class="num">4.50</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=llama32_1b">Inspect →</a></td></tr><tr><td><a href="/models/qwen25_15b/"><strong>Qwen2.5-1.5B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>96.0 tok/s</strong></td><td class="num">96.0 tok/s</td><td class="num">1493</td><td class="num">0.00</td><td class="num">3.43</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen25_15b">Inspect →</a></td></tr><tr><td><a href="/models/qwen3_17b/"><strong>Qwen3-1.7B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>84.2 tok/s</strong></td><td class="num">84.2 tok/s</td><td class="num">1466</td><td class="num">0.00</td><td class="num">3.01</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen3_17b">Inspect →</a></td></tr><tr><td><a href="/models/qwen25_3b/"><strong>Qwen2.5-3B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>46.6 tok/s</strong></td><td class="num">46.6 tok/s</td><td class="num">1342</td><td class="num">0.00</td><td class="num">1.66</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen25_3b">Inspect →</a></td></tr><tr><td><a href="/models/qwen25_7b/"><strong>Qwen2.5-7B (Q4_b64)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>20.0 tok/s</strong></td><td class="num">20.0 tok/s</td><td class="num">1165</td><td class="num">0.00</td><td class="num">0.71</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen25_7b">Inspect →</a></td></tr><tr><td><a href="/models/qwen35_08b/"><strong>Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">Hybrid GatedDeltaNet + GQA</div></td><td class="num"><strong>218.8 tok/s</strong></td><td class="num">218.8 tok/s</td><td class="num">1665</td><td class="num">0.00</td><td class="num">7.81</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen35_08b">Inspect →</a></td></tr><tr><td><a href="/models/qwen35_2b/"><strong>Qwen3.5-2B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">Hybrid GatedDeltaNet + GQA</div></td><td class="num"><strong>87.2 tok/s</strong></td><td class="num">87.2 tok/s</td><td class="num">1473</td><td class="num">0.00</td><td class="num">3.11</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen35_2b">Inspect →</a></td></tr><tr><td><a href="/models/qwen35_4b/"><strong>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">Hybrid GatedDeltaNet + GQA</div></td><td class="num"><strong>35.1 tok/s</strong></td><td class="num">35.1 tok/s</td><td class="num">1283</td><td class="num">0.00</td><td class="num">1.25</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen35_4b">Inspect →</a></td></tr><tr><td><a href="/models/qwen3_4b/"><strong>Qwen3-4B (Q4_b64, Dense Baseline)</strong></a><div style="font-size:12px;color:var(--muted)">Dense GQA Transformer</div></td><td class="num"><strong>34.9 tok/s</strong></td><td class="num">34.9 tok/s</td><td class="num">1281</td><td class="num">0.00</td><td class="num">1.25</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen3_4b">Inspect →</a></td></tr><tr><td><a href="/models/gemma4_e2b/"><strong>Gemma 4 E2B (Q4_b64, Multimodal PLE)</strong></a><div style="font-size:12px;color:var(--muted)">Multimodal Omni / PLE</div></td><td class="num"><strong>67.2 tok/s</strong></td><td class="num">67.2 tok/s</td><td class="num">1419</td><td class="num">0.00</td><td class="num">2.40</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=gemma4_e2b">Inspect →</a></td></tr><tr><td><a href="/models/qwen35_35b_a3b/"><strong>Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet)</strong></a><div style="font-size:12px;color:var(--muted)">Sparse MoE + Hybrid Attention</div></td><td class="num"><strong>49.9 tok/s</strong></td><td class="num">49.9 tok/s</td><td class="num">1356</td><td class="num">0.00</td><td class="num">1.78</td><td><span class="pill pill-gray">Roofline Sim</span></td><td><a href="/?chip=amd_ryzen_ai_hx370&amp;model=qwen35_35b_a3b">Inspect →</a></td></tr></tbody>
+  </table>
+</div>
+
+<h2>Verified Recipes (0 yet — Roofline Projected)</h2><div class="card"><p style="margin:0;">Have this board on your desk? <a href="/?chip=amd_ryzen_ai_hx370">Submit a verified tok/s measurement with a GitHub / ModelScope link</a> to turn this chip green on XChips.</p></div>
+
+<h2>SDK, Runtime &amp; Deployment Guide</h2>
+<div class="card">
+  <div><strong>SDK:</strong> ROCm FastFlowLM + AMD Ryzen AI Software + llama.cpp (Vulkan / ROCm) · <strong>Runtimes:</strong> ROCm/FastFlowLM (XDNA2 NPU, Linux amdxdna + Windows), llama.cpp (Vulkan iGPU / ROCm / AVX-512 CPU), Lemonade (lemonade-sdk/lemonade), AMD Ryzen AI Software, Ollama</div>
+  <div style="font-size:13px;color:var(--muted);margin-top:4px;"><strong>OS:</strong> Ubuntu Linux 24.04+ (amdxdna XDNA2 NPU + ROCm / Vulkan / AVX-512), Windows 11 (XDNA2 NPU + Vulkan) · <strong>Quant:</strong> .q4nx (FastFlowLM q4_k + BFP16 prefill on XDNA2 NPU), GGUF Q4_K_M / Q4_0 / Q8_0, INT4 AWQ (XDNA2 NPU)</div>
+  <div class="link-row"><a class="chip-link" href="https://github.com/ROCm/FastFlowLM" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> ROCm/FastFlowLM ↗</a><a class="chip-link" href="https://github.com/lemonade-sdk/lemonade" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">GITHUB</span> lemonade-sdk/lemonade ↗</a><a class="chip-link" href="https://huggingface.co/FastFlowLM" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">HUGGINGFACE</span> HuggingFace FastFlowLM ↗</a><a class="chip-link" href="https://www.modelscope.cn/organization/FastFlowLM" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">MODELSCOPE</span> ModelScope FastFlowLM ↗</a><a class="chip-link" href="https://fastflowlm.com/docs/benchmarks/qwen3.5_results/" target="_blank" rel="noopener noreferrer"><span class="pill pill-gray">BENCHMARK</span> FastFlowLM Qwen3.5 Results ↗</a></div>
+  <pre>flm run qwen3.5:4b  # via https://github.com/ROCm/FastFlowLM (Linux amdxdna or Windows)</pre>
+  <h3>Known Pitfalls &amp; Notes</h3><ul class="gotchas"><li>ROCm/FastFlowLM (v1.0.15+) runs Qwen3.5-0.8B/2B/4B/9B natively on XDNA2 NPU on BOTH Linux (amdxdna driver) and Windows (chunked GatedDeltaNet + conv1d inside NPU hw context; prebuilt FastFlowLM/Qwen3.5-*-NPU2 on HF &amp; ModelScope).</li><li>Reference XDNA2 NPU Qwen3.5 speeds (Kraken Point 350, 1k ctx): 0.8B 44.83 tok/s, 2B 28.92 tok/s, 4B 15.90 tok/s; Strix Point HX 370 (120 GB/s) matches or exceeds on NPU/iGPU.</li><li>For Radeon 890M iGPU offloading on Linux/Windows, Vulkan backend (-DGGML_VULKAN=ON) remains the simplest out-of-the-box path.</li></ul>
+</div>
+
+
+
+<h2>Embed XChips Benchmark Badge</h2>
+<div class="badge-box">
+  <div><img src="https://img.shields.io/badge/96.0%20tok%2Fs%20%28Sim%29-6b7280?label=XChips%20%7C%20AMD%20Ryzen%20AI%209%20HX%20370%20%C3%97%20Qwen2.5-1.5B" alt="XChips badge for AMD Ryzen AI 9 HX 370" /></div>
+  <pre>[![XChips](https://img.shields.io/badge/96.0%20tok%2Fs%20%28Sim%29-6b7280?label=XChips%20%7C%20AMD%20Ryzen%20AI%209%20HX%20370%20%C3%97%20Qwen2.5-1.5B)](https://xchips.org/chips/amd_ryzen_ai_hx370/)</pre>
+</div>
+
+<footer class="footer">
+  <div><strong>XChips (xchips.org)</strong> — Open Edge AI Chip Speed &amp; Score Benchmark · Calibrated Roofline (2.00% MAPE)</div>
+  <div>
+    <a href="/">Interactive Leaderboard</a> ·
+    <a href="/chips/">82 Chips</a> ·
+    <a href="/models/">15 Models</a> ·
+    <a href="/vs/">VS</a> ·
+    <a href="/llms.txt">llms.txt</a> ·
+    <a href="/data/arena_bundle.json">JSON API</a> ·
+    <a href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">Submit via PR</a>
+  </div>
+</footer>
+</main>
+</body>
+</html>

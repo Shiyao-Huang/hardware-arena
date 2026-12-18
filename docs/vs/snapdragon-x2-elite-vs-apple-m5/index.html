@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Snapdragon X2 Elite vs Apple M5 LLM Benchmark — tok/s, Bandwidth &amp; Qwen3.5 NPU | XChips</title>
+<meta name="description" content="Qualcomm Snapdragon X2 Elite (Extreme) vs Apple M5 LLM inference benchmark across 15 models: decode tok/s, effective DRAM bandwidth (160.0 vs 120.0 GB/s), price ($999 vs $1599), TDP, and Qwen3.5 NPU support." />
+<meta name="keywords" content="Qualcomm Snapdragon X2 Elite (Extreme) vs Apple M5, Qualcomm Snapdragon X2 Elite (Extreme) LLM, Apple M5 LLM, edge AI chip comparison, XChips" />
+<link rel="canonical" href="https://xchips.org/vs/snapdragon-x2-elite-vs-apple-m5/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="XChips" />
+<meta property="og:url" content="https://xchips.org/vs/snapdragon-x2-elite-vs-apple-m5/" />
+<meta property="og:title" content="Snapdragon X2 Elite vs Apple M5 LLM Benchmark — tok/s, Bandwidth &amp; Qwen3.5 NPU | XChips" />
+<meta property="og:description" content="Qualcomm Snapdragon X2 Elite (Extreme) vs Apple M5 LLM inference benchmark across 15 models: decode tok/s, effective DRAM bandwidth (160.0 vs 120.0 GB/s), price ($999 vs $1599), TDP, and Qwen3.5 NPU support." />
+<meta property="og:image" content="https://xchips.org/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Snapdragon X2 Elite vs Apple M5 LLM Benchmark — tok/s, Bandwidth &amp; Qwen3.5 NPU | XChips" />
+<meta name="twitter:description" content="Qualcomm Snapdragon X2 Elite (Extreme) vs Apple M5 LLM inference benchmark across 15 models: decode tok/s, effective DRAM bandwidth (160.0 vs 120.0 GB/s), price ($999 vs $1599), TDP, and Qwen3.5 NPU support." />
+<meta name="twitter:image" content="https://xchips.org/og-card.png" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/"}, {"@type": "ListItem", "position": 2, "name": "VS", "item": "https://xchips.org/vs/"}, {"@type": "ListItem", "position": 3, "name": "Snapdragon X2 Elite vs Apple M5", "item": "https://xchips.org/vs/snapdragon-x2-elite-vs-apple-m5/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Snapdragon X2 Elite vs Apple M5 Edge AI LLM Benchmark Comparison", "description": "Qualcomm Snapdragon X2 Elite (Extreme) vs Apple M5 LLM inference benchmark across 15 models: decode tok/s, effective DRAM bandwidth (160.0 vs 120.0 GB/s), price ($999 vs $1599), TDP, and Qwen3.5 NPU support.", "url": "https://xchips.org/vs/snapdragon-x2-elite-vs-apple-m5/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<style>
+:root {
+  --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
+  --ink:#111827; --ink2:#374151; --muted:#6b7280; --accent:#111827;
+  --green:#059669; --green-bg:#ecfdf5; --green-bd:#a7f3d0;
+  --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
+  --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
+  --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
+  --font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:16px;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:#111827;color:#10b981;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:800}
+.nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.nav a{color:var(--ink2)}
+.nav a.active{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--subtle);text-decoration:none}
+.btn-dark{background:#111827;color:#fff;border-color:#111827}
+.btn-dark:hover{background:#1f2937;color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
+h2{font-size:20px;letter-spacing:-.015em;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+h3{font-size:15px;margin:18px 0 8px}
+.lead{color:var(--ink2);font-size:15px;max-width:860px;margin:0 0 18px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.pill-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
+.pill-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.pill-rose{background:var(--rose-bg);color:var(--rose);border-color:var(--rose-bd)}
+.pill-gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin:16px 0 24px}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin:16px 0 24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.stat-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.stat-v{font-size:20px;font-weight:800;margin-top:4px;font-family:var(--mono)}
+.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--subtle);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.verified-row{background:#f0fdf4}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{font-weight:800;color:var(--green)}
+.oom{font-weight:700;color:var(--rose)}
+code,pre{font-family:var(--mono)}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
+.chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.gotchas{margin:8px 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
+.gotchas li{margin:4px 0}
+.badge-box{display:flex;flex-direction:column;gap:8px;background:var(--subtle);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="brand-mark">X</span><span>XChips</span></a>
+    <nav class="nav">
+      <a href="/" class="">Live App</a><a href="/chips/" class="">Chips (82)</a><a href="/models/" class="">Models (15)</a><a href="/vs/" class="active">VS Comparisons</a><a href="/llms.txt" class="">llms.txt</a>
+      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="crumb"><a href="/">XChips</a> / <a href="/vs/">VS</a> / <span>Snapdragon X2 Elite vs Apple M5</span></div>
+<h1>Qualcomm Snapdragon X2 Elite (Extreme) vs Apple M5 — Edge AI LLM Benchmark</h1>
+<p class="lead">Data-backed comparison across all 15 XChips models. Head-to-head decode speed tally: <strong>Qualcomm Snapdragon X2 Elite (Extreme) wins 11</strong> · <strong>Apple M5 wins 4</strong> · Ties/Both OOM: 0.</p>
+<div class="hero-actions">
+  <a class="btn btn-dark" href="/?view=compare">Open Live PK View →</a>
+  <a class="btn" href="/chips/snapdragon_x2_elite/">Qualcomm Snapdragon X2 Elite (Extreme) Page</a>
+  <a class="btn" href="/chips/apple_m5/">Apple M5 Page</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;"><a href="/chips/snapdragon_x2_elite/">Qualcomm Snapdragon X2 Elite (Extreme)</a> (Qualcomm)</h3>
+    <div style="margin-bottom:8px;"><span class="pill pill-blue">Partial / Constrained</span></div>
+    <div style="font-size:13.5px;color:var(--ink2);">
+      <strong>RAM:</strong> 32.0 GB · <strong>Eff. BW:</strong> 160.0 GB/s<br/>
+      <strong>NPU:</strong> 80.0 TOPS INT8 · <strong>TDP:</strong> 35.0 W · <strong>Price:</strong> $999<br/>
+      <strong>SDK:</strong> Qualcomm GenieX + QAIRT / AI Hub Models
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;"><a href="/chips/apple_m5/">Apple M5</a> (Apple)</h3>
+    <div style="margin-bottom:8px;"><span class="pill pill-green">Verified Native NPU / GPU</span></div>
+    <div style="font-size:13.5px;color:var(--ink2);">
+      <strong>RAM:</strong> 16.0 GB · <strong>Eff. BW:</strong> 120.0 GB/s<br/>
+      <strong>NPU:</strong> 42.0 TOPS INT8 · <strong>TDP:</strong> 25.0 W · <strong>Price:</strong> $1599<br/>
+      <strong>SDK:</strong> Apple MLX (mlx-lm / mlx-vlm, Metal 4 NAX) + llama.cpp
+    </div>
+  </div>
+</div>
+
+<h2>15-Model Decode Speed Comparison</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Model</th><th>Qualcomm Snapdragon X2 Elite (Extreme)</th><th>Apple M5</th><th>Margin</th><th>Faster Chip</th></tr>
+    </thead>
+    <tbody><tr><td><a href="/models/edge_v23_03b_dualffn/"><strong>Edge-v2.3 DualFFN 0.3B + 6L Audio Encoder</strong></a></td><td class="num"><span class="win">798.8 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">623.5 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.28×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/smollm2_360m/"><strong>SmolLM2-360M (Q4_b64)</strong></a></td><td class="num"><span class="win">694.6 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">541.3 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.28×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/qwen25_05b/"><strong>Qwen2.5-0.5B (Q4_b64)</strong></a></td><td class="num"><span class="win">620.3 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">479.2 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.29×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/qwen3_06b/"><strong>Qwen3-0.6B (Q4_b64)</strong></a></td><td class="num"><span class="win">469.0 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">360.0 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.30×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/llama32_1b/"><strong>Llama-3.2-1B (Q4_b64)</strong></a></td><td class="num"><span class="win">242.6 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">183.7 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.32×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/qwen25_15b/"><strong>Qwen2.5-1.5B (Q4_b64)</strong></a></td><td class="num"><span class="win">184.2 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">139.9 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.32×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/qwen3_17b/"><strong>Qwen3-1.7B (Q4_b64)</strong></a></td><td class="num"><span class="win">162.3 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">122.9 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.32×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/qwen25_3b/"><strong>Qwen2.5-3B (Q4_b64)</strong></a></td><td class="num"><span class="win">89.9 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">68.0 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.32×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/qwen25_7b/"><strong>Qwen2.5-7B (Q4_b64)</strong></a></td><td class="num"><span class="win">38.8 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">29.2 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.33×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/qwen35_08b/"><strong>Qwen3.5-0.8B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="">120.0 tok/s</span> <span class="pill pill-blue">Vendor Measured</span></td><td class="num"><span class="win">318.3 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">2.65×</td><td><strong>Apple M5</strong></td></tr><tr><td><a href="/models/qwen35_2b/"><strong>Qwen3.5-2B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="">66.2 tok/s</span> <span class="pill pill-blue">Vendor Measured</span></td><td class="num"><span class="win">127.2 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.92×</td><td><strong>Apple M5</strong></td></tr><tr><td><a href="/models/qwen35_4b/"><strong>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)</strong></a></td><td class="num"><span class="">33.8 tok/s</span> <span class="pill pill-blue">Vendor Measured</span></td><td class="num"><span class="win">51.2 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.51×</td><td><strong>Apple M5</strong></td></tr><tr><td><a href="/models/qwen3_4b/"><strong>Qwen3-4B (Q4_b64, Dense Baseline)</strong></a></td><td class="num"><span class="">30.3 tok/s</span> <span class="pill pill-blue">Vendor Measured</span></td><td class="num"><span class="win">50.9 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.68×</td><td><strong>Apple M5</strong></td></tr><tr><td><a href="/models/gemma4_e2b/"><strong>Gemma 4 E2B (Q4_b64, Multimodal PLE)</strong></a></td><td class="num"><span class="win">129.1 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="">97.9 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">1.32×</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr><tr><td><a href="/models/qwen35_35b_a3b/"><strong>Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet)</strong></a></td><td class="num"><span class="win">96.3 tok/s</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num"><span class="oom">OOM</span> <span class="pill pill-gray">Roofline Sim</span></td><td class="num">Only fit</td><td><strong>Qualcomm Snapdragon X2 Elite (Extreme)</strong></td></tr></tbody>
+  </table>
+</div>
+
+<footer class="footer">
+  <div><strong>XChips (xchips.org)</strong> — Open Edge AI Chip Speed &amp; Score Benchmark · Calibrated Roofline (2.00% MAPE)</div>
+  <div>
+    <a href="/">Interactive Leaderboard</a> ·
+    <a href="/chips/">82 Chips</a> ·
+    <a href="/models/">15 Models</a> ·
+    <a href="/vs/">VS</a> ·
+    <a href="/llms.txt">llms.txt</a> ·
+    <a href="/data/arena_bundle.json">JSON API</a> ·
+    <a href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">Submit via PR</a>
+  </div>
+</footer>
+</main>
+</body>
+</html>
