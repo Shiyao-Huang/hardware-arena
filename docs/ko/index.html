@@ -297,6 +297,79 @@
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   }
   .meta-sep { color: var(--border-strong); }
+  .lb-explainer {
+    margin: 10px 0 12px; font-size: 13.5px; color: var(--ink-2);
+    max-width: 900px; line-height: 1.55;
+  }
+  .quick-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin: 10px 0 16px;
+  }
+  .quick-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .q-pill {
+    padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink-2); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.14s ease; font-family: var(--font);
+  }
+  .q-pill:hover { border-color: var(--ink); color: var(--ink); }
+  .q-pill.active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .q-jump {
+    padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-subtle); color: var(--ink-2); font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: var(--font);
+  }
+  .q-jump:hover { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-bg); }
+
+  /* Visual Benchmark Overview Bento */
+  .bento-wrap { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .bento-row-1 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+  .bento-row-2 { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 14px; }
+  .bento-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; min-width: 0;
+  }
+  .bento-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+  }
+  .bento-title { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+  .bento-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .bento-link {
+    border: none; background: transparent; color: var(--blue); font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; padding: 2px 4px; font-family: var(--font);
+  }
+  .bento-link:hover { text-decoration: underline; }
+  .mini-hm { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 11px; }
+  .mini-hm th { font-weight: 600; color: var(--muted); padding: 3px 4px; text-align: center; font-size: 10.5px; white-space: nowrap; }
+  .mini-hm th:first-child { text-align: left; }
+  .mini-hm td.mh-chip { font-weight: 600; color: var(--ink); white-space: nowrap; padding-right: 6px; font-size: 11.5px; }
+  .mini-hm td.mh-cell {
+    text-align: center; padding: 5px 4px; border-radius: 6px; cursor: pointer;
+    font-family: var(--mono); font-weight: 700; font-size: 11px; position: relative;
+    transition: transform 0.1s ease;
+  }
+  .mini-hm td.mh-cell:hover { transform: scale(1.06); z-index: 2; }
+  .q35-bar {
+    display: flex; height: 22px; border-radius: 999px; overflow: hidden;
+    background: var(--surface-subtle); border: 1px solid var(--border); margin: 8px 0 12px;
+  }
+  .q35-seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #fff; font-family: var(--mono); }
+  .q35-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .q35-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .q35-item-l { display: flex; align-items: center; gap: 7px; color: var(--ink-2); font-weight: 500; }
+  .q35-dot { width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0; }
+  .q35-note {
+    margin-top: 10px; padding: 8px 10px; border-radius: 9px; font-size: 11.5px; line-height: 1.45;
+    background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd);
+  }
+  .legend-strip {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--muted); padding: 8px 12px; margin-bottom: 10px;
+    border-radius: 10px; background: var(--surface-subtle); border: 1px solid var(--border);
+  }
+  .legend-strip span { display: inline-flex; align-items: center; gap: 5px; }
+  @media (max-width: 980px) {
+    .bento-row-1, .bento-row-2 { grid-template-columns: 1fr; }
+  }
 
   /* Underline Category Tabs */
   .underline-tabs {
@@ -734,7 +807,65 @@
           <button class="btn" onclick="switchView('battle')" data-i18n="btn_side_by_side">Side-by-Side Blind Test →</button>
         </div>
       </div>
+      <p class="lb-explainer" data-i18n="lb_explainer">Skip TOPS marketing hype: compare real LLM decode speed (tok/s, ≥15 = fluent reading), cost efficiency (tok/s/$), and Qwen3.5 native NPU support across 82 edge chips. Click any bar, dot, or cell to inspect repro commands.</p>
+      <div class="quick-bar">
+        <div class="quick-pills" id="quick-model-pills"></div>
+        <div class="quick-pills">
+          <button type="button" class="q-jump" onclick="switchView('heatmap')" data-i18n="jump_heatmap">🔥 82×15 Heatmap</button>
+          <button type="button" class="q-jump" onclick="switchView('scatter')" data-i18n="jump_scatter">📈 Pareto Chart</button>
+          <button type="button" class="q-jump" onclick="switchView('compare')" data-i18n="jump_compare">⚔️ Win-Rate &amp; Radar</button>
+          <button type="button" class="q-jump" onclick="switchView('codesign')" data-i18n="jump_codesign">🧩 Co-Design Sim</button>
+        </div>
+      </div>
     </header>
+
+    <!-- VISUAL BENCHMARK OVERVIEW BENTO -->
+    <section class="bento-wrap" id="home-bento">
+      <div class="bento-row-1">
+        <div class="bento-card">
+          <div class="bento-head">
+            <div>
+              <div class="bento-title" id="bento-bars-title" data-i18n="bento_bars_title">Top-10 Decode Speed Race (tok/s)</div>
+              <div class="bento-sub" data-i18n="bento_bars_sub">Solid = verified run · Dashed = Roofline sim · Vertical line = 15 tok/s fluent reading</div>
+            </div>
+            <button type="button" class="bento-link" onclick="switchView('compare')" data-i18n="bento_open_pk">Compare PK →</button>
+          </div>
+          <svg id="bento-bars-svg" viewBox="0 0 560 286" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+        <div class="bento-card">
+          <div class="bento-head">
+            <div>
+              <div class="bento-title" data-i18n="bento_pareto_title">Price vs. Speed Sweet Spot (Pareto Frontier)</div>
+              <div class="bento-sub" data-i18n="bento_pareto_sub">Top-left = faster &amp; cheaper · Dashed green line = Pareto optimal chips</div>
+            </div>
+            <button type="button" class="bento-link" onclick="switchView('scatter')" data-i18n="bento_expand">Expand →</button>
+          </div>
+          <svg id="bento-pareto-svg" viewBox="0 0 500 286" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+      </div>
+      <div class="bento-row-2">
+        <div class="bento-card">
+          <div class="bento-head">
+            <div>
+              <div class="bento-title" data-i18n="bento_heat_title">Flagship Chips × Key Models Speed Heatmap (tok/s)</div>
+              <div class="bento-sub" data-i18n="bento_heat_sub">Dark border + dot = verified hardware run · Click any cell to inspect ladder &amp; repro</div>
+            </div>
+            <button type="button" class="bento-link" onclick="switchView('heatmap')" data-i18n="bento_full_heat">Full 82×15 Matrix →</button>
+          </div>
+          <div id="bento-heat-wrap" style="overflow-x:auto;"></div>
+        </div>
+        <div class="bento-card">
+          <div class="bento-head">
+            <div>
+              <div class="bento-title" data-i18n="bento_q35_title">Qwen3.5 Hybrid NPU Compatibility (82 Chips)</div>
+              <div class="bento-sub" data-i18n="bento_q35_sub">Why high-TOPS chips can still run slow on Qwen3.5 GatedDeltaNet</div>
+            </div>
+            <a class="bento-link" id="bento-q35-link" href="chips/" data-i18n="bento_all_chips">All 82 →</a>
+          </div>
+          <div id="bento-q35-wrap"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Category Tabs -->
     <div class="underline-tabs" id="cat-bar">
@@ -771,6 +902,14 @@
           <option value="price_usd" data-i18n="sort_price">Sort: Lowest Price</option>
         </select>
       </div>
+    </div>
+
+    <div class="legend-strip" id="table-legend">
+      <span><i class="leg-dot" style="background:#059669;"></i><b data-i18n="tier_lab_verified">Lab Verified</b></span>
+      <span><i class="leg-dot" style="background:#2563eb;"></i><b data-i18n="tier_vendor_reported">Vendor Reported</b></span>
+      <span><i class="leg-dot" style="background:#7c3aed;"></i><b data-i18n="tier_community_verified">Community Verified</b></span>
+      <span><i class="leg-dot" style="background:transparent;border:2px solid #9ca3af;"></i><b data-i18n="tier_sim_baseline">Roofline Sim</b></span>
+      <span data-i18n="legend_hint">· Tick mark = theoretical DRAM Roofline ceiling · Click any row for optimization ladder &amp; repro commands</span>
     </div>
 
     <div class="table-wrap">
@@ -1068,7 +1207,8 @@
 <script>
 const STATE = {
   overview: null,
-  modelId: "verified_all",
+  matrixCache: null,
+  modelId: "qwen35_2b",
   category: "overall",
   verifiedOnly: false,
   view: "leaderboard",
@@ -1187,6 +1327,31 @@ const I18N = {
     tier_community_pr: "Community PR",
     tier_community_repo: "Community Repo",
     tier_sim_baseline: "Roofline Sim",
+    lb_explainer: "Skip TOPS marketing hype: compare real LLM decode speed (tok/s, ≥15 = fluent reading), cost efficiency (tok/s/$), and Qwen3.5 native NPU support across 82 edge chips. Click any bar, dot, or cell to inspect repro commands.",
+    jump_heatmap: "🔥 82×15 Heatmap",
+    jump_scatter: "📈 Pareto Chart",
+    jump_compare: "⚔️ Win-Rate & Radar",
+    jump_codesign: "🧩 Co-Design Sim",
+    bento_bars_title: "Top-10 Decode Speed Race (tok/s)",
+    bento_bars_sub: "Solid = verified run · Dashed = Roofline sim · Vertical line = 15 tok/s fluent reading",
+    bento_open_pk: "Compare PK →",
+    bento_pareto_title: "Price vs. Speed Sweet Spot (Pareto Frontier)",
+    bento_pareto_sub: "Top-left = faster & cheaper · Dashed green line = Pareto optimal chips",
+    bento_expand: "Expand →",
+    bento_heat_title: "Flagship Chips × Key Models Speed Heatmap (tok/s)",
+    bento_heat_sub: "Dark border + dot = verified hardware run · Click any cell to inspect ladder & repro",
+    bento_full_heat: "Full 82×15 Matrix →",
+    bento_q35_title: "Qwen3.5 Hybrid NPU Compatibility (82 Chips)",
+    bento_q35_sub: "Why high-TOPS chips can still run slow on Qwen3.5 GatedDeltaNet",
+    bento_all_chips: "All 82 →",
+    q35_native: "Verified Native NPU / GPU",
+    q35_partial: "Partial / Constrained",
+    q35_cpugpu: "CPU / GPU Fallback Only",
+    q35_unsup: "Unsupported on NPU",
+    q35_nda: "NDA / Unverified",
+    q35_callout: "{fb} of 82 chips cannot accelerate Qwen3.5 GatedDeltaNet on their NPU and fall back to CPU/GPU.",
+    fluent_line: "15 tok/s fluent",
+    legend_hint: "· Tick mark = theoretical DRAM Roofline ceiling · Click any row for optimization ladder & repro commands",
   },
   zh: {
     html_lang: "zh-CN",
@@ -1295,6 +1460,31 @@ const I18N = {
     tier_community_pr: "社区提交",
     tier_community_repo: "社区仓库",
     tier_sim_baseline: "理论仿真",
+    lb_explainer: "一句话看懂：别只看厂商 TOPS 宣传——这里按实测生成速度（tok/s，≥15 即流畅阅读）、每美元性价比与 Qwen3.5 原生 NPU 兼容度横向对比 82 款芯片。点击任意柱条、散点或热力格即可查看复现命令。",
+    jump_heatmap: "🔥 82×15 热力图",
+    jump_scatter: "📈 价格-速度散点图",
+    jump_compare: "⚔️ 胜率 & 雷达 PK",
+    jump_codesign: "🧩 流片前仿真",
+    bento_bars_title: "Top 10 生成速度排行（tok/s，越长越快）",
+    bento_bars_sub: "实心柱 = 已验证实测 · 虚框柱 = Roofline 仿真 · 绿色竖线 = 15 tok/s 流畅阅读基准",
+    bento_open_pk: "多芯片 PK →",
+    bento_pareto_title: "价格 vs 速度帕累托甜蜜点（越靠左上越值）",
+    bento_pareto_sub: "绿色虚线 = 同价位最优帕累托前沿 · 悬停看详情，点击开阶梯",
+    bento_expand: "放大探索 →",
+    bento_heat_title: "代表芯片 × 核心模型速度热力图（一目了然）",
+    bento_heat_sub: "深框 + 右上小点 = 实测验证 · 绿色 ≥20 tok/s，灰格 = 内存不足 OOM",
+    bento_full_heat: "完整 82×15 热力图 →",
+    bento_q35_title: "Qwen3.5 原生 NPU 支持度红黑榜（82 款芯片）",
+    bento_q35_sub: "为什么很多高 TOPS 芯片跑 Qwen3.5 依然很慢？看 NPU 是否真支持 GatedDeltaNet",
+    bento_all_chips: "看全部 82 款 →",
+    q35_native: "原生 NPU / GPU 已验证",
+    q35_partial: "部分受限支持",
+    q35_cpugpu: "仅 CPU / GPU 回退",
+    q35_unsup: "NPU 不支持",
+    q35_nda: "NDA / 待验证",
+    q35_callout: "82 款芯片中有 {fb} 款无法用 NPU 加速 Qwen3.5 混合线性注意力，只能回退到 CPU/GPU！",
+    fluent_line: "15 tok/s 流畅线",
+    legend_hint: "· 进度条竖线 = Roofline 理论带宽天花板 · 点击任意行查看优化阶梯、SDK 坑点与复现命令",
   },
   ja: {
     html_lang: "ja",
@@ -1403,6 +1593,31 @@ const I18N = {
     tier_community_pr: "コミュニティPR",
     tier_community_repo: "コミュニティRepo",
     tier_sim_baseline: "理論シミュレーション",
+    lb_explainer: "TOPS表記に惑わされず、82種のエッジAIチップを実測生成速度（tok/s、15以上で快適）、コスパ、Qwen3.5 ネイティブNPU対応で比較。グラフやセルをクリックすると再現コマンドを表示します。",
+    jump_heatmap: "🔥 82×15 ヒートマップ",
+    jump_scatter: "📈 パレート散布図",
+    jump_compare: "⚔️ 勝率 & レーダー",
+    jump_codesign: "🧩 設計前シミュレータ",
+    bento_bars_title: "Top 10 生成速度ランキング（tok/s）",
+    bento_bars_sub: "塗りつぶし＝実測 · 破線＝Roofline予測 · 緑線＝15 tok/s 快適ライン",
+    bento_open_pk: "直接比較 →",
+    bento_pareto_title: "価格 vs 速度 パレート最適マップ（左上ほど高コスパ）",
+    bento_pareto_sub: "緑破線＝パレートフロンティア · クリックで詳細を表示",
+    bento_expand: "拡大表示 →",
+    bento_heat_title: "主要チップ × 人気モデル 速度ヒートマップ（tok/s）",
+    bento_heat_sub: "濃枠＋角ドット＝実測検証済 · クリックで最適化ステップ表示",
+    bento_full_heat: "全 82×15 行列 →",
+    bento_q35_title: "Qwen3.5 ハイブリッド NPU 対応状況（82チップ）",
+    bento_q35_sub: "高TOPSチップでも遅くなる理由：GatedDeltaNet のNPU対応差",
+    bento_all_chips: "全 82 チップ →",
+    q35_native: "NPU / GPU ネイティブ検証済",
+    q35_partial: "一部制約あり",
+    q35_cpugpu: "CPU / GPU フォールバックのみ",
+    q35_unsup: "NPU 非対応",
+    q35_nda: "NDA / 未検証",
+    q35_callout: "82チップ中 {fb} チップは NPU で Qwen3.5 を加速できず CPU/GPU にフォールバックします。",
+    fluent_line: "15 tok/s 快適線",
+    legend_hint: "· 縦線＝Roofline理論上限 · 任意の行をクリックで再現コマンドとSDK注意点を表示",
   },
   ko: {
     html_lang: "ko",
@@ -1511,6 +1726,31 @@ const I18N = {
     tier_community_pr: "커뮤니티 PR",
     tier_community_repo: "커뮤니티 Repo",
     tier_sim_baseline: "이론 시뮬레이션",
+    lb_explainer: "TOPS 홍보 수치 대신 82개 엣지 칩의 실제 생성 속도(tok/s, 15 이상이면 쾌적), 가성비(tok/s/$), Qwen3.5 네이티브 NPU 지원 여부를 한눈에 비교합니다. 막대나 셀을 클릭해 재현 명령어를 확인하세요.",
+    jump_heatmap: "🔥 82×15 히트맵",
+    jump_scatter: "📈 파레토 차트",
+    jump_compare: "⚔️ 승률 & 레이더",
+    jump_codesign: "🧩 설계 전 시뮬",
+    bento_bars_title: "Top 10 생성 속도 비교 (tok/s)",
+    bento_bars_sub: "실선 = 검증된 실측 · 점선 = Roofline 예측 · 초록선 = 15 tok/s 쾌적 기준",
+    bento_open_pk: "직접 비교 →",
+    bento_pareto_title: "가격 vs 속도 파레토 최적점 (왼쪽 위일수록 고가성비)",
+    bento_pareto_sub: "초록 점선 = 파레토 프론티어 · 클릭 시 상세 확인",
+    bento_expand: "크게 보기 →",
+    bento_heat_title: "대표 칩 × 핵심 모델 속도 히트맵 (tok/s)",
+    bento_heat_sub: "진한 테두리 + 점 = 실측 검증 · 클릭 시 최적화 사다리 표시",
+    bento_full_heat: "전체 82×15 매트릭스 →",
+    bento_q35_title: "Qwen3.5 하이브리드 NPU 지원 현황 (82개 칩)",
+    bento_q35_sub: "고TOPS 칩도 Qwen3.5에서 느린 이유: GatedDeltaNet NPU 지원 격차",
+    bento_all_chips: "전체 82개 →",
+    q35_native: "NPU / GPU 네이티브 검증",
+    q35_partial: "부분 / 제한 지원",
+    q35_cpugpu: "CPU / GPU 폴백 전용",
+    q35_unsup: "NPU 미지원",
+    q35_nda: "NDA / 미검증",
+    q35_callout: "82개 중 {fb}개 칩은 NPU에서 Qwen3.5를 가속하지 못해 CPU/GPU로 폴백됩니다.",
+    fluent_line: "15 tok/s 쾌적선",
+    legend_hint: "· 세로 눈금 = 이론 DRAM Roofline 상한 · 행 클릭 시 재현 명령어 및 SDK 가이드 표시",
   },
 };
 
@@ -1583,6 +1823,7 @@ function applyI18n() {
   const mEl = document.getElementById("nav-dir-models"); if (mEl) mEl.href = `${dirPref}models/`;
   const vEl = document.getElementById("nav-dir-vs"); if (vEl) vEl.href = `${dirPref}vs/`;
   const lEl = document.getElementById("nav-dir-llms"); if (lEl) lEl.href = STATE.lang === "zh" ? `${basePref}zh/llms.txt` : `${basePref}llms.txt`;
+  const qEl = document.getElementById("bento-q35-link"); if (qEl) qEl.href = `${dirPref}chips/`;
   const themeBtn = document.getElementById("theme-btn");
   if (themeBtn) {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -2370,18 +2611,247 @@ function renderSidebarAndMeta() {
   }).join("");
   wrap.innerHTML = allBtn + mBtns;
   wrap.querySelectorAll(".sb-model-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      STATE.modelId = btn.dataset.model;
-      wrap.querySelectorAll(".sb-model-btn").forEach(b => b.classList.toggle("active", b.dataset.model === STATE.modelId));
-      if (STATE.view === "compare") loadWinrate();
-      if (STATE.view === "battle") {
-        if (STATE.modelId !== "verified_all") document.getElementById("battle-model-sel").value = STATE.modelId;
-        startNewBattle();
-      } else {
-        loadLeaderboard();
-      }
-    });
+    btn.addEventListener("click", () => selectModel(btn.dataset.model));
   });
+  renderQuickModelPills();
+  renderBentoQ35();
+}
+
+function selectModel(mid) {
+  STATE.modelId = mid;
+  document.querySelectorAll(".sb-model-btn").forEach(b => b.classList.toggle("active", b.dataset.model === STATE.modelId));
+  document.querySelectorAll("#quick-model-pills .q-pill").forEach(b => b.classList.toggle("active", b.dataset.model === STATE.modelId));
+  if (STATE.view === "compare") loadWinrate();
+  if (STATE.view === "battle") {
+    if (STATE.modelId !== "verified_all") document.getElementById("battle-model-sel").value = STATE.modelId;
+    startNewBattle();
+  } else {
+    loadLeaderboard();
+  }
+}
+
+function renderQuickModelPills() {
+  const host = document.getElementById("quick-model-pills");
+  if (!host || !STATE.overview) return;
+  const featured = [
+    ["qwen35_2b", "Qwen3.5-2B"],
+    ["qwen35_08b", "Qwen3.5-0.8B"],
+    ["qwen35_4b", "Qwen3.5-4B"],
+    ["gemma4_e2b", "Gemma 4 E2B"],
+    ["qwen35_35b_a3b", "35B-A3B MoE"],
+    ["edge_v23_03b_dualffn", "0.3B Omni"],
+    ["verified_all", `${t("sb_all_verified")} (${STATE.overview.stats.verified_cells_count})`],
+  ];
+  host.innerHTML = featured.map(([id, lbl]) =>
+    `<button type="button" class="q-pill ${STATE.modelId === id ? "active" : ""}" data-model="${esc(id)}" onclick="selectModel(this.dataset.model)">${esc(lbl)}</button>`
+  ).join("");
+}
+
+function _shortChipName(name) {
+  return String(name || "")
+    .replace(/^(Rockchip|Allwinner|MediaTek|Qualcomm|NVIDIA|Apple|D-Robotics|SigmaStar|UNISOC|Axera|AMD|Intel)\s+/i, "")
+    .replace(/\s*\(3D-Stacked NPU\)/i, "")
+    .replace(/\s*\/\s*RK3588S/i, "")
+    .replace(/\s*\/\s*AX8860P/i, "")
+    .replace(/\s*\/\s*AX8850N/i, "");
+}
+
+function renderBentoBars() {
+  const svg = document.getElementById("bento-bars-svg");
+  if (!svg) return;
+  const valid = STATE.entries.filter(e => !e.oom && e.decode_tps > 0);
+  // Deduplicate by chip_id when viewing verified_all so one chip doesn't hog 5 bars
+  const seen = new Set();
+  const dedup = [];
+  const sorted = [...valid].sort((a, b) => {
+    const va = a.verification_tier !== "sim_baseline" ? 1 : 0;
+    const vb = b.verification_tier !== "sim_baseline" ? 1 : 0;
+    if (STATE.modelId !== "verified_all" && !STATE.verifiedOnly && valid.filter(x => x.verification_tier !== "sim_baseline").length >= 6) {
+      if (vb !== va) return vb - va;
+    }
+    return b.decode_tps - a.decode_tps;
+  });
+  for (const e of sorted) {
+    if (seen.has(e.chip_id)) continue;
+    seen.add(e.chip_id);
+    dedup.push(e);
+    if (dedup.length >= 10) break;
+  }
+  const W = 560, H = 286, pad = { l: 138, r: 74, t: 18, b: 22 };
+  if (!dedup.length) {
+    svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="13">${esc(t("empty_filter"))}</text>`;
+    return;
+  }
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const maxVal = Math.max(20, ...dedup.map(e => e.decode_tps)) * 1.12;
+  const rowH = ih / dedup.length;
+  const barH = Math.min(18, rowH * 0.68);
+  let html = "";
+
+  // Reference fluent reading speed line at 15 tok/s
+  if (maxVal >= 18) {
+    const fx = pad.l + (15 / maxVal) * iw;
+    html += `<line x1="${fx.toFixed(1)}" y1="${pad.t - 4}" x2="${fx.toFixed(1)}" y2="${H - pad.b + 2}" stroke="#059669" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.7" />`;
+    html += `<text x="${(fx + 4).toFixed(1)}" y="${pad.t - 6}" font-size="10" font-weight="600" fill="#059669">${esc(t("fluent_line"))}</text>`;
+  }
+
+  dedup.forEach((e, i) => {
+    const y = pad.t + i * rowH + (rowH - barH) / 2;
+    const bw = Math.max(4, (e.decode_tps / maxVal) * iw);
+    const isVer = e.verification_tier !== "sim_baseline";
+    const col = tierColorHex(e.verification_tier);
+    const lbl = trunc(_shortChipName(e.chip.name) + ((e.chip_count || 1) > 1 ? ` (${e.chip_count}×)` : ""), 19);
+    const fillAttr = isVer ? `fill="${col}" opacity="0.92"` : `fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.2" stroke-dasharray="3,2"`;
+    html += `<g style="cursor:pointer;" data-chip="${esc(e.chip_id)}" data-model="${esc(e.model_id)}" onclick="openCellDrawer(this.dataset.chip,this.dataset.model)">`;
+    html += `<text x="${pad.l - 8}" y="${(y + barH * 0.76).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="${isVer ? "600" : "500"}" fill="var(--ink)">${esc(lbl)}</text>`;
+    html += `<rect x="${pad.l}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" ${fillAttr} />`;
+    html += `<text x="${(pad.l + bw + 6).toFixed(1)}" y="${(y + barH * 0.76).toFixed(1)}" font-size="11" font-weight="700" font-family="monospace" fill="var(--ink)">${e.decode_tps} tok/s</text>`;
+    html += `</g>`;
+  });
+  svg.innerHTML = html;
+}
+
+function renderBentoPareto() {
+  const svg = document.getElementById("bento-pareto-svg");
+  if (!svg) return;
+  const xVal = p => p.effective_price_usd || p.chip.price_usd || 0;
+  const pts = STATE.entries.filter(e => !e.oom && e.decode_tps > 0 && xVal(e) > 0);
+  const W = 500, H = 286, pad = { l: 48, r: 22, t: 18, b: 34 }, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  if (!pts.length) {
+    svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="12.5">${esc(t("empty_filter"))}</text>`;
+    return;
+  }
+  const xs = pts.map(p => Math.log10(xVal(p))), ys = pts.map(p => p.decode_tps);
+  const minX = Math.min(...xs) - 0.08, maxX = Math.max(...xs) + 0.14;
+  const rawMaxY = Math.max(20, ...ys) * 1.12;
+  const yStep = niceStep(rawMaxY / 4), maxY = Math.ceil(rawMaxY / yStep) * yStep;
+  const sx = v => pad.l + ((Math.log10(v) - minX) / Math.max(maxX - minX, 0.1)) * iw;
+  const sy = v => pad.t + ih - (v / Math.max(maxY, 1)) * ih;
+
+  let html = "";
+  for (let v = 0; v <= maxY + 1e-6; v += yStep) {
+    const y = sy(v);
+    html += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+    html += `<text x="${pad.l - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="monospace">${Math.round(v)}</text>`;
+  }
+  [5, 10, 20, 50, 100, 200, 500, 1000, 3000].forEach(p => {
+    if (Math.log10(p) < minX - 0.02 || Math.log10(p) > maxX + 0.02) return;
+    const x = sx(p);
+    if (x < pad.l || x > W - pad.r) return;
+    const lbl = p >= 1000 ? `$${p/1000}k` : `$${p}`;
+    html += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+    html += `<text x="${x.toFixed(1)}" y="${H - pad.b + 15}" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="monospace">${lbl}</text>`;
+  });
+
+  // Pareto frontier curve (single-chip only)
+  const singleSorted = pts.filter(p => (p.chip_count || 1) === 1).sort((a, b) => xVal(a) - xVal(b) || b.decode_tps - a.decode_tps);
+  const front = []; let bestY = -1;
+  singleSorted.forEach(p => { if (p.decode_tps > bestY) { front.push(p); bestY = p.decode_tps; } });
+  if (front.length >= 2) {
+    html += `<path d="${front.map((p, i) => `${i === 0 ? "M" : "L"}${sx(xVal(p)).toFixed(1)},${sy(p.decode_tps).toFixed(1)}`).join(" ")}" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5,3" opacity="0.85" />`;
+  }
+
+  pts.forEach((p, idx) => {
+    const cx = sx(xVal(p)), cy = sy(p.decode_tps), isVer = p.verification_tier !== "sim_baseline", col = tierColorHex(p.verification_tier);
+    html += `<circle class="bp-pt" data-idx="${idx}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isVer ? 6 : 4}" fill="${isVer ? col : "var(--surface)"}" stroke="${col}" stroke-width="1.8" style="cursor:pointer;" />`;
+  });
+
+  // Label top Pareto & verified standouts without clutter
+  const placed = [];
+  const overlaps = (a, b) => !(a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
+  const labelCands = [...pts]
+    .filter(p => p.is_pareto || p.verification_tier !== "sim_baseline")
+    .sort((a, b) => (b.is_pareto ? 1 : 0) - (a.is_pareto ? 1 : 0) || b.decode_tps - a.decode_tps)
+    .slice(0, 12);
+  labelCands.forEach(p => {
+    const cx = sx(xVal(p)), cy = sy(p.decode_tps);
+    const lbl = trunc(_shortChipName(p.chip.name), 13);
+    const estW = lbl.length * 6.0 + 6, estH = 13;
+    const boxes = [
+      { x: cx + 8, y: cy - 6, anchor: "start", tx: cx + 8, ty: cy + 3.5 },
+      { x: cx - 8 - estW, y: cy - 6, anchor: "end", tx: cx - 8, ty: cy + 3.5 },
+      { x: cx - estW / 2, y: cy - 18, anchor: "middle", tx: cx, ty: cy - 8 },
+    ];
+    const ok = boxes.find(b => b.x >= pad.l && b.x + estW <= W - 4 && b.y >= pad.t - 4 && b.y + estH <= H - pad.b && !placed.some(q => overlaps({ x: b.x - 2, y: b.y - 1, w: estW + 4, h: estH + 2 }, q)));
+    if (ok) {
+      placed.push({ x: ok.x - 2, y: ok.y - 1, w: estW + 4, h: estH + 2 });
+      html += `<text x="${ok.tx.toFixed(1)}" y="${ok.ty.toFixed(1)}" text-anchor="${ok.anchor}" font-size="10" font-weight="${p.is_pareto ? "700" : "600"}" fill="var(--ink)">${esc(lbl)}</text>`;
+    }
+  });
+  svg.innerHTML = html;
+
+  const tip = document.getElementById("tooltip");
+  svg.querySelectorAll(".bp-pt").forEach(el => {
+    const p = pts[Number(el.dataset.idx)];
+    el.addEventListener("mouseenter", ev => {
+      tip.innerHTML = `<div style="font-weight:700;margin-bottom:3px;">${esc(p.chip.name)}</div><div><b>${p.decode_tps} tok/s</b> · ${priceFmt(xVal(p))} · ${esc(t("tier_" + p.verification_tier))}</div>`;
+      tip.style.display = "block"; tip.style.left = Math.min(window.innerWidth - 260, ev.clientX + 12) + "px"; tip.style.top = Math.max(12, ev.clientY - 12) + "px";
+    });
+    el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    el.addEventListener("click", () => openCellDrawer(p.chip_id, p.model_id));
+  });
+}
+
+async function renderBentoHeatmap() {
+  const wrap = document.getElementById("bento-heat-wrap");
+  if (!wrap) return;
+  if (!STATE.matrixCache) {
+    STATE.matrixCache = await fetchJson("/api/arena/matrix");
+  }
+  const data = STATE.matrixCache;
+  const pickModels = ["edge_v23_03b_dualffn", "qwen35_08b", "qwen35_2b", "qwen35_4b", "gemma4_e2b", "qwen35_35b_a3b"];
+  const mLabels = {
+    edge_v23_03b_dualffn: "0.3B",
+    qwen35_08b: "Q3.5-0.8B",
+    qwen35_2b: "Q3.5-2B",
+    qwen35_4b: "Q3.5-4B",
+    gemma4_e2b: "Gemma4",
+    qwen35_35b_a3b: "35B MoE",
+  };
+  const pickChips = ["ax8860", "rk1828", "apple_m6", "jetson_orin_nano_8g", "cix_p1", "rk3588", "rk3576", "rk3562"];
+  const rowById = Object.fromEntries(data.rows.map(r => [r.chip.id, r]));
+  const ths = pickModels.map(mid => `<th>${esc(mLabels[mid] || mid)}</th>`).join("");
+  const trs = pickChips.filter(cid => rowById[cid]).map(cid => {
+    const r = rowById[cid], c = r.chip;
+    const cellMap = Object.fromEntries(r.cells.map(x => [x.model_id, x]));
+    const tds = pickModels.map(mid => {
+      const cell = cellMap[mid];
+      if (!cell) return `<td>—</td>`;
+      const col = heatColor(cell.decode_tps, cell.oom), isVer = cell.verification_tier !== "sim_baseline";
+      return `<td class="mh-cell" style="background:${col.bg};color:${col.fg};border:${isVer ? "1.5px solid #111827" : "1px solid transparent"};" data-chip="${esc(cid)}" data-model="${esc(mid)}" onclick="openCellDrawer(this.dataset.chip,this.dataset.model)" title="${esc(c.name)} × ${esc(mLabels[mid])}: ${cell.oom ? "OOM" : cell.decode_tps + " tok/s"}">${cell.oom ? "OOM" : (cell.decode_tps >= 100 ? Math.round(cell.decode_tps) : cell.decode_tps)}${isVer ? `<span class="hm-dot"></span>` : ""}</td>`;
+    }).join("");
+    return `<tr><td class="mh-chip" title="${esc(c.name)}">${esc(trunc(_shortChipName(c.name), 14))} <span style="color:var(--muted);font-weight:500;font-size:10.5px;">${priceFmt(c.price_usd)}</span></td>${tds}</tr>`;
+  }).join("");
+  wrap.innerHTML = `<table class="mini-hm"><thead><tr><th>${esc(t("th_chip"))}</th>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+}
+
+function renderBentoQ35() {
+  const wrap = document.getElementById("bento-q35-wrap");
+  if (!wrap || !STATE.overview) return;
+  const counts = { verified_native: 0, partial_constrained: 0, cpu_gpu_only: 0, unsupported: 0, nda_unverified: 0 };
+  STATE.overview.chips.forEach(c => {
+    const st = (c.usage && c.usage.qwen35_npu_status) || "nda_unverified";
+    if (counts[st] !== undefined) counts[st]++;
+    else counts.nda_unverified++;
+  });
+  const total = Math.max(1, STATE.overview.chips.length);
+  const segs = [
+    ["verified_native", "#059669", t("q35_native")],
+    ["partial_constrained", "#2563eb", t("q35_partial")],
+    ["cpu_gpu_only", "#d97706", t("q35_cpugpu")],
+    ["unsupported", "#e11d48", t("q35_unsup")],
+    ["nda_unverified", "#9ca3af", t("q35_nda")],
+  ];
+  const barHtml = segs.map(([k, col, lbl]) => {
+    const n = counts[k], pct = (n / total) * 100;
+    return `<div class="q35-seg" style="width:${pct.toFixed(1)}%;background:${col};" title="${esc(lbl)}: ${n}">${n >= 8 ? n : ""}</div>`;
+  }).join("");
+  const listHtml = segs.map(([k, col, lbl]) => {
+    const n = counts[k], pct = Math.round((n / total) * 100);
+    return `<div class="q35-item"><span class="q35-item-l"><span class="q35-dot" style="background:${col};"></span>${esc(lbl)}</span><span class="mono" style="font-weight:700;">${n} <span style="color:var(--muted);font-weight:400;">(${pct}%)</span></span></div>`;
+  }).join("");
+  const fbCount = counts.cpu_gpu_only + counts.unsupported;
+  wrap.innerHTML = `<div class="q35-bar">${barHtml}</div><div class="q35-list">${listHtml}</div><div class="q35-note">${esc(t("q35_callout", { fb: fbCount }))}</div>`;
 }
 
 function populateSelectors() {
@@ -2437,6 +2907,9 @@ async function loadLeaderboard() {
     STATE.modelId === "verified_all" ? t("lb_title_all") : t("lb_title_model", { m: mObj ? shortModelName(mObj.name) : STATE.modelId });
   document.getElementById("th-model").classList.toggle("hidden", STATE.modelId !== "verified_all");
   renderLeaderboardTable();
+  renderBentoBars();
+  renderBentoPareto();
+  renderBentoHeatmap();
   if (STATE.view === "scatter") renderScatter();
 }
 

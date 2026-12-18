@@ -1147,6 +1147,115 @@ def _clean_subdir(path: pathlib.Path):
     path.mkdir(parents=True, exist_ok=True)
 
 
+def _short_model(name: str) -> str:
+    return str(name or "").replace("DualFFN 0.3B + 6L Audio Encoder", "0.3B").split(" (")[0].strip()
+
+
+def _svg_chip_profile_bars(cid: str, models, lb_by_model, lang: str) -> str:
+    rows = []
+    for m in models:
+        e = next(x for x in lb_by_model[m["id"]]["entries"] if x["chip_id"] == cid)
+        rows.append((_short_model(m["name"]), 0.0 if e["oom"] else float(e["decode_tps"]), e["verification_tier"], e["oom"]))
+    max_v = max([20.0] + [r[1] for r in rows]) * 1.12
+    W, pad_l, pad_r, pad_t, row_h = 920, 175, 92, 24, 24
+    H = pad_t + len(rows) * row_h + 14
+    iw = W - pad_l - pad_r
+    parts = [f'<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block;" role="img" aria-label="Model speed chart">']
+    if max_v >= 18:
+        fx = pad_l + (15.0 / max_v) * iw
+        flbl = {"en": "15 tok/s fluent", "zh": "15 tok/s 流畅线", "ja": "15 tok/s 快適線", "ko": "15 tok/s 쾌적선"}[lang]
+        parts.append(f'<line x1="{fx:.1f}" y1="14" x2="{fx:.1f}" y2="{H-8}" stroke="#059669" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.7"/>')
+        parts.append(f'<text x="{fx+4:.1f}" y="13" font-size="10.5" font-weight="600" fill="#059669">{_esc(flbl)}</text>')
+    for i, (mlbl, tps, tier, oom) in enumerate(rows):
+        y = pad_t + i * row_h
+        is_ver = tier != "sim_baseline"
+        col = "#059669" if tier == "lab_verified" else ("#2563eb" if is_ver else "#94a3b8")
+        parts.append(f'<text x="{pad_l-10}" y="{y+14}" text-anchor="end" font-size="11.5" font-weight="{"700" if is_ver else "500"}" fill="#111827">{_esc(mlbl[:22])}</text>')
+        if oom:
+            parts.append(f'<rect x="{pad_l}" y="{y+3}" width="44" height="15" rx="4" fill="#fff1f2" stroke="#fecdd3"/>')
+            parts.append(f'<text x="{pad_l+22}" y="{y+14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e11d48">OOM</text>')
+        else:
+            bw = max(4.0, (tps / max_v) * iw)
+            fill = f'fill="{col}" opacity="0.9"' if is_ver else f'fill="{col}" fill-opacity="0.24" stroke="{col}" stroke-width="1.1" stroke-dasharray="3,2"'
+            parts.append(f'<rect x="{pad_l}" y="{y+3}" width="{bw:.1f}" height="15" rx="4" {fill}/>')
+            parts.append(f'<text x="{pad_l+bw+7:.1f}" y="{y+14}" font-size="11" font-weight="700" font-family="monospace" fill="#111827">{_fmt_tps(tps)} tok/s</text>')
+    parts.append("</svg>")
+    return f'<div class="card" style="margin-bottom:18px;">{"".join(parts)}</div>'
+
+
+def _svg_model_top_bars(entries, lang: str) -> str:
+    valid = [e for e in entries if not e["oom"] and float(e["decode_tps"]) > 0]
+    ver = [e for e in valid if e["verification_tier"] != "sim_baseline"]
+    sim_only = [e for e in valid if e["verification_tier"] == "sim_baseline"]
+    picked = sorted(ver, key=lambda x: -float(x["decode_tps"]))[:12]
+    if len(picked) < 10:
+        picked += sorted(sim_only, key=lambda x: -float(x["decode_tps"]))[: 12 - len(picked)]
+    if not picked:
+        return ""
+    max_v = max([20.0] + [float(e["decode_tps"]) for e in picked]) * 1.14
+    W, pad_l, pad_r, pad_t, row_h = 920, 215, 96, 24, 25
+    H = pad_t + len(picked) * row_h + 14
+    iw = W - pad_l - pad_r
+    parts = [f'<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block;" role="img" aria-label="Top chips speed chart">']
+    if max_v >= 18:
+        fx = pad_l + (15.0 / max_v) * iw
+        flbl = {"en": "15 tok/s fluent", "zh": "15 tok/s 流畅线", "ja": "15 tok/s 快適線", "ko": "15 tok/s 쾌적선"}[lang]
+        parts.append(f'<line x1="{fx:.1f}" y1="14" x2="{fx:.1f}" y2="{H-8}" stroke="#059669" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.7"/>')
+        parts.append(f'<text x="{fx+4:.1f}" y="13" font-size="10.5" font-weight="600" fill="#059669">{_esc(flbl)}</text>')
+    for i, e in enumerate(picked):
+        y = pad_t + i * row_h
+        tps = float(e["decode_tps"])
+        tier = e["verification_tier"]
+        is_ver = tier != "sim_baseline"
+        col = "#059669" if tier == "lab_verified" else ("#2563eb" if is_ver else "#94a3b8")
+        cc = f" ({e['chip_count']}×)" if e.get("chip_count", 1) > 1 else ""
+        cname = (e["chip"]["name"] + cc)[:28]
+        bw = max(4.0, (tps / max_v) * iw)
+        fill = f'fill="{col}" opacity="0.9"' if is_ver else f'fill="{col}" fill-opacity="0.24" stroke="{col}" stroke-width="1.1" stroke-dasharray="3,2"'
+        parts.append(f'<text x="{pad_l-10}" y="{y+15}" text-anchor="end" font-size="11.5" font-weight="{"700" if is_ver else "500"}" fill="#111827">{_esc(cname)}</text>')
+        parts.append(f'<rect x="{pad_l}" y="{y+3}" width="{bw:.1f}" height="16" rx="4" {fill}/>')
+        parts.append(f'<text x="{pad_l+bw+7:.1f}" y="{y+15}" font-size="11" font-weight="700" font-family="monospace" fill="#111827">{_fmt_tps(tps)} tok/s</text>')
+    parts.append("</svg>")
+    return f'<div class="card" style="margin-bottom:18px;">{"".join(parts)}</div>'
+
+
+def _svg_vs_grouped_bars(ca: dict, cb: dict, models, lb_by_model) -> str:
+    rows = []
+    for m in models:
+        ea = next(x for x in lb_by_model[m["id"]]["entries"] if x["chip_id"] == ca["id"])
+        eb = next(x for x in lb_by_model[m["id"]]["entries"] if x["chip_id"] == cb["id"])
+        va = 0.0 if ea["oom"] else float(ea["decode_tps"])
+        vb = 0.0 if eb["oom"] else float(eb["decode_tps"])
+        if va > 0 or vb > 0:
+            rows.append((_short_model(m["name"]), va, vb))
+    if not rows:
+        return ""
+    max_v = max([20.0] + [max(r[1], r[2]) for r in rows]) * 1.14
+    W, pad_l, pad_r, pad_t, row_h = 920, 175, 92, 34, 34
+    H = pad_t + len(rows) * row_h + 12
+    iw = W - pad_l - pad_r
+    parts = [f'<svg viewBox="0 0 {W} {H}" style="width:100%;height:auto;display:block;" role="img" aria-label="Head-to-head speed comparison">']
+    parts.append(f'<rect x="{pad_l}" y="6" width="12" height="12" rx="3" fill="#059669"/><text x="{pad_l+17}" y="16" font-size="12" font-weight="700" fill="#111827">{_esc(ca["name"][:32])}</text>')
+    parts.append(f'<rect x="{pad_l+290}" y="6" width="12" height="12" rx="3" fill="#2563eb"/><text x="{pad_l+307}" y="16" font-size="12" font-weight="700" fill="#111827">{_esc(cb["name"][:32])}</text>')
+    for i, (mlbl, va, vb) in enumerate(rows):
+        y = pad_t + i * row_h
+        parts.append(f'<text x="{pad_l-10}" y="{y+18}" text-anchor="end" font-size="11.5" font-weight="600" fill="#111827">{_esc(mlbl[:22])}</text>')
+        if va > 0:
+            wa = max(3.0, (va / max_v) * iw)
+            parts.append(f'<rect x="{pad_l}" y="{y+2}" width="{wa:.1f}" height="11" rx="3" fill="#059669" opacity="0.9"/>')
+            parts.append(f'<text x="{pad_l+wa+6:.1f}" y="{y+11}" font-size="10.5" font-weight="700" font-family="monospace" fill="#059669">{_fmt_tps(va)}</text>')
+        else:
+            parts.append(f'<text x="{pad_l+4}" y="{y+11}" font-size="10" font-weight="700" fill="#e11d48">OOM</text>')
+        if vb > 0:
+            wb = max(3.0, (vb / max_v) * iw)
+            parts.append(f'<rect x="{pad_l}" y="{y+16}" width="{wb:.1f}" height="11" rx="3" fill="#2563eb" opacity="0.9"/>')
+            parts.append(f'<text x="{pad_l+wb+6:.1f}" y="{y+25}" font-size="10.5" font-weight="700" font-family="monospace" fill="#2563eb">{_fmt_tps(vb)}</text>')
+        else:
+            parts.append(f'<text x="{pad_l+4}" y="{y+25}" font-size="10" font-weight="700" fill="#e11d48">OOM</text>')
+    parts.append("</svg>")
+    return f'<div class="card" style="margin-bottom:18px;">{"".join(parts)}</div>'
+
+
 def _render_links_bar(links) -> str:
     norm = arena.normalize_links(links)
     if not norm:
@@ -1358,6 +1467,7 @@ def _build_chip_pages(lang: str, base_dir: pathlib.Path, chips, models, subs, lb
 </div>
 
 <h2>{_esc(u["chip_tbl_h2"].format(name=c["name"]))}</h2>
+{_svg_chip_profile_bars(cid, models, lb_by_model, lang)}
 <div class="table-wrap">
   <table>
     <thead>
@@ -1543,6 +1653,7 @@ def _build_model_pages(lang: str, base_dir: pathlib.Path, models, lb_by_model):
 </div>
 
 <h2>{_esc(u["model_tbl_h2"].format(name=m["name"]))}</h2>
+{_svg_model_top_bars(entries, lang)}
 <div class="table-wrap">
   <table>
     <thead>
@@ -1692,6 +1803,7 @@ def _build_vs_pages(lang: str, base_dir: pathlib.Path, chips, models, lb_by_mode
 </div>
 
 <h2>{_esc(u["vs_tbl_h2"])}</h2>
+{_svg_vs_grouped_bars(ca, cb, models, lb_by_model)}
 <div class="table-wrap">
   <table>
     <thead>
