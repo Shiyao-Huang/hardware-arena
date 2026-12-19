@@ -77,6 +77,10 @@ hardware-arena/
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the JSON schema, reproducibility requirements, and Roofline physics audit rules. PRs from silicon vendors, inference engine maintainers (`llama.cpp`, `MNN`, `RKLLM`, `ExecuTorch`, `MLC`), and independent hackers are warmly welcome!
 
+## Sibling Edge-AI Project — Rush-Omni-2B (100% Apache-2.0)
+
+> **[Rush-Omni-2B & Rush Live](https://shiyao-huang.github.io/rush/)** ([GitHub](https://github.com/Shiyao-Huang/rush) · [Hugging Face Collection](https://huggingface.co/collections/swmt/rush-6b0ba4b69a8f4ab29e8cf9d5)): 100% **Apache-2.0** local full-duplex Audio+Vision+Text 2B model (plus 0.3B / 0.8B / 4B) engineered for the exact edge silicon benchmarked on **XChips** — **175ms TTFA** offline on Apple Silicon MLX, **66.24%** VoiceBench Core-3 Macro (+2.39pp vs EdgeIn-Omni-2B), **47.55%** VoiceAgentBench-EN-Core (n=765), zero text/vision drift (`0.0`), and **1.7–2.7ms** acoustic barge-in (`Fast-Head v10.2`).
+
 ## License
 
 All Rights Reserved. This repository is **not** licensed under MIT. Please contact the repository maintainers for licensing and commercial usage permissions.
