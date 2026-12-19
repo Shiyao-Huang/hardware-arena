@@ -36,6 +36,10 @@ referrer_success        referrer_probes
 (listed_status audit)   (captcha / manual_only / paid_only / recheck pool)
 ```
 
+## Executable SOP & Daily Operations
+
+- **Full Battle-Tested Growth & Verification SOP:** See [GROWTH_SOP.md](GROWTH_SOP.md) (covers single-primary-account reputation policy vs. zero multi-account farming, GSC/Bing/IndexNow setup, GitHub PR compliance gates, high-DR community launch cadence, Star/age revisit triggers, and 4-column end-to-end verification).
+
 ## Quick Commands
 
 ```bash
