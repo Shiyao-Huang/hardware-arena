@@ -15,6 +15,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -32,19 +33,36 @@ GITHUB_PR_RE = re.compile(
 
 SOCIAL_AND_NOISE_DOMAINS = {
     "dev.to", "github.com", "gist.github.com", "raw.githubusercontent.com",
-    "user-images.githubusercontent.com", "github.io", "twitter.com", "x.com",
-    "youtube.com", "youtu.be", "linkedin.com", "reddit.com", "medium.com",
-    "facebook.com", "instagram.com", "tiktok.com", "discord.gg", "discord.com",
-    "t.me", "telegram.me", "wikipedia.org", "en.wikipedia.org", "arxiv.org",
-    "docs.google.com", "drive.google.com", "forms.gle", "bit.ly", "t.co",
-    "tinyurl.com", "imgur.com", "giphy.com", "unsplash.com", "pexels.com",
-    "npmjs.com", "pypi.org", "crates.io", "docker.com", "hub.docker.com",
-    "stackoverflow.com", "news.ycombinator.com", "substack.com", "hashnode.dev",
-    "vercel.app", "netlify.app", "cloudflare.com", "amazonaws.com", "s3.amazonaws.com",
-    "google.com", "microsoft.com", "apple.com", "amazon.com", "openai.com",
-    "anthropic.com", "huggingface.co", "kaggle.com", "colab.research.google.com",
+    "user-images.githubusercontent.com", "github.io", "gitlab.com", "bitbucket.org",
+    "twitter.com", "x.com", "youtube.com", "youtu.be", "linkedin.com", "reddit.com",
+    "medium.com", "facebook.com", "instagram.com", "tiktok.com", "discord.gg",
+    "discord.com", "t.me", "telegram.me", "wikipedia.org", "en.wikipedia.org",
+    "arxiv.org", "doi.org", "zenodo.org", "nature.com", "forbes.com", "codepen.io",
+    "gumroad.com", "claude.com", "nist.gov", "docs.google.com", "drive.google.com",
+    "forms.gle", "bit.ly", "t.co", "tinyurl.com", "imgur.com", "giphy.com",
+    "unsplash.com", "pexels.com", "npmjs.com", "pypi.org", "crates.io",
+    "docker.com", "hub.docker.com", "stackoverflow.com", "news.ycombinator.com",
+    "substack.com", "hashnode.dev", "vercel.app", "netlify.app", "pages.dev",
+    "cloudflare.com", "amazonaws.com", "s3.amazonaws.com", "google.com",
+    "microsoft.com", "apple.com", "amazon.com", "openai.com", "anthropic.com",
+    "huggingface.co", "kaggle.com", "colab.research.google.com",
     "localhost", "127.0.0.1", "example.com", "xchips.org",
 }
+
+INDEXNOW_KEY = "9f4c2a8e7b1d6034c8a5e2f17b90d34a"
+
+CURATED_EDGE_AI_SEEDS = [
+    ("LM Studio", "lmstudio.ai", "https://lmstudio.ai/", "local_llm", "Curated Tier-A local LLM peer"),
+    ("Artificial Analysis", "artificialanalysis.ai", "https://artificialanalysis.ai/", "benchmark", "Curated Tier-A LLM speed benchmark peer"),
+    ("OpenRouter", "openrouter.ai", "https://openrouter.ai/", "llm_infra", "Curated Tier-A LLM leaderboard/routing peer"),
+    ("vLLM", "vllm.ai", "https://vllm.ai/", "inference", "Curated Tier-A inference engine peer"),
+    ("MLC LLM", "mlc.ai", "https://mlc.ai/", "edge_inference", "Curated Tier-A edge LLM compilation peer"),
+    ("GGML", "ggml.ai", "https://ggml.ai/", "edge_inference", "Curated Tier-A llama.cpp/ggml ecosystem peer"),
+    ("NVIDIA Jetson AI Lab", "jetson-ai-lab.com", "https://www.jetson-ai-lab.com/", "edge_hardware", "Curated Tier-A Jetson edge LLM peer"),
+    ("CNX Software", "cnx-software.com", "https://www.cnx-software.com/", "sbc_hardware", "Curated Tier-A ARM SBC & Rockchip news/benchmark peer"),
+    ("Jeff Geerling", "jeffgeerling.com", "https://www.jeffgeerling.com/", "sbc_hardware", "Curated Tier-A Raspberry Pi & SBC benchmark peer"),
+    ("Radxa", "radxa.com", "https://radxa.com/", "sbc_hardware", "Curated Tier-A RK3588/RK3576/CIX P1 hardware peer"),
+]
 
 DIRECTORY_HINTS = (
     "directory", "tools", "aitools", "futurepedia", "theresanaiforthat",
@@ -152,7 +170,7 @@ def _extract_root_domain(url: str) -> str:
 def _is_social_or_noise(domain: str) -> bool:
     if not domain:
         return True
-    if domain.endswith((".example", ".test", ".invalid", ".local", ".localhost")):
+    if domain.endswith((".example", ".test", ".invalid", ".local", ".localhost", ".gov", ".edu")):
         return True
     if domain in SOCIAL_AND_NOISE_DOMAINS:
         return True
@@ -659,6 +677,69 @@ def cmd_export_handoff(args):
     print("\n".join(lines).rstrip())
 
 
+def cmd_seed_edge_seeds(args):
+    conn = _connect(pathlib.Path(args.db))
+    inserted = 0
+    for name, dom, url, cat, why in CURATED_EDGE_AI_SEEDS:
+        cur = conn.execute(
+            """INSERT OR IGNORE INTO ai_tool_sites
+               (site_name, domain, url, category, source_domain, source_article_url, anchor_text, why_included)
+               VALUES (?, ?, ?, ?, 'curated_edge_ai', ?, ?, ?)""",
+            (name, dom, url, cat, url, name, why),
+        )
+        if cur.rowcount:
+            inserted += 1
+    conn.commit()
+    total = conn.execute("SELECT COUNT(*) FROM ai_tool_sites").fetchone()[0]
+    conn.close()
+    print(json.dumps({"inserted_edge_seeds": inserted, "total_ai_tool_sites": total}, ensure_ascii=False, indent=2))
+
+
+def cmd_indexnow(args):
+    import xml.etree.ElementTree as ET
+
+    sitemap = ROOT / "docs" / "sitemap.xml"
+    if not sitemap.is_file():
+        print(json.dumps({"error": f"Sitemap not found: {sitemap}"}))
+        sys.exit(1)
+    tree = ET.parse(sitemap)
+    urls = [
+        u[0].text
+        for u in tree.getroot().findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url")
+        if u[0].text and u[0].text.startswith("https://xchips.org/")
+    ][: max(1, args.limit)]
+
+    payload = {
+        "host": "xchips.org",
+        "key": INDEXNOW_KEY,
+        "keyLocation": f"https://xchips.org/{INDEXNOW_KEY}.txt",
+        "urlList": urls,
+    }
+    if args.dry_run:
+        print(json.dumps({"dry_run": True, "url_count": len(urls), "keyLocation": payload["keyLocation"], "sample": urls[:5]}, ensure_ascii=False, indent=2))
+        return
+
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.indexnow.org/indexnow",
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "application/json; charset=utf-8",
+            "User-Agent": "XChips-IndexNow/1.0 (+https://xchips.org/)",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            status = resp.status
+            resp_body = resp.read().decode("utf-8", "ignore")
+        print(json.dumps({"ok": True, "http_status": status, "submitted_urls": len(urls), "keyLocation": payload["keyLocation"], "response": resp_body[:300]}, ensure_ascii=False, indent=2))
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", "ignore")
+        print(json.dumps({"ok": False, "http_status": e.code, "submitted_urls": len(urls), "error": err_body[:400]}, ensure_ascii=False, indent=2))
+        sys.exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser(description="XChips Growth Coordinator 6-Table SQLite Ledger")
     ap.add_argument("--db", default=str(DEFAULT_DB), help="Path to SQLite DB (default: growth/xchips_growth.db)")
@@ -708,6 +789,11 @@ def main():
 
     sub.add_parser("check-prs")
     sub.add_parser("export-handoff")
+    sub.add_parser("seed-edge-seeds")
+
+    p_in = sub.add_parser("indexnow")
+    p_in.add_argument("--limit", type=int, default=500)
+    p_in.add_argument("--dry-run", action="store_true")
 
     args = ap.parse_args()
     {
@@ -722,6 +808,8 @@ def main():
         "mark-success": cmd_mark_success,
         "check-prs": cmd_check_prs,
         "export-handoff": cmd_export_handoff,
+        "seed-edge-seeds": cmd_seed_edge_seeds,
+        "indexnow": cmd_indexnow,
     }[args.cmd](args)
 
 

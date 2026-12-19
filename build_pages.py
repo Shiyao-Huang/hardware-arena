@@ -33,6 +33,7 @@ DOCS_DIR = ROOT / "docs"
 DATA_DIR = DOCS_DIR / "data"
 SITE_URL = "https://xchips.org"
 GITHUB_URL = "https://github.com/Shiyao-Huang/hardware-arena"
+INDEXNOW_KEY = "9f4c2a8e7b1d6034c8a5e2f17b90d34a"
 
 LOCALES = ("en", "zh", "ja", "ko")
 HREFLANG = {"en": "en", "zh": "zh-Hans", "ja": "ja", "ko": "ko"}
@@ -1985,6 +1986,7 @@ def build():
     shutil.copy2(ROOT / "web" / "arena.html", DOCS_DIR / "index.html")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (DOCS_DIR / "CNAME").write_text("xchips.org\n", encoding="utf-8")
+    (DOCS_DIR / f"{INDEXNOW_KEY}.txt").write_text(f"{INDEXNOW_KEY}\n", encoding="utf-8")
 
     lb_by_model = {m["id"]: arena.get_leaderboard(model_id=m["id"], sort_by="arena_elo") for m in models}
 

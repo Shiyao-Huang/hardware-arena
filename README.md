@@ -1,10 +1,21 @@
 # XChips (`xchips.org`)
 
-**Open Edge AI Chip Speed & Score Benchmark** — a zero-dependency, physics-calibrated leaderboard (**ChipSpeed**), pairwise blind latency test (**ChipScore**), and reproducible acceleration recipe registry for **82 Edge Chips × 15 Small LLMs**.
+<p align="center">
+  <a href="https://xchips.org/"><img src="docs/og-card.png" alt="XChips — Edge AI Chip Speed & Score Benchmark" width="760" /></a>
+</p>
+
+<p align="center">
+  <a href="https://xchips.org/"><img src="https://img.shields.io/badge/Live-xchips.org-059669?style=flat-square" alt="Live Site" /></a>
+  <a href="https://xchips.org/chips/"><img src="https://img.shields.io/badge/82%20SoCs%20%C3%97%2015%20LLMs-163%20Verified%20Runs-2563eb?style=flat-square" alt="Coverage" /></a>
+  <a href="https://xchips.org/models/qwen35_2b/"><img src="https://img.shields.io/badge/Roofline%20MAPE-2.00%25-111827?style=flat-square" alt="Roofline MAPE" /></a>
+  <a href="https://xchips.org/llms.txt"><img src="https://img.shields.io/badge/GEO-llms.txt-7c3aed?style=flat-square" alt="llms.txt" /></a>
+</p>
+
+**Open Edge AI Chip Speed & Score Benchmark** — a zero-dependency, physics-calibrated visual leaderboard (**ChipSpeed**), pairwise blind latency test (**ChipScore**), and reproducible acceleration recipe registry for **82 Edge Chips × 15 Small LLMs**.
 
 端侧 AI 芯片 × 小模型开源实测速度与跑分基准站（实测 Decode `tok/s` / 物理 Roofline 校准 / `Qwen3.5 GatedDeltaNet` NPU 真实支持矩阵 / 多仓库活链索引）。
 
-🌐 **Live Site**: https://xchips.org/
+🌐 **Live Site**: **[English](https://xchips.org/)** · **[简体中文](https://xchips.org/zh/)** · **[日本語](https://xchips.org/ja/)** · **[한국어](https://xchips.org/ko/)** · **[82 Chips](https://xchips.org/chips/)** · **[15 Models](https://xchips.org/models/)** · **[VS Comparisons](https://xchips.org/vs/)** · **[llms.txt](https://xchips.org/llms.txt)** · **[JSON API](https://xchips.org/data/arena_bundle.json)**
 
 ## Why XChips?
 
