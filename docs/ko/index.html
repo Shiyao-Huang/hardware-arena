@@ -901,6 +901,10 @@
           <option value="ttft_ms" data-i18n="sort_ttft">Sort: TTFT Latency</option>
           <option value="price_usd" data-i18n="sort_price">Sort: Lowest Price</option>
         </select>
+        <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;" title="Exclude MTP / Speculative Decoding runs for apples-to-apples Pure AR comparison">
+          <input type="checkbox" id="f-pure-ar" style="accent-color:#059669;cursor:pointer;" />
+          <span data-i18n="filter_pure_ar">Pure AR Only (No MTP/Spec)</span>
+        </label>
       </div>
     </div>
 
@@ -1263,6 +1267,7 @@ const I18N = {
     sort_eff: "Sort: Efficiency (tok/s/W)",
     sort_ttft: "Sort: TTFT Latency",
     sort_price: "Sort: Lowest Price",
+    filter_pure_ar: "Pure AR Only (No MTP/Spec)",
     th_rank: "Rank",
     th_chip: "Chip",
     th_model: "Model",
@@ -1396,6 +1401,7 @@ const I18N = {
     sort_eff: "排序：能效比 (tok/s/W)",
     sort_ttft: "排序：首字延迟 TTFT",
     sort_price: "排序：最低价格",
+    filter_pure_ar: "仅 Pure AR（排除 MTP/投机）",
     th_rank: "排名",
     th_chip: "芯片",
     th_model: "模型",
@@ -1529,6 +1535,7 @@ const I18N = {
     sort_eff: "並び替え: 電力効率 (tok/s/W)",
     sort_ttft: "並び替え: TTFT レイテンシ",
     sort_price: "並び替え: 価格が安い順",
+    filter_pure_ar: "Pure AR のみ (MTP/投機除外)",
     th_rank: "順位",
     th_chip: "チップ",
     th_model: "モデル",
@@ -1662,6 +1669,7 @@ const I18N = {
     sort_eff: "정렬: 전성비 (tok/s/W)",
     sort_ttft: "정렬: TTFT 지연시간",
     sort_price: "정렬: 최저가순",
+    filter_pure_ar: "Pure AR만 (MTP/투기 제외)",
     th_rank: "순위",
     th_chip: "칩",
     th_model: "모델",
@@ -2193,6 +2201,12 @@ function _sBuildEntry(b, chip, model, cellSubs) {
     tps_per_dollar: tpsPerDollar, tps_per_watt: tpsPerWatt, recipe_count: (cellSubs || []).length, best_recipe: bestRecipe,
   };
 }
+function _sIsSpeculative(sub) {
+  if (!sub) return false;
+  if (sub.bench_protocol && sub.bench_protocol.speculative) return true;
+  const hay = `${sub.engine || ""} ${sub.quant || ""} ${(sub.techniques || []).join(" ")}`;
+  return /\b(spec\d*|mtp\d*|speculative|draft)\b/i.test(hay);
+}
 function _sParetoKeys(entries) {
   const valid = entries.filter(e => !e.oom && e.decode_tps > 0 && (e.chip_count || 1) === 1 && (e.effective_price_usd || e.chip.price_usd) > 0)
     .sort((a,b) => ((a.effective_price_usd || a.chip.price_usd) - (b.effective_price_usd || b.chip.price_usd)) || (b.decode_tps - a.decode_tps));
@@ -2258,6 +2272,7 @@ async function staticDispatch(url, opts) {
     const vendor = (qs.get("vendor") || "").toLowerCase();
     const supplyStatus = (qs.get("supply_status") || "").toLowerCase();
     const verifiedOnly = _sParseBool(qs.get("verified_only"));
+    const pureArOnly = _sParseBool(qs.get("pure_ar_only"));
     const maxPrice = _sParseOptFloat("max_price");
     const maxTdp = _sParseOptFloat("max_tdp");
     const qLow = (qs.get("q") || "").trim().toLowerCase();
@@ -2267,11 +2282,19 @@ async function staticDispatch(url, opts) {
     if (modelId === "verified_all") {
       Object.entries(subIdx).forEach(([k, arr]) => {
         const [cid, mid] = k.split("__");
-        if (chipMap[cid] && modelMap[mid]) entries.push(_sBuildEntry(b, chipMap[cid], modelMap[mid], arr));
+        if (chipMap[cid] && modelMap[mid]) {
+          const eff = pureArOnly ? arr.filter(s => !_sIsSpeculative(s)) : arr;
+          if (pureArOnly && !eff.length) return;
+          entries.push(_sBuildEntry(b, chipMap[cid], modelMap[mid], eff));
+        }
       });
     } else {
       const m = modelMap[modelId] || b.models[0];
-      b.chips.forEach(c => entries.push(_sBuildEntry(b, c, m, subIdx[`${c.id}__${m.id}`] || [])));
+      b.chips.forEach(c => {
+        const arr = subIdx[`${c.id}__${m.id}`] || [];
+        const eff = pureArOnly ? arr.filter(s => !_sIsSpeculative(s)) : arr;
+        entries.push(_sBuildEntry(b, c, m, eff));
+      });
     }
     entries = entries.filter(e => {
       const c = e.chip;
@@ -2285,7 +2308,7 @@ async function staticDispatch(url, opts) {
       if (maxPrice !== null && (effP <= 0 || effP > maxPrice)) return false;
       if (maxTdp !== null && (c.tdp_w > maxTdp || (e.chip_count > 1 && e.power_w > maxTdp))) return false;
       if (qLow) {
-        const hay = `${c.id} ${c.name} ${c.vendor} ${e.model_name} ${e.best_recipe.engine} ${e.best_recipe.author || ""} ${(e.best_recipe.techniques||[]).join(" ")}`.toLowerCase();
+        const hay = `${c.id} ${c.name} ${c.vendor} ${e.model_name} ${e.best_recipe.engine} ${e.best_recipe.quant || ""} ${e.best_recipe.author || ""} ${(e.best_recipe.techniques||[]).join(" ")}`.toLowerCase();
         if (!hay.includes(qLow)) return false;
       }
       return true;
@@ -2890,7 +2913,7 @@ function bindEvents() {
       loadLeaderboard();
     });
   });
-  ["f-query", "f-vendor", "f-price", "f-sort"].forEach(id => {
+  ["f-query", "f-vendor", "f-price", "f-sort", "f-pure-ar"].forEach(id => {
     document.getElementById(id).addEventListener(id === "f-query" ? "input" : "change", loadLeaderboard);
   });
   document.getElementById("sc-x").addEventListener("change", renderScatter);
@@ -2903,6 +2926,7 @@ async function loadLeaderboard() {
     model_id: STATE.modelId,
     category: STATE.category,
     verified_only: STATE.verifiedOnly ? "1" : "0",
+    pure_ar_only: document.getElementById("f-pure-ar")?.checked ? "1" : "0",
     vendor: document.getElementById("f-vendor").value,
     max_price: document.getElementById("f-price").value,
     sort: document.getElementById("f-sort").value,
@@ -2943,8 +2967,10 @@ function renderLeaderboardTable() {
     const extLink = safeOfficial ? `<a class="ext-link" href="${esc(safeOfficial)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Official Spec">↗</a>` : "";
     const pareto = e.is_pareto ? `<span class="pill pill-pareto">Pareto</span>` : "";
     const multiBadge = chipCount > 1 ? `<span class="pill pill-sim" style="font-size:10px;padding:1px 6px;">${chipCount}× Cascade</span>` : "";
-    const hasSpec = /spec|mtp|draft/i.test(`${e.best_recipe.engine || ""} ${(e.best_recipe.techniques || []).join(" ")}`);
+    const hasSpec = _sIsSpeculative(e.best_recipe);
     const utilLabel = e.dram_bw_util_pct > 100 ? `${Math.round(e.dram_bw_util_pct)}% ${hasSpec ? "Spec" : "Cap"}` : `${Math.round(e.dram_bw_util_pct)}% BW`;
+    const quantPill = e.best_recipe.quant ? `<span class="mono" style="display:inline-block;margin-top:2px;font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--border);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;" title="Quantization: ${esc(e.best_recipe.quant)}">${esc(trunc(e.best_recipe.quant, 22))}</span>` : "";
+    const decodeModePill = hasSpec ? ` <span class="pill" style="font-size:9.5px;padding:1px 5px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;" title="Uses Speculative Decoding / MTP">MTP/Spec</span>` : (e.verification_tier !== "sim_baseline" ? ` <span class="mono" style="font-size:9.5px;color:#059669;" title="Pure Autoregressive (no speculative decoding)">Pure AR</span>` : "");
 
     const vMono = c.vendor.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase();
     return `
@@ -2979,9 +3005,10 @@ function renderLeaderboardTable() {
           <div>${tierBadge(e.verification_tier)}</div>
           <div style="margin-top:3px;">${e.cpu_fallback ? `<span class="pill pill-oom" style="font-size:10px;padding:1px 6px;">CPU Fallback</span>` : `<span class="mono" style="font-size:10.5px;color:var(--muted);" title="Open-Driver &amp; Compiler Score">${esc(e.open_driver_label || "")} ${e.open_driver_score ?? ""}</span>`}</div>
         </td>
-        <td style="max-width:200px;">
-          <div style="font-weight:600;font-size:12.5px;">${esc(c.vendor)}</div>
+        <td style="max-width:210px;">
+          <div style="font-weight:600;font-size:12.5px;">${esc(c.vendor)}${decodeModePill}</div>
           <div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(e.best_recipe.engine)}">${esc(trunc(e.best_recipe.engine, 26))}</div>
+          ${quantPill}
         </td>
       </tr>
     `;

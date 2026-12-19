@@ -874,6 +874,25 @@ class TestHardwareArena(unittest.TestCase):
             self.assertNotIn(f"id #{t1['id']})", md)
             self.assertNotIn(f"id #{t2['id']})", md)
 
+    def test_pure_ar_only_excludes_speculative_and_mtp_runs(self):
+        lb_all = arena.get_leaderboard(model_id="qwen35_2b", verified_only=True, pure_ar_only=False)
+        lb_ar = arena.get_leaderboard(model_id="qwen35_2b", verified_only=True, pure_ar_only=True)
+        by_all = {e["chip_id"]: e for e in lb_all["entries"]}
+        by_ar = {e["chip_id"]: e for e in lb_ar["entries"]}
+        self.assertAlmostEqual(by_all["apple_m6"]["decode_tps"], 85.59, places=2)
+        self.assertAlmostEqual(by_ar["apple_m6"]["decode_tps"], 63.89, places=2)
+        self.assertAlmostEqual(by_all["ax8860"]["decode_tps"], 128.5, places=2)
+        self.assertAlmostEqual(by_ar["ax8860"]["decode_tps"], 76.2, places=2)
+        self.assertAlmostEqual(by_ar["rk1828"]["decode_tps"], 109.53, places=2)
+
+        lb35_all = arena.get_leaderboard(model_id="qwen35_35b_a3b", verified_only=True, pure_ar_only=False)
+        lb35_ar = arena.get_leaderboard(model_id="qwen35_35b_a3b", verified_only=True, pure_ar_only=True)
+        by35_all = {e["chip_id"]: e for e in lb35_all["entries"]}
+        by35_ar = {e["chip_id"]: e for e in lb35_ar["entries"]}
+        self.assertAlmostEqual(by35_all["jetson_agx_thor_t5000"]["decode_tps"], 81.7, places=2)
+        self.assertAlmostEqual(by35_ar["jetson_agx_thor_t5000"]["decode_tps"], 53.1, places=2)
+        self.assertAlmostEqual(by35_ar["ax8860"]["decode_tps"], 78.1, places=2)
+
 
 if __name__ == "__main__":
     unittest.main()

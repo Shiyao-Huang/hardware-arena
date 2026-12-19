@@ -16,6 +16,7 @@ import math
 import os
 import pathlib
 import random
+import re
 import tempfile
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
@@ -660,11 +661,27 @@ def _compute_pareto_ids(entries: List[Dict[str, Any]]) -> List[str]:
     return list(dict.fromkeys(k.split("::", 1)[0] for k in _compute_pareto_keys(entries)))
 
 
+_SPEC_RE = re.compile(r"\b(spec\d*|mtp\d*|speculative|draft)\b", re.IGNORECASE)
+
+
+def _is_speculative_sub(sub: Dict[str, Any]) -> bool:
+    bp = sub.get("bench_protocol") or {}
+    if isinstance(bp, dict) and bp.get("speculative"):
+        return True
+    hay = " ".join([
+        str(sub.get("engine") or ""),
+        str(sub.get("quant") or ""),
+        " ".join(str(x) for x in (sub.get("techniques") or [])),
+    ])
+    return bool(_SPEC_RE.search(hay))
+
+
 def get_leaderboard(
     model_id: str = "qwen25_15b",
     category: str = "overall",
     vendor: str = "",
     verified_only: bool = False,
+    pure_ar_only: bool = False,
     supply_status: str = "",
     max_price: Optional[float] = None,
     max_tdp: Optional[float] = None,
@@ -683,12 +700,16 @@ def get_leaderboard(
         # Show every verified/submitted (chip, model) cell across the entire arena
         for (cid, mid), cell_subs in sub_idx.items():
             if cid in chip_map and mid in model_map:
-                entries.append(_build_entry(chip_map[cid], model_map[mid], cell_subs, vdata))
+                eff_subs = [s for s in cell_subs if not _is_speculative_sub(s)] if pure_ar_only else cell_subs
+                if pure_ar_only and not eff_subs:
+                    continue
+                entries.append(_build_entry(chip_map[cid], model_map[mid], eff_subs, vdata))
     else:
         target_model = model_map.get(model_id, models[0])
         for chip in chips:
             cell_subs = sub_idx.get((chip["id"], target_model["id"]), [])
-            entries.append(_build_entry(chip, target_model, cell_subs, vdata))
+            eff_subs = [s for s in cell_subs if not _is_speculative_sub(s)] if pure_ar_only else cell_subs
+            entries.append(_build_entry(chip, target_model, eff_subs, vdata))
 
     # Filters
     q_low = (query or "").strip().lower()
@@ -719,6 +740,7 @@ def get_leaderboard(
                 c["vendor"],
                 e["model_name"],
                 e["best_recipe"].get("engine", ""),
+                e["best_recipe"].get("quant", ""),
                 e["best_recipe"].get("author", ""),
                 " ".join(e["best_recipe"].get("techniques", [])),
             ]).lower()

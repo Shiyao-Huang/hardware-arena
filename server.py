@@ -99,6 +99,7 @@ class ArenaHandler(BaseHTTPRequestHandler):
                 category=(qs.get("category") or ["overall"])[0],
                 vendor=(qs.get("vendor") or [""])[0],
                 verified_only=(qs.get("verified_only") or ["0"])[0].lower() in ("1", "true", "yes"),
+                pure_ar_only=(qs.get("pure_ar_only") or ["0"])[0].lower() in ("1", "true", "yes"),
                 supply_status=(qs.get("supply_status") or [""])[0],
                 max_price=max_price,
                 max_tdp=max_tdp,
