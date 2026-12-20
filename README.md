@@ -83,4 +83,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the JSON schema, reproducibility requ
 
 ## License
 
-All Rights Reserved. This repository is **not** licensed under MIT. Please contact the repository maintainers for licensing and commercial usage permissions.
+Licensed under the [MIT License](LICENSE). Copyright (c) 2026 Shiyao Huang & XChips Contributors.
