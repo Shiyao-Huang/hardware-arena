@@ -893,6 +893,60 @@ class TestHardwareArena(unittest.TestCase):
         self.assertAlmostEqual(by35_ar["jetson_agx_thor_t5000"]["decode_tps"], 53.1, places=2)
         self.assertAlmostEqual(by35_ar["ax8860"]["decode_tps"], 78.1, places=2)
 
+    def test_analytics_and_star_cta_across_all_pages(self):
+        import build_pages
+
+        ga_id = build_pages.GA_MEASUREMENT_ID
+        self.assertTrue(ga_id.startswith("G-"))
+        gh_url = build_pages.GITHUB_URL
+
+        web_html = (ROOT / "web" / "arena.html").read_text(encoding="utf-8")
+        for needle in (
+            ga_id,
+            f"https://www.googletagmanager.com/gtag/js?id={ga_id}",
+            'location.hostname',
+            '127.0.0.1',
+            gh_url,
+            "Star on GitHub",
+            "Submit Board",
+            "在 GitHub 点星",
+            "提交开发板",
+            "GitHub でスター",
+            "ボード投稿",
+            "GitHub 스타",
+            "보드 제출",
+            'id="f-pure-ar"',
+            'id="home-bento"',
+        ):
+            self.assertIn(needle, web_html, f"Missing {needle!r} in web/arena.html")
+
+        docs_dir = ROOT / "docs"
+        html_files = sorted(
+            p for p in docs_dir.rglob("*.html")
+            if not p.name.startswith("google")
+        )
+        self.assertGreaterEqual(len(html_files), 460)
+        for p in html_files:
+            txt = p.read_text(encoding="utf-8")
+            self.assertIn(ga_id, txt, f"Missing GA4 ID {ga_id} in {p}")
+            self.assertIn(gh_url, txt, f"Missing GitHub CTA URL in {p}")
+            self.assertIn("btn-star", txt, f"Missing Star CTA button in {p}")
+            rel = p.relative_to(docs_dir).as_posix()
+            # Localized static pages (excluding JS-localized app entries zh/ja/ko index.html)
+            if rel not in {"zh/index.html", "ja/index.html", "ko/index.html"}:
+                if rel.startswith("zh/"):
+                    self.assertIn("在 GitHub 点星", txt, f"Missing ZH Star CTA in {p}")
+                    self.assertIn("提交开发板", txt, f"Missing ZH Submit CTA in {p}")
+                elif rel.startswith("ja/"):
+                    self.assertIn("GitHub でスター", txt, f"Missing JA Star CTA in {p}")
+                    self.assertIn("ボード投稿", txt, f"Missing JA Submit CTA in {p}")
+                elif rel.startswith("ko/"):
+                    self.assertIn("GitHub 스타", txt, f"Missing KO Star CTA in {p}")
+                    self.assertIn("보드 제출", txt, f"Missing KO Submit CTA in {p}")
+                else:
+                    self.assertIn("Star on GitHub", txt, f"Missing EN Star CTA in {p}")
+                    self.assertIn("Submit Board", txt, f"Missing EN Submit CTA in {p}")
+
 
 if __name__ == "__main__":
     unittest.main()

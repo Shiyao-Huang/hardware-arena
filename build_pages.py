@@ -34,6 +34,22 @@ DATA_DIR = DOCS_DIR / "data"
 SITE_URL = "https://xchips.org"
 GITHUB_URL = "https://github.com/Shiyao-Huang/hardware-arena"
 INDEXNOW_KEY = "9f4c2a8e7b1d6034c8a5e2f17b90d34a"
+GA_MEASUREMENT_ID = "G-DKB8BS6NH9"
+GA_SNIPPET = f"""<!-- Google tag (gtag.js) -->
+<script>
+  (function () {{
+    var h = location.hostname;
+    if (!h || h === "localhost" || h === "127.0.0.1" || location.protocol === "file:") return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {{ dataLayer.push(arguments); }};
+    gtag("js", new Date());
+    gtag("config", "{GA_MEASUREMENT_ID}", {{ send_page_view: true }});
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}";
+    document.head.appendChild(s);
+  }})();
+</script>"""
 
 LOCALES = ("en", "zh", "ja", "ko")
 HREFLANG = {"en": "en", "zh": "zh-Hans", "ja": "ja", "ko": "ko"}
@@ -174,6 +190,8 @@ UI = {
         "footer_tag": "Open Edge AI Chip Speed & Score Benchmark · Calibrated Roofline (2.00% MAPE)",
         "footer_lb": "Interactive Leaderboard",
         "footer_pr": "Submit via PR",
+        "cta_star_github": "Star on GitHub",
+        "cta_submit_board": "Submit Board",
         "home_title": "XChips — Edge AI Chip Speed & Score Benchmark (82 SoCs × 15 LLMs)",
         "home_desc": "Open, physics-calibrated edge AI chip benchmark (2.00% MAPE Roofline). Compare real decode tok/s, TTFT, tok/s/$, tok/s/W, and Qwen3.5 GatedDeltaNet / Gemma 4 E2B / 35B MoE NPU vs CPU support across 82 edge SoCs.",
         "home_kw": "edge AI chip benchmark, NPU LLM tok/s, Qwen3.5 GatedDeltaNet NPU, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, CIX P1, Jetson, Apple M6, XChips",
@@ -275,6 +293,8 @@ UI = {
         "footer_tag": "开源端侧 AI 芯片推理速度与综合榜 · Roofline 物理校准 (2.00% MAPE)",
         "footer_lb": "交互式速度榜",
         "footer_pr": "通过 PR 提交实测",
+        "cta_star_github": "在 GitHub 点星",
+        "cta_submit_board": "提交开发板",
         "home_title": "XChips — 端侧 AI 芯片推理速度与综合榜（82 款芯片 × 15 款大模型）",
         "home_desc": "开源、物理校准的端侧 AI 芯片推理速度榜（2.00% MAPE Roofline）。横向对比 82 款端侧 SoC/NPU 与桌面统一内存芯片在 Qwen3.5 GatedDeltaNet、Gemma 4 E2B、35B MoE 上的真实 tok/s、性价比、能效比与 NPU 兼容性。",
         "home_kw": "端侧AI芯片榜, NPU大模型速度, Qwen3.5 NPU支持, Gemma 4 E2B实测, RK3588, RK3576, RK1828, AX8860, CIX P1, Jetson, 苹果M6, Roofline, XChips",
@@ -376,6 +396,8 @@ UI = {
         "footer_tag": "オープン エッジAIチップ推論速度ベンチマーク · Roofline 物理校正 (2.00% MAPE)",
         "footer_lb": "インタラクティブ順位表",
         "footer_pr": "PR で実測投稿",
+        "cta_star_github": "GitHub でスター",
+        "cta_submit_board": "ボード投稿",
         "home_title": "XChips — エッジAIチップ推論速度ベンチマーク（82 SoC × 15 LLM）",
         "home_desc": "物理校正済み（2.00% MAPE）オープン・エッジAIベンチマーク。82種のエッジSoC/NPUにおける Qwen3.5 GatedDeltaNet・Gemma 4 E2B・35B MoE の実測 tok/s、コスパ、NPU対応状況を比較。",
         "home_kw": "エッジAIベンチマーク, NPU LLM速度, Qwen3.5 NPU対応, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, Raspberry Pi 5, Jetson, Apple M6, XChips",
@@ -477,6 +499,8 @@ UI = {
         "footer_tag": "오픈 엣지 AI 칩 추론 속도 벤치마크 · Roofline 물리 보정 (2.00% MAPE)",
         "footer_lb": "인터랙티브 리더보드",
         "footer_pr": "PR로 실측 제출",
+        "cta_star_github": "GitHub 스타",
+        "cta_submit_board": "보드 제출",
         "home_title": "XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)",
         "home_desc": "물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 82개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다.",
         "home_kw": "엣지AI 벤치마크, NPU LLM 속도, Qwen3.5 NPU 지원, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, 라즈베리파이5, Jetson, Apple M6, XChips",
@@ -602,6 +626,9 @@ a:hover{text-decoration:underline}
 .btn:hover{background:var(--subtle);text-decoration:none}
 .btn-dark{background:#111827;color:#fff;border-color:#111827}
 .btn-dark:hover{background:#1f2937;color:#fff}
+.btn-star{background:var(--amber-bg);color:var(--ink);border-color:var(--amber-bd)}
+.btn-star:hover{background:var(--amber-bg);border-color:var(--amber)}
+.star-glyph{color:var(--amber);line-height:1}
 .wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
 .crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
 h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
@@ -759,6 +786,7 @@ def _render_shell(lang: str, title: str, description: str, rel_path: str, active
 <meta name="twitter:description" content="{_esc(description)}" />
 <meta name="twitter:image" content="{SITE_URL}/og-card.png" />
 {jsonld_html}
+{GA_SNIPPET}
 <style>{PAGE_CSS}</style>
 </head>
 <body>
@@ -768,7 +796,8 @@ def _render_shell(lang: str, title: str, description: str, rel_path: str, active
     <nav class="nav">
       {nav_html}
       <div class="lang-sw" aria-label="Language">{lang_sw}</div>
-      <a class="btn btn-dark" href="{_esc(GITHUB_URL)}" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn btn-star" href="{_esc(GITHUB_URL)}" target="_blank" rel="noopener"><span class="star-glyph" aria-hidden="true">★</span> {_esc(u["cta_star_github"])}</a>
+      <a class="btn btn-dark" href="{_esc(GITHUB_URL)}" target="_blank" rel="noopener">{_esc(u["cta_submit_board"])}</a>
     </nav>
   </div>
 </header>

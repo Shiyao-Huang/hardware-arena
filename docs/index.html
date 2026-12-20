@@ -44,6 +44,21 @@
   ]
 }
 </script>
+<!-- Google tag (gtag.js) -->
+<script>
+  (function () {
+    var h = location.hostname;
+    if (!h || h === "localhost" || h === "127.0.0.1" || location.protocol === "file:") return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", "G-DKB8BS6NH9", { send_page_view: true });
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-DKB8BS6NH9";
+    document.head.appendChild(s);
+  })();
+</script>
 <style>
   /* ===== XCHIPS DESIGN TOKENS ===== */
   :root, [data-theme="light"] {
@@ -273,6 +288,11 @@
   }
   .btn-primary:hover { opacity: 0.88; background: var(--accent); color: var(--accent-fg); }
   .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+  .btn-star {
+    background: var(--amber-bg); border-color: var(--amber-bd); color: var(--ink);
+  }
+  .btn-star:hover { background: var(--amber-bg); border-color: var(--amber); }
+  .star-glyph { color: var(--amber); font-size: 13px; line-height: 1; }
 
   .input, .select {
     padding: 7px 11px; border-radius: 9px; border: 1px solid var(--border);
@@ -757,7 +777,7 @@
     </div>
     <div class="sb-footer-row">
       <button class="btn btn-sm" style="flex:1;" onclick="toggleTheme()" id="theme-btn">Dark</button>
-      <a class="btn btn-sm" style="flex:1;" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn btn-sm btn-star" style="flex:1;" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener"><span class="star-glyph" aria-hidden="true">★</span><span data-i18n="cta_star_short">Star</span></a>
     </div>
     <div class="sb-footer-meta" style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);">
       <a id="nav-dir-chips" href="chips/" style="color:inherit;text-decoration:none;" data-i18n="dir_chips">Chips</a>
@@ -802,6 +822,8 @@
             <button type="button" class="lang-btn" data-lang="ja" onclick="setLang('ja')">日本語</button>
             <button type="button" class="lang-btn" data-lang="ko" onclick="setLang('ko')">한국어</button>
           </div>
+          <a class="btn btn-star" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener"><span class="star-glyph" aria-hidden="true">★</span><span data-i18n="cta_star_github">Star on GitHub</span></a>
+          <a class="btn btn-primary" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener" data-i18n="cta_submit_board">Submit Board</a>
           <button class="btn" onclick="switchView('battle')" data-i18n="btn_side_by_side">Side-by-Side Blind Test →</button>
         </div>
       </div>
@@ -1235,6 +1257,9 @@ const I18N = {
     sb_models: "Models",
     sb_all_verified: "All Verified",
     btn_submit: "Submit Benchmark",
+    cta_star_github: "Star on GitHub",
+    cta_star_short: "Star",
+    cta_submit_board: "Submit Board",
     theme_dark: "Dark",
     theme_light: "Light",
     dir_chips: "Chips",
@@ -1369,6 +1394,9 @@ const I18N = {
     sb_models: "模型列表",
     sb_all_verified: "全部实测",
     btn_submit: "提交实测数据",
+    cta_star_github: "在 GitHub 点星",
+    cta_star_short: "点星",
+    cta_submit_board: "提交开发板",
     theme_dark: "深色",
     theme_light: "浅色",
     dir_chips: "芯片库",
@@ -1503,6 +1531,9 @@ const I18N = {
     sb_models: "モデル一覧",
     sb_all_verified: "実測のみ全体",
     btn_submit: "実測を投稿",
+    cta_star_github: "GitHub でスター",
+    cta_star_short: "スター",
+    cta_submit_board: "ボード投稿",
     theme_dark: "ダーク",
     theme_light: "ライト",
     dir_chips: "チップ一覧",
@@ -1637,6 +1668,9 @@ const I18N = {
     sb_models: "모델 목록",
     sb_all_verified: "전체 실측",
     btn_submit: "벤치마크 제출",
+    cta_star_github: "GitHub 스타",
+    cta_star_short: "스타",
+    cta_submit_board: "보드 제출",
     theme_dark: "다크",
     theme_light: "라이트",
     dir_chips: "칩 디렉토리",
@@ -3481,6 +3515,7 @@ async function openCellDrawer(chipId, modelId) {
         <button type="button" class="btn btn-sm" data-cmd="${esc(mdBadge)}" onclick="copyCmd(this)" title="Copy Markdown benchmark badge for GitHub / ModelScope README">${esc(t("btn_copy_badge"))}</button>
         <a class="btn btn-sm" href="${esc(_langDirPrefix())}chips/${esc(c.id)}/" target="_blank" rel="noopener">${esc(t("btn_chip_page"))}</a>
         <button class="btn btn-sm" data-chip="${esc(c.id)}" data-model="${esc(m.id)}" onclick="closeDrawer();launchPinnedBattle(this.dataset.chip,'',this.dataset.model)">${esc(t("nav_battle"))}</button>
+        <a class="btn btn-sm btn-star" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener"><span class="star-glyph" aria-hidden="true">★</span>${esc(t("cta_star_short"))}</a>
         <button class="btn btn-sm btn-primary" data-chip="${esc(c.id)}" data-model="${esc(m.id)}" onclick="openSubmitModal(this.dataset.chip,this.dataset.model)">${esc(t("btn_submit_recipe"))}</button>
       </div>
     </div>

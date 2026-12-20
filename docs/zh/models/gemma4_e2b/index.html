@@ -25,6 +25,21 @@
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/zh/"}, {"@type": "ListItem", "position": 2, "name": "模型榜 (15)", "item": "https://xchips.org/zh/models/"}, {"@type": "ListItem", "position": 3, "name": "Gemma 4 E2B (Q4_b64, Multimodal PLE)", "item": "https://xchips.org/zh/models/gemma4_e2b/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "Gemma 4 E2B (Q4_b64, Multimodal PLE) — 82 款端侧芯片推理速度榜", "description": "Gemma 4 E2B (Q4_b64, Multimodal PLE) · 12 款芯片有实测 · 3497 MB RSS · 19 款芯片 OOM · XChips.", "url": "https://xchips.org/zh/models/gemma4_e2b/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<!-- Google tag (gtag.js) -->
+<script>
+  (function () {
+    var h = location.hostname;
+    if (!h || h === "localhost" || h === "127.0.0.1" || location.protocol === "file:") return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", "G-DKB8BS6NH9", { send_page_view: true });
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-DKB8BS6NH9";
+    document.head.appendChild(s);
+  })();
+</script>
 <style>
 :root {
   --bg:#ffffff; --surface:#ffffff; --subtle:#f8fafc; --border:#e5e7eb; --border-strong:#cbd5e1;
@@ -56,6 +71,9 @@ a:hover{text-decoration:underline}
 .btn:hover{background:var(--subtle);text-decoration:none}
 .btn-dark{background:#111827;color:#fff;border-color:#111827}
 .btn-dark:hover{background:#1f2937;color:#fff}
+.btn-star{background:var(--amber-bg);color:var(--ink);border-color:var(--amber-bd)}
+.btn-star:hover{background:var(--amber-bg);border-color:var(--amber)}
+.star-glyph{color:var(--amber);line-height:1}
 .wrap{max-width:1160px;margin:0 auto;padding:28px 20px 64px}
 .crumb{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
 h1{font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}
@@ -102,7 +120,8 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
     <nav class="nav">
       <a href="/zh/" class="">在线榜单</a><a href="/zh/chips/" class="">芯片库 (82)</a><a href="/zh/models/" class="active">模型榜 (15)</a><a href="/zh/vs/" class="">芯片对比</a><a href="/zh/llms.txt" class="">llms.txt</a>
       <div class="lang-sw" aria-label="Language"><a href="/models/gemma4_e2b/" class="" hreflang="en">EN</a><a href="/zh/models/gemma4_e2b/" class="cur" hreflang="zh-Hans">中文</a><a href="/ja/models/gemma4_e2b/" class="" hreflang="ja">日本語</a><a href="/ko/models/gemma4_e2b/" class="" hreflang="ko">한국어</a></div>
-      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn btn-star" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener"><span class="star-glyph" aria-hidden="true">★</span> 在 GitHub 点星</a>
+      <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">提交开发板</a>
     </nav>
   </div>
 </header>
