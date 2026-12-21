@@ -1899,12 +1899,20 @@ function priceBasisShort(basis) {
   const lang = (typeof STATE !== "undefined" && STATE.lang && map[STATE.lang]) ? STATE.lang : "en";
   return map[lang][basis] || "";
 }
-function priceBasisBadge(p, basis, note) {
+function priceBasisBadge(p, basis, note, status, srcUrl, srcLabel) {
   if (!p || Number(p) <= 0) return "—";
   const lbl = priceBasisShort(basis);
-  if (!lbl) return `$${p}`;
   const titleAttr = note ? ` title="${esc(note)}"` : "";
-  return `$${p} <span class="mono" style="font-size:10px;opacity:.78;"${titleAttr}>[${esc(lbl)}]</span>`;
+  let out = `$${p}`;
+  if (lbl) out += ` <span class="mono" style="font-size:10px;opacity:.78;"${titleAttr}>[${esc(lbl)}]</span>`;
+  if (status === "vendor_bom_est" || status === "channel_est") {
+    out += ` <span class="mono" style="font-size:9.5px;color:#b45309;" title="${esc(note || 'Estimate — pending vendor quote confirmation')}">[Est]</span>`;
+  }
+  const safeSrc = safeHttpsUrl(srcUrl);
+  if (safeSrc) {
+    out += ` <a href="${esc(safeSrc)}" target="_blank" rel="noopener nofollow" onclick="event.stopPropagation();" title="${esc(srcLabel || 'Price reference')}" style="font-size:10px;color:var(--blue);text-decoration:none;">ref↗</a>`;
+  }
+  return out;
 }
 function supplyLabel(st) { return ({ MP: "MP", ES_Sample: "ES Sample", Roadmap: "Roadmap" })[st] || st || "—"; }
 function shortModelName(name) {
@@ -3030,7 +3038,7 @@ function renderLeaderboardTable() {
             <div class="vendor-avatar">${esc(vMono)}</div>
             <div>
               <div class="chip-title">${esc(c.name)} ${multiBadge} ${extLink} ${pareto}</div>
-              <div class="chip-sub">${priceBasisBadge(effPrice, c.price_basis, c.price_note)}${chipCount > 1 ? ` (${chipCount}×)` : ""} · ${chipCount > 1 ? e.power_w : c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s · ${supplyLabel(c.supply_status)}</div>
+              <div class="chip-sub">${priceBasisBadge(effPrice, c.price_basis, c.price_note, c.price_status, c.price_source_url, c.price_source_label)}${chipCount > 1 ? ` (${chipCount}×)` : ""} · ${chipCount > 1 ? e.power_w : c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s · ${supplyLabel(c.supply_status)}</div>
             </div>
           </div>
         </td>
@@ -3285,7 +3293,7 @@ function renderScatter() {
     const p = pts[Number(el.dataset.idx)];
     el.addEventListener("mouseenter", ev => {
       const mTag = (p.chip_count || 1) > 1 ? ` (${p.chip_count}× Cascade)` : "";
-      tip.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">${esc(p.chip.name)}${esc(mTag)}</div><div style="color:#9ca3af;margin-bottom:4px;">Elo ${p.arena_elo} ±${p.elo_ci} · ${esc(p.tier_label)}</div><div>Decode: <b>${p.decode_tps} tok/s</b> · ${priceBasisBadge(p.effective_price_usd || p.chip.price_usd, p.chip.price_basis, p.chip.price_note)} · ${(p.chip_count || 1) > 1 ? p.power_w : p.chip.tdp_w}W</div>`;
+      tip.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">${esc(p.chip.name)}${esc(mTag)}</div><div style="color:#9ca3af;margin-bottom:4px;">Elo ${p.arena_elo} ±${p.elo_ci} · ${esc(p.tier_label)}</div><div>Decode: <b>${p.decode_tps} tok/s</b> · ${priceBasisBadge(p.effective_price_usd || p.chip.price_usd, p.chip.price_basis, p.chip.price_note, p.chip.price_status, "", "")} · ${(p.chip_count || 1) > 1 ? p.power_w : p.chip.tdp_w}W</div>`;
       tip.style.display = "block"; tip.style.left = Math.min(window.innerWidth - 290, ev.clientX + 14) + "px"; tip.style.top = Math.max(12, ev.clientY - 12) + "px";
     });
     el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
@@ -3414,7 +3422,7 @@ async function openCellDrawer(chipId, modelId) {
     : "";
   const modelLinkPills = renderLinkPills(normalizeLinks(m.links));
   const safeOfficial = safeHttpsUrl(c.official_url);
-  document.getElementById("drawer-sub").innerHTML = `${esc(c.vendor)} · ${priceBasisBadge(c.price_usd, c.price_basis, c.price_note)} · ${c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s${esc(paramMeta)} ${safeOfficial ? `· <a style="color:var(--blue);text-decoration:none;" href="${esc(safeOfficial)}" target="_blank" rel="noopener">Official Spec ↗</a>` : ""}${modelLinkPills}`;
+  document.getElementById("drawer-sub").innerHTML = `${esc(c.vendor)} · ${priceBasisBadge(c.price_usd, c.price_basis, c.price_note, c.price_status, c.price_source_url, c.price_source_label)} · ${c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s${esc(paramMeta)} ${safeOfficial ? `· <a style="color:var(--blue);text-decoration:none;" href="${esc(safeOfficial)}" target="_blank" rel="noopener">Official Spec ↗</a>` : ""}${modelLinkPills}`;
 
   const bestChipCount = data.recipes.length ? (data.recipes[0].chip_count || 1) : 1;
   const ceilTps = Number((Math.max(simB.sim_ar_upper_tps || 0, simB.sim_accel_upper_tps || 0) * (bestChipCount || 1)).toFixed(2));

@@ -951,14 +951,22 @@ class TestHardwareArena(unittest.TestCase):
     def test_price_basis_and_dec2026_additions(self):
         chips, models, _ = arena.load_arena_db()
         valid_basis = {"soc_bare", "module_som", "devkit_sbc", "full_system", "undisclosed"}
+        valid_status = {"official_verified", "channel_est", "vendor_bom_est", "unverified_removed", "undisclosed"}
         for c in chips:
             basis = c.get("price_basis")
+            status = c.get("price_status")
             self.assertIn(basis, valid_basis, f"Invalid price_basis on {c['id']}: {basis}")
+            self.assertIn(status, valid_status, f"Invalid price_status on {c['id']}: {status}")
             has_price = c.get("price_usd") is not None and float(c["price_usd"]) > 0
             if has_price:
                 self.assertNotEqual(basis, "undisclosed", f"Priced chip {c['id']} cannot be undisclosed")
+                self.assertTrue(str(c.get("price_source_url") or "").startswith("https://"), f"Priced chip {c['id']} missing https price_source_url")
+                self.assertTrue(c.get("price_checked_at"), f"Priced chip {c['id']} missing price_checked_at")
             else:
                 self.assertEqual(basis, "undisclosed", f"Unpriced chip {c['id']} must be undisclosed")
+                self.assertIn(status, {"undisclosed", "unverified_removed"})
+            if c.get("source") == "nda_vendor_briefing":
+                self.assertFalse(has_price, f"NDA chip {c['id']} must not expose unverified public price_usd")
 
         chip_map = {c["id"]: c for c in chips}
         self.assertIn("minisforum_t5_max_388", chip_map)

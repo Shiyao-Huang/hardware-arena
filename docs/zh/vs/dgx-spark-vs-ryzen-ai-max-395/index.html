@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+ 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips</title>
-<meta name="description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1499 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：NVIDIA DGX Spark (GB10, 128GB) 胜出 1 项 · AMD Ryzen AI Max+ 395 (Strix Halo) 胜出 17 项 · 持平/均 OOM 0 项。" />
+<meta name="description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1959 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：NVIDIA DGX Spark (GB10, 128GB) 胜出 1 项 · AMD Ryzen AI Max+ 395 (Strix Halo) 胜出 17 项 · 持平/均 OOM 0 项。" />
 <meta name="keywords" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo), LLM benchmark, tok/s, XChips" />
 <link rel="canonical" href="https://xchips.org/zh/vs/dgx-spark-vs-ryzen-ai-max-395/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/vs/dgx-spark-vs-ryzen-ai-max-395/" />
@@ -17,14 +17,14 @@
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/zh/vs/dgx-spark-vs-ryzen-ai-max-395/" />
 <meta property="og:title" content="NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+ 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips" />
-<meta property="og:description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1499 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：NVIDIA DGX Spark (GB10, 128GB) 胜出 1 项 · AMD Ryzen AI Max+ 395 (Strix Halo) 胜出 17 项 · 持平/均 OOM 0 项。" />
+<meta property="og:description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1959 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：NVIDIA DGX Spark (GB10, 128GB) 胜出 1 项 · AMD Ryzen AI Max+ 395 (Strix Halo) 胜出 17 项 · 持平/均 OOM 0 项。" />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+ 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips" />
-<meta name="twitter:description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1499 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：NVIDIA DGX Spark (GB10, 128GB) 胜出 1 项 · AMD Ryzen AI Max+ 395 (Strix Halo) 胜出 17 项 · 持平/均 OOM 0 项。" />
+<meta name="twitter:description" content="NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1959 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：NVIDIA DGX Spark (GB10, 128GB) 胜出 1 项 · AMD Ryzen AI Max+ 395 (Strix Halo) 胜出 17 项 · 持平/均 OOM 0 项。" />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/zh/"}, {"@type": "ListItem", "position": 2, "name": "芯片对比", "item": "https://xchips.org/zh/vs/"}, {"@type": "ListItem", "position": 3, "name": "NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+", "item": "https://xchips.org/zh/vs/dgx-spark-vs-ryzen-ai-max-395/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) — 端侧大模型速度对比", "description": "NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1499 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：NVIDIA DGX Spark (GB10, 128GB) 胜出 1 项 · AMD Ryzen AI Max+ 395 (Strix Halo) 胜出 17 项 · 持平/均 OOM 0 项。", "url": "https://xchips.org/zh/vs/dgx-spark-vs-ryzen-ai-max-395/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) — 端侧大模型速度对比", "description": "NVIDIA DGX Spark (GB10, 128GB) vs AMD Ryzen AI Max+ 395 (Strix Halo) · 150.0 vs 195.0 GB/s · $4699 vs $1959 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：NVIDIA DGX Spark (GB10, 128GB) 胜出 1 项 · AMD Ryzen AI Max+ 395 (Strix Halo) 胜出 17 项 · 持平/均 OOM 0 项。", "url": "https://xchips.org/zh/vs/dgx-spark-vs-ryzen-ai-max-395/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -142,7 +142,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
     <div style="margin-bottom:8px;"><span class="pill pill-green">原生 NPU / GPU 已验证</span></div>
     <div style="font-size:13.5px;color:var(--ink2);">
       <strong>内存:</strong> 128.0 GB · <strong>有效带宽:</strong> 150.0 GB/s<br/>
-      <strong>NPU:</strong> 500.0 TOPS INT8 · <strong>TDP:</strong> 170.0 W · <strong>参考价:</strong> $4699 <span class="pill pill-green" style="font-size:10.5px;padding:1px 6px;">整机</span><br/>
+      <strong>NPU:</strong> 500.0 TOPS INT8 · <strong>TDP:</strong> 170.0 W · <strong>参考价:</strong> $4699 <span class="pill pill-green" style="font-size:10.5px;padding:1px 6px;">整机</span> <a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener nofollow" title="NVIDIA DGX Spark" style="font-size:11px;text-decoration:none;color:var(--muted);">↗</a><br/>
       <strong>官方 SDK：</strong> NVIDIA DGX OS + TensorRT-Edge-LLM / TensorRT-LLM / vLLM
     </div>
   </div>
@@ -151,7 +151,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
     <div style="margin-bottom:8px;"><span class="pill pill-green">原生 NPU / GPU 已验证</span></div>
     <div style="font-size:13.5px;color:var(--ink2);">
       <strong>内存:</strong> 128.0 GB · <strong>有效带宽:</strong> 195.0 GB/s<br/>
-      <strong>NPU:</strong> 50.0 TOPS INT8 · <strong>TDP:</strong> 120.0 W · <strong>参考价:</strong> $1499 <span class="pill pill-green" style="font-size:10.5px;padding:1px 6px;">整机</span><br/>
+      <strong>NPU:</strong> 50.0 TOPS INT8 · <strong>TDP:</strong> 120.0 W · <strong>参考价:</strong> $1959 <span class="pill pill-green" style="font-size:10.5px;padding:1px 6px;">整机</span> <a href="https://frame.work/desktop" target="_blank" rel="noopener nofollow" title="Framework Desktop" style="font-size:11px;text-decoration:none;color:var(--muted);">↗</a><br/>
       <strong>官方 SDK：</strong> ROCm FastFlowLM (XDNA2 NPU) + llama.cpp (Vulkan / ROCm)
     </div>
   </div>

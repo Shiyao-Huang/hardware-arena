@@ -32,7 +32,7 @@ XChips 是开源、物理校准的端侧 AI 芯片大模型推理基准，覆盖
 - D-Robotics RDK S600: 84.0 tok/s | 来源：厂商实测 | 引擎：D-Robotics OELLM 2.0.0 (4x Nash-P BPU) | 参考价：$2499 | https://xchips.org/zh/chips/rdk_s600/
 - Qualcomm Snapdragon X2 Elite (Extreme): 66.2 tok/s | 来源：厂商实测 | 引擎：Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | 参考价：$999 | https://xchips.org/zh/chips/snapdragon_x2_elite/
 - Qualcomm Snapdragon 8 Elite Gen 5: 48.9 tok/s | 来源：厂商实测 | 引擎：Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | 参考价：未公开 | https://xchips.org/zh/chips/snapdragon_8_elite_gen5/
-- CIX P1 (Sky1): 22.52 tok/s | 来源：实机实测 | 引擎：llama.cpp Mali-G720 Vulkan (Iter3_Merged Q4_K_M) | 参考价：$148 | https://xchips.org/zh/chips/cix_p1/
+- CIX P1 (Sky1): 22.52 tok/s | 来源：实机实测 | 引擎：llama.cpp Mali-G720 Vulkan (Iter3_Merged Q4_K_M) | 参考价：$200 | https://xchips.org/zh/chips/cix_p1/
 
 ### Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) (https://xchips.org/zh/models/qwen35_4b/)
 - Axera AX8860 / AX8860P: 128.0 tok/s | 来源：厂商实测 | 引擎：llama.cpp + ggml-axera (AX8860 MXFP4 + MTP) | 参考价：未公开 | https://xchips.org/zh/chips/ax8860/
@@ -40,23 +40,23 @@ XChips 是开源、物理校准的端侧 AI 芯片大模型推理基准，覆盖
 - Qualcomm Snapdragon X2 Elite (Extreme): 33.8 tok/s | 来源：厂商实测 | 引擎：Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | 参考价：$999 | https://xchips.org/zh/chips/snapdragon_x2_elite/
 - D-Robotics RDK S600: 30.4 tok/s | 来源：厂商实测 | 引擎：D-Robotics OELLM 2.0.0 (1x Nash-P BPU Core) | 参考价：$2499 | https://xchips.org/zh/chips/rdk_s600/
 - Qualcomm Snapdragon 8 Elite Gen 5: 23.2 tok/s | 来源：厂商实测 | 引擎：Qualcomm GenieX (GENIEX_LLAMACPP q4_0, NOT QNN HTP) | 参考价：未公开 | https://xchips.org/zh/chips/snapdragon_8_elite_gen5/
-- AMD Ryzen AI Max+ 395 (Strix Halo): 18.81 tok/s | 来源：厂商实测 | 引擎：ROCm/FastFlowLM v1.0.15 (XDNA2 NPU, Linux) | 参考价：$1499 | https://xchips.org/zh/chips/amd_ryzen_ai_max_395/
+- AMD Ryzen AI Max+ 395 (Strix Halo): 18.81 tok/s | 来源：厂商实测 | 引擎：ROCm/FastFlowLM v1.0.15 (XDNA2 NPU, Linux) | 参考价：$1959 | https://xchips.org/zh/chips/amd_ryzen_ai_max_395/
 - MediaTek Genio Pro 5100 (MT8894): 16.13 tok/s | 来源：厂商实测 | 引擎：MediaTek NeuroPilot / LiteRT GenAI (.dla, >50T APU) | 参考价：$200 | https://xchips.org/zh/chips/mtk_genio_5100/
 - MediaTek Genio 720: 6.87 tok/s | 来源：厂商实测 | 引擎：MediaTek NeuroPilot / LiteRT GenAI (.dla, 10T APU) | 参考价：$20 | https://xchips.org/zh/chips/mtk_genio_720/
 
 ### Qwen3.5-35B-A3B (Q4_b64, Sparse MoE + DeltaNet) (https://xchips.org/zh/models/qwen35_35b_a3b/)
 - Axera AX8860 / AX8860P: 86.53 tok/s | 来源：厂商实测 | 引擎：llama.cpp + ggml-axera + Adaptive MTP (AX8860 NPU) | 参考价：未公开 | https://xchips.org/zh/chips/ax8860/
-- NVIDIA Jetson AGX Thor (T5000, 128GB): 81.7 tok/s | 来源：厂商实测 | 引擎：vLLM + MTP Speculative Decode (Blackwell NVFP4) | 参考价：$3499 | https://xchips.org/zh/chips/jetson_agx_thor_t5000/
+- NVIDIA Jetson AGX Thor (T5000, 128GB): 81.7 tok/s | 来源：厂商实测 | 引擎：vLLM + MTP Speculative Decode (Blackwell NVFP4) | 参考价：$5499 | https://xchips.org/zh/chips/jetson_agx_thor_t5000/
 - NVIDIA Jetson AGX Orin 64GB: 45.7 tok/s | 来源：厂商实测 | 引擎：vLLM + MTP Speculative Decode (AWQ-4bit) | 参考价：未公开 | https://xchips.org/zh/chips/jetson_agx_orin_64g/
 - Rockchip RK1828 (3D-Stacked NPU) (5卡): 28.86 tok/s | 来源：厂商实测 | 引擎：RKNN3 SDK v1.2.0 (5x RK1828 Cascade, W4A16 + KV-INT4) | 参考价：$800 | https://xchips.org/zh/chips/rk1828/
 
 ### Gemma 4 E2B (Q4_b64, Multimodal PLE) (https://xchips.org/zh/models/gemma4_e2b/)
 - Rockchip RK1828 (3D-Stacked NPU): 75.12 tok/s | 来源：厂商实测 | 引擎：RKNN3 SDK v1.2.0 (3D-Stacked NPU) | 参考价：$160 | https://xchips.org/zh/chips/rk1828/
-- NVIDIA Jetson AGX Thor (T5000, 128GB): 69.4 tok/s | 来源：厂商实测 | 引擎：vLLM (CUDA Blackwell) | 参考价：$3499 | https://xchips.org/zh/chips/jetson_agx_thor_t5000/
+- NVIDIA Jetson AGX Thor (T5000, 128GB): 69.4 tok/s | 来源：厂商实测 | 引擎：vLLM (CUDA Blackwell) | 参考价：$5499 | https://xchips.org/zh/chips/jetson_agx_thor_t5000/
 - NVIDIA Jetson AGX Orin 64GB: 51.0 tok/s | 来源：厂商实测 | 引擎：vLLM (CUDA Ampere) | 参考价：未公开 | https://xchips.org/zh/chips/jetson_agx_orin_64g/
 - MediaTek Genio Pro 5100 (MT8894): 27.48 tok/s | 来源：厂商实测 | 引擎：MediaTek NeuroPilot (APU .dla VLM) | 参考价：$200 | https://xchips.org/zh/chips/mtk_genio_5100/
 - NVIDIA Jetson Orin Nano 8GB: 21.3 tok/s | 来源：厂商实测 | 引擎：llama.cpp (CUDA Ampere) | 参考价：未公开 | https://xchips.org/zh/chips/jetson_orin_nano_8g/
-- CIX P1 (Sky1): 12.55 tok/s | 来源：实机实测 | 引擎：llama.cpp 5788b51 (Mali-G720 Vulkan full offload) | 参考价：$148 | https://xchips.org/zh/chips/cix_p1/
+- CIX P1 (Sky1): 12.55 tok/s | 来源：实机实测 | 引擎：llama.cpp 5788b51 (Mali-G720 Vulkan full offload) | 参考价：$200 | https://xchips.org/zh/chips/cix_p1/
 - Axera AX650N: 12.41 tok/s | 来源：厂商实测 | 引擎：AX-LLM (Pulsar2 5.2 W4A16 GPTQ) | 参考价：未公开 | https://xchips.org/zh/chips/ax650n/
 - Rockchip RK3588 / RK3588S: 11.12 tok/s | 来源：厂商实测 | 引擎：RKNN-LLM v1.3.1 (W8A8) | 参考价：$50 | https://xchips.org/zh/chips/rk3588/
 
@@ -68,13 +68,13 @@ XChips 是开源、物理校准的端侧 AI 芯片大模型推理基准，覆盖
 - Qualcomm Dragonwing IQ-9075 (QCS9075): 17.7 tok/s | 来源：厂商实测 | 引擎：Qualcomm GENIE QAIRT 2.51 (Hexagon HTP NPU) | 参考价：$850 | https://xchips.org/zh/chips/qcs9075_iq9/
 - Sophgo BM1684X: 15.86 tok/s | 来源：厂商仓库 | 引擎：SOPHGO LLM-TPU (TPU-MLIR) | 参考价：未公开 | https://xchips.org/zh/chips/bm1684x/
 - MediaTek MT8883: 15.81 tok/s | 来源：厂商实测 | 引擎：MediaTek NeuroPilot (APU .dla) | 参考价：$60 | https://xchips.org/zh/chips/mtk_mt8883/
-- CIX P1 (Sky1): 15.22 tok/s | 来源：厂商实测 | 引擎：MNN CPU (4x Cortex-A720; NPU unsupported for LLM) | 参考价：$148 | https://xchips.org/zh/chips/cix_p1/
+- CIX P1 (Sky1): 15.22 tok/s | 来源：厂商实测 | 引擎：MNN CPU (4x Cortex-A720; NPU unsupported for LLM) | 参考价：$200 | https://xchips.org/zh/chips/cix_p1/
 
 ### Qwen2.5-1.5B (Q4_b64) (https://xchips.org/zh/models/qwen25_15b/)
 - Rockchip RK1820 (3D-Stacked NPU): 149.41 tok/s | 来源：厂商实测 | 引擎：RKNN3 SDK v1.2.0 (3D-Stacked NPU) | 参考价：$110 | https://xchips.org/zh/chips/rk1820/
 - Rockchip RK1828 (3D-Stacked NPU): 149.41 tok/s | 来源：厂商实测 | 引擎：RKNN3 SDK v1.2.0 (3D-Stacked NPU) | 参考价：$160 | https://xchips.org/zh/chips/rk1828/
 - Sophgo BM1684X: 41.08 tok/s | 来源：厂商仓库 | 引擎：SOPHGO LLM-TPU (TPU-MLIR) | 参考价：未公开 | https://xchips.org/zh/chips/bm1684x/
-- D-Robotics RDK S100P: 35.0 tok/s | 来源：厂商实测 | 引擎：D-Robotics BPU LLM Toolchain | 参考价：$860 | https://xchips.org/zh/chips/rdk_s100p/
+- D-Robotics RDK S100P: 35.0 tok/s | 来源：厂商实测 | 引擎：D-Robotics BPU LLM Toolchain | 参考价：$899 | https://xchips.org/zh/chips/rdk_s100p/
 - Axera AX650N: 19.43 tok/s | 来源：厂商实测 | 引擎：AX-LLM (Pulsar2 W4A16) | 参考价：未公开 | https://xchips.org/zh/chips/ax650n/
 - Rockchip RK3588 / RK3588S: 16.69 tok/s | 来源：厂商实测 | 引擎：RKNN-LLM v1.3.1 (W8A8) | 参考价：$50 | https://xchips.org/zh/chips/rk3588/
 - Rockchip RK3572: 15.64 tok/s | 来源：厂商实测 | 引擎：RKNN3 SDK v1.2.0 (W4A16 G32) | 参考价：$11.5 | https://xchips.org/zh/chips/rk3572/

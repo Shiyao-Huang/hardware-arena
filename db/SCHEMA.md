@@ -75,6 +75,10 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 | `tdp_w` | `float` | Yes | Typical sustained TDP (Watts). |
 | `price_usd` | `float` | No | Public bare-chip, SOM, dev-kit, or base-system USD price (omit when undisclosed; always pair with `price_basis`). |
 | `price_basis` | `string` (enum) | **Yes** | Explicit pricing unit: `soc_bare` (bare chip volume ref) \| `module_som` (SOM / M.2 / PCIe card / HAT) \| `devkit_sbc` (dev kit / SBC board) \| `full_system` (retail mini-PC / laptop / desktop box) \| `undisclosed`. |
+| `price_status` | `string` (enum) | **Yes** | Provenance status: `official_verified` \| `channel_est` \| `vendor_bom_est` \| `unverified_removed` (NDA/unverifiable quotes removed from `price_usd`) \| `undisclosed`. |
+| `price_source_url` | `string` | Cond. | Required `https://` reference URL whenever `price_usd > 0`. |
+| `price_source_label` | `string` | Cond. | Concise link label for the price source reference. |
+| `price_checked_at` | `string` | Cond. | ISO date (`YYYY-MM-DD`) when the price reference was last audited. |
 | `price_note` | `string` | No | Optional street-price, SKU, or MSRP-vs-promo context (e.g., `"Retail 48GB box (~$1,859 list; promos near $1,550)"`). |
 | `source` | `string` (enum) | No | `public_vendor_spec` \| `nda_vendor_briefing`. **Never** label NDA-only or pre-announcement briefing specs as `public_vendor_spec`. |
 | `official_url` | `string` | Yes | Live-verified vendor/product reference URL (`https://...`). |

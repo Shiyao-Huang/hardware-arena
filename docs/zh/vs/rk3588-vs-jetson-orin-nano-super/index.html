@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>RK3588 vs Jetson Orin Nano Super 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips</title>
-<meta name="description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $249 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 4 项。" />
+<meta name="description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $399 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 4 项。" />
 <meta name="keywords" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB, LLM benchmark, tok/s, XChips" />
 <link rel="canonical" href="https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/vs/rk3588-vs-jetson-orin-nano-super/" />
@@ -17,14 +17,14 @@
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/" />
 <meta property="og:title" content="RK3588 vs Jetson Orin Nano Super 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips" />
-<meta property="og:description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $249 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 4 项。" />
+<meta property="og:description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $399 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 4 项。" />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="RK3588 vs Jetson Orin Nano Super 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips" />
-<meta name="twitter:description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $249 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 4 项。" />
+<meta name="twitter:description" content="Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $399 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 4 项。" />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/zh/"}, {"@type": "ListItem", "position": 2, "name": "芯片对比", "item": "https://xchips.org/zh/vs/"}, {"@type": "ListItem", "position": 3, "name": "RK3588 vs Jetson Orin Nano Super", "item": "https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB — 端侧大模型速度对比", "description": "Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $249 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 4 项。", "url": "https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB — 端侧大模型速度对比", "description": "Rockchip RK3588 / RK3588S vs NVIDIA Jetson Orin Nano Super 8GB · 24.0 vs 42.0 GB/s · $50 vs $399 · 基于 XChips 全部 15 款模型实测与 Roofline 数据统计：Rockchip RK3588 / RK3588S 胜出 1 项 · NVIDIA Jetson Orin Nano Super 8GB 胜出 13 项 · 持平/均 OOM 4 项。", "url": "https://xchips.org/zh/vs/rk3588-vs-jetson-orin-nano-super/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -142,7 +142,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
     <div style="margin-bottom:8px;"><span class="pill pill-green">原生 NPU / GPU 已验证</span></div>
     <div style="font-size:13.5px;color:var(--ink2);">
       <strong>内存:</strong> 8.0 GB · <strong>有效带宽:</strong> 24.0 GB/s<br/>
-      <strong>NPU:</strong> 6.0 TOPS INT8 · <strong>TDP:</strong> 12.0 W · <strong>参考价:</strong> $50 <span class="pill pill-gray" style="font-size:10.5px;padding:1px 6px;">裸片</span><br/>
+      <strong>NPU:</strong> 6.0 TOPS INT8 · <strong>TDP:</strong> 12.0 W · <strong>参考价:</strong> $50 <span class="pill pill-gray" style="font-size:10.5px;padding:1px 6px;">裸片</span> <span class="pill pill-amber" style="font-size:10px;padding:1px 5px;" title="Pending vendor quote confirmation">估算</span> <a href="https://www.rock-chips.com/a/en/products/RK35_Series/" target="_blank" rel="noopener nofollow" title="Rockchip Spec (Est. BOM)" style="font-size:11px;text-decoration:none;color:var(--muted);">↗</a><br/>
       <strong>官方 SDK：</strong> RKLLM / RKNN-Toolkit2
     </div>
   </div>
@@ -151,7 +151,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
     <div style="margin-bottom:8px;"><span class="pill pill-green">原生 NPU / GPU 已验证</span></div>
     <div style="font-size:13.5px;color:var(--ink2);">
       <strong>内存:</strong> 8.0 GB · <strong>有效带宽:</strong> 42.0 GB/s<br/>
-      <strong>NPU:</strong> 67.0 TOPS INT8 · <strong>TDP:</strong> 25.0 W · <strong>参考价:</strong> $249 <span class="pill pill-amber" style="font-size:10.5px;padding:1px 6px;">开发板</span><br/>
+      <strong>NPU:</strong> 67.0 TOPS INT8 · <strong>TDP:</strong> 25.0 W · <strong>参考价:</strong> $399 <span class="pill pill-amber" style="font-size:10.5px;padding:1px 6px;">开发板</span> <a href="https://developer.nvidia.com/embedded/jetson-developer-kits" target="_blank" rel="noopener nofollow" title="NVIDIA Jetson Kits" style="font-size:11px;text-decoration:none;color:var(--muted);">↗</a><br/>
       <strong>官方 SDK：</strong> NVIDIA JetPack 6.1+ (Super Mode) + jetson-containers
     </div>
   </div>

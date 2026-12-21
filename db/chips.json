@@ -109,7 +109,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "price_source_label": "Rockchip Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk3566",
@@ -205,7 +210,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "price_source_label": "Rockchip Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk3568",
@@ -297,7 +307,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "rk3576",
@@ -414,7 +427,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "price_source_label": "Rockchip Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk3588",
@@ -546,7 +564,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "price_source_label": "Rockchip Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk3399",
@@ -635,7 +658,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "rv1106",
@@ -724,7 +750,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "allwinner_a527",
@@ -812,7 +841,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://open.allwinnertech.com/",
+      "price_source_label": "Allwinner Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "allwinner_a733",
@@ -911,7 +945,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "amlogic_s928x",
@@ -1003,7 +1040,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "bcm2711_pi4",
@@ -1088,7 +1128,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "bcm2712_pi5",
@@ -1174,7 +1217,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "rdk_x5",
@@ -1278,7 +1324,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.d-robotics.cc/rdkX5",
+      "price_source_label": "D-Robotics Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "ax650n",
@@ -1381,7 +1432,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "bm1684x",
@@ -1478,7 +1532,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "ascend_310b",
@@ -1573,7 +1630,10 @@
         ]
       },
       "notes": "Two distinct bins: Ascend 310B4 (8 TOPS INT8 / 4 TF FP16, 25.6 GB/s) and Ascend 310B1 (20 TOPS INT8 / 10 TF FP16, 51.2 GB/s, Orange Pi AIpro 20T up to 24 GB). Note: gpu_tflops_fp16=10.0 reflects Da Vinci V300 NPU FP16 TFLOPS (no discrete GPU; no BF16). NOT supported by vllm-ascend (explicitly 'unplanned yet') or verified in llama.cpp CANN; see ascend_310p / atlas_300i_duo for Qwen3.5.",
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "qcs6490",
@@ -1675,7 +1735,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "qcs8550",
@@ -1781,7 +1844,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "snapdragon_8_gen3",
@@ -1885,7 +1951,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "mtk_genio_700",
@@ -1989,7 +2058,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "mtk_genio_1200",
@@ -2094,7 +2166,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "jetson_orin_nano_8g",
@@ -2191,7 +2266,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "jetson_orin_nano_super",
@@ -2292,9 +2370,13 @@
         ]
       },
       "notes": "Ampere SM87, 67 INT8 TOPS SPARSE (~33 dense), 102 GB/s LPDDR5, 7-25W; Dev Kit launched at $249 MSRP (2026 street ~$399); supports TensorRT-Edge-LLM (INT4/FP16 only, NO native FP8/FP4 compute).",
-      "price_usd": 249.0,
+      "price_usd": 399.0,
       "price_basis": "devkit_sbc",
-      "price_note": "Launch MSRP $249 Dev Kit (2026 street ~$399)"
+      "price_note": "Updated 2026 official NVIDIA US list $399 (launch MSRP was $249; stock fluctuates)",
+      "price_status": "official_verified",
+      "price_source_url": "https://developer.nvidia.com/embedded/jetson-developer-kits",
+      "price_source_label": "NVIDIA Jetson Kits",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "jetson_orin_nx_16g",
@@ -2396,7 +2478,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "jetson_agx_orin_64g",
@@ -2497,7 +2582,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "apple_m1",
@@ -2600,7 +2688,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "apple_m4",
@@ -2699,7 +2790,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "apple_m4_max",
@@ -2799,7 +2893,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "intel_n100",
@@ -2891,7 +2988,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "amd_ryzen_ai_hx370",
@@ -2999,7 +3099,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "rk3506",
@@ -3085,7 +3188,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "price_source_label": "Rockchip Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk3326",
@@ -3177,7 +3285,12 @@
           "Legacy 28nm 4x Cortex-A35 (modeled as A53 @ 1.5 GHz, ARMv8.0 — no SDOT) with 1-2 GB RAM and no NPU; strictly limited to <=0.5B CPU-only models."
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/RK33_Series/",
+      "price_source_label": "Rockchip Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk3572",
@@ -3300,7 +3413,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/RK35_Series/",
+      "price_source_label": "Rockchip Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk3668",
@@ -3342,7 +3460,6 @@
       "gpu_tflops_fp16": 2.46,
       "accel_bw_eff_gbs": 92.0,
       "tdp_w": 15.0,
-      "price_usd": 70.0,
       "source": "nda_vendor_briefing",
       "notes": "Roadmap/未公开 (late-2026 partner redesign): 6nm, 6x Cortex-A725 (~2.5 GHz) + 2x Cortex-A520 (~2.2 GHz) ARMv9.2, Mali-G2 Pro MC4 (~1.23 TF FP32), 44 TOPS SPARSE INT8 NPU (INT2-INT16, FP4/FP6/FP8/FP16), 64-bit LPDDR5X-8533 (~68 GB/s) or 96-bit LPDDR6-10667 up to 128 GB/s peak (~90 GB/s eff, up to 64 GB); ES planned Q1 2027.",
       "official_url": "https://www.rock-chips.com/a/en/products/",
@@ -3390,7 +3507,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk3688",
@@ -3432,7 +3554,6 @@
       "gpu_tflops_fp16": 4.0,
       "accel_bw_eff_gbs": 150.0,
       "tdp_w": 18.0,
-      "price_usd": 110.0,
       "source": "nda_vendor_briefing",
       "notes": "Roadmap/未公开: early ultimate flagship roadmap targeting 4/5nm, up to 12-core CPU (8x A730 + 4x A530, modeled as A725+A520), Arm Mali G1 Ultra (>2 TF FP32), 32+ TOPS dense RKNN-P3 NPU, 8-ch LPDDR6 (~200 GB/s roadmap peak), up to 32-64 GB; early sampling late 2027-2028.",
       "official_url": "https://www.rock-chips.com/a/en/products/",
@@ -3480,7 +3601,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk1820",
@@ -3601,7 +3727,11 @@
         ]
       },
       "price_basis": "module_som",
-      "price_note": "M.2/SO-DIMM 2.5GB 3D-DRAM card (~$110 typical; $70-$150+ range)"
+      "price_note": "M.2 2.5GB 3D-DRAM card channel estimate (~$70-$150+; pending vendor quote link)",
+      "price_status": "channel_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/",
+      "price_source_label": "Rockchip Channel Ref",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk1828",
@@ -3722,7 +3852,11 @@
         ]
       },
       "price_basis": "module_som",
-      "price_note": "M.2/SO-DIMM 5GB 3D-DRAM card (~$160 typical, ~1,100 RMB)"
+      "price_note": "M.2 5GB 3D-DRAM card channel estimate (~$120-$337 market range; DFRobot DFR1263 / Firefly devkit ~$959 w/ RK3588S)",
+      "price_status": "channel_est",
+      "price_source_url": "https://www.rock-chips.com/a/en/products/",
+      "price_source_label": "Rockchip Channel Ref",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rk1860",
@@ -3763,7 +3897,6 @@
       "gpu_tflops_fp16": 0.0,
       "accel_bw_eff_gbs": 750.0,
       "tdp_w": 18.0,
-      "price_usd": 240.0,
       "source": "nda_vendor_briefing",
       "notes": "Roadmap/未公开: public preview mentions ~64 TOPS & ~13B target with larger 3D-stacked DRAM; detailed Samsung 8nm / 5-10GB 3D-DRAM + 64GB ext DDR / $240-$300 specs are NDA/unverified.",
       "packaging": {
@@ -3823,7 +3956,12 @@
           }
         ]
       },
-      "price_basis": "module_som"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "allwinner_mr536",
@@ -3933,7 +4071,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://open.allwinnertech.com/",
+      "price_source_label": "Allwinner Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "allwinner_t736",
@@ -4049,7 +4192,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://open.allwinnertech.com/",
+      "price_source_label": "Allwinner Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "mtk_genio_720",
@@ -4165,7 +4313,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.mediatek.com/products/iot/genio-iot/genio-720",
+      "price_source_label": "MediaTek Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "mtk_genio_5100",
@@ -4275,7 +4428,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.mediatek.com/hubfs/Genio5100%209.pdf",
+      "price_source_label": "MediaTek Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "mtk_mt8875",
@@ -4372,7 +4530,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.mediatek.com/modem-iot-longevity",
+      "price_source_label": "MediaTek Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "mtk_mt8883",
@@ -4472,7 +4635,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.mediatek.com/iot/modem-based-iot/mt8883",
+      "price_source_label": "MediaTek Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "mtk_mt8893",
@@ -4571,7 +4739,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.mediatek.com/iot/modem-based-iot/mt8893",
+      "price_source_label": "MediaTek Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "amicro_am810x",
@@ -4613,7 +4786,6 @@
       "gpu_tflops_fp16": 2.0,
       "accel_bw_eff_gbs": 32.0,
       "tdp_w": 12.0,
-      "price_usd": 85.0,
       "source": "nda_vendor_briefing",
       "notes": "NDA_NonPublic SoC spec (Linux 6.1/Ubuntu 22.04); 48T INT8 / 96T INT4 NPU + 16T GPU + R8 MCU; internal NDA test measured Qwen3.5-2B Q4_0 CPU decode 10.75 tok/s @ 2K ctx (NPU prefill 84.07 tok/s).",
       "official_url": "https://www.amicro.com.cn/",
@@ -4657,7 +4829,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "amicro_am710x",
@@ -4693,7 +4870,6 @@
       "gpu_tflops_fp16": 0.3,
       "accel_bw_eff_gbs": 18.0,
       "tdp_w": 6.0,
-      "price_usd": 20.0,
       "source": "nda_vendor_briefing",
       "notes": "8xA520 + 26 TOPS NPU.",
       "official_url": "https://www.amicro.com.cn/",
@@ -4734,7 +4910,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "sigmastar_ssu9361",
@@ -4809,7 +4990,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.comake.online/",
+      "price_source_label": "SigmaStar Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "sigmastar_ssu9588",
@@ -4851,7 +5037,6 @@
       "gpu_tflops_fp16": 0.4,
       "accel_bw_eff_gbs": 26.0,
       "tdp_w": 8.0,
-      "price_usd": 35.0,
       "source": "nda_vendor_briefing",
       "notes": "8-core + 20 TOPS single-SoC without coprocessor.",
       "official_url": "https://www.comake.online/",
@@ -4892,7 +5077,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "unisoc_uis7885",
@@ -5011,7 +5201,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.unisoc.com/",
+      "price_source_label": "UNISOC Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "unisoc_n02",
@@ -5052,7 +5247,6 @@
       "gpu_tflops_fp16": 0.3,
       "accel_bw_eff_gbs": 18.0,
       "tdp_w": 6.5,
-      "price_usd": 20.0,
       "source": "nda_vendor_briefing",
       "notes": "NDA_NonPublic non-modem IoT SoC (6nm), 2xA78+6xA55, 10 TOPS NPU, targets RK3576 tier.",
       "official_url": "https://www.unisoc.com/",
@@ -5094,7 +5288,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "guangyu_wd1",
@@ -5131,7 +5330,6 @@
       "gpu_tflops_fp16": 0.0,
       "accel_bw_eff_gbs": 58.0,
       "tdp_w": 15.0,
-      "price_usd": 120.0,
       "source": "nda_vendor_briefing",
       "notes": "Publicly unveiled at WAIC 2026-07 as TC1000 (WD1 is NDA codename); tape-out back May 2026, ES/early pilot. EdgeAlon 3D-PNM near-memory coprocessor (~56 TOPS headline, 2-Hi/4-Hi vertical 3D DRAM stacking, vendor claim ~300 tok/s on 3B). WARNING: exact process node (NDA notes conflict 12nm vs 8nm) and exact GB/s (75 GB/s vs >600 GB/s unit conflict) are NOT publicly disclosed; host CPU removed (coprocessor die pairs with external host SoC such as UNISOC UIS7885).",
       "packaging": {
@@ -5182,7 +5380,12 @@
           }
         ]
       },
-      "price_basis": "module_som"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "cix_p1",
@@ -5225,7 +5428,7 @@
       "gpu_tflops_fp16": 2.5,
       "accel_bw_eff_gbs": 62.0,
       "tdp_w": 20.0,
-      "price_usd": 148.0,
+      "price_usd": 200.0,
       "source": "public_vendor_spec",
       "notes": "12-core ARMv9.2, 30T NPU (45T total); NPU does NOT currently support LLM. Official cix/ai_model_hub_26_Q2 (Orange Pi 6 Plus, Qwen3.5-2B Q4_0): 21.78 tok/s CPU / 19.89 tok/s Vulkan; separate Orange Pi 6 Plus lab direct (Iter3_Merged Q4_K_M): 16.47 tok/s CPU / 22.49-22.52 tok/s Vulkan (Q8_0: 16.61 tok/s Vulkan) — do not merge across quant/build.",
       "packaging": {
@@ -5305,7 +5508,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "devkit_sbc",
+      "price_status": "channel_est",
+      "price_source_url": "https://www.radxa.com/products/orion/o6/",
+      "price_source_label": "Radxa Orion O6",
+      "price_note": "Radxa Orion O6 8GB SBC starting price (~$200; bare CIX P1 SoC price undisclosed)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "cix_p2",
@@ -5342,7 +5550,6 @@
       "gpu_tflops_fp16": 2.5,
       "accel_bw_eff_gbs": 80.0,
       "tdp_w": 22.0,
-      "price_usd": 150.0,
       "source": "nda_vendor_briefing",
       "notes": "8 big cores ARMv9.2, 60T NPU (80T total) with native LLM/VLM; 3-8B sweet spot 17-38 tok/s, TTFT <= 1.64s.",
       "packaging": {
@@ -5396,7 +5603,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "undisclosed",
+      "price_status": "unverified_removed",
+      "price_source_url": "",
+      "price_source_label": "",
+      "price_note": "NDA/roadmap estimate removed — no verifiable public price link",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rdk_s100",
@@ -5431,7 +5643,7 @@
       "gpu_tflops_fp16": 0.5,
       "accel_bw_eff_gbs": 58.0,
       "tdp_w": 22.0,
-      "price_usd": 370.0,
+      "price_usd": 549.99,
       "source": "public_vendor_spec",
       "notes": "80 TOPS INT8 Nash-E BPU, 6x Cortex-A78AE @ 1.5 GHz + 4x Cortex-R52+ @ 1.2 GHz, 96-bit 12 GB LPDDR5 (76.8 GB/s peak); retail dev kit 2,499-2,799 RMB (~$350-$390). See rdk_s100p for the 128 TOPS Nash-M / 24 GB SKU.",
       "official_url": "https://www.d-robotics.cc/rdkS100",
@@ -5501,7 +5713,12 @@
           }
         ]
       },
-      "price_basis": "devkit_sbc"
+      "price_basis": "devkit_sbc",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.waveshare.com/rdk-s100.htm",
+      "price_source_label": "Waveshare RDK S100",
+      "price_note": "Global distributor ~$549.99-$619 (China domestic 2,499-2,799 RMB)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "apple_m5",
@@ -5611,7 +5828,12 @@
           }
         ]
       },
-      "price_basis": "full_system"
+      "price_basis": "full_system",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.apple.com/macbook-pro/",
+      "price_source_label": "Apple MacBook Pro",
+      "price_note": "Entry M5 MacBook Pro official starting MSRP ($1,599)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "apple_m5_max",
@@ -5720,7 +5942,12 @@
           }
         ]
       },
-      "price_basis": "full_system"
+      "price_basis": "full_system",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.apple.com/macbook-pro/",
+      "price_source_label": "Apple MacBook Pro",
+      "price_note": "M5 Max MacBook Pro official starting MSRP ($3,599)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "apple_m6",
@@ -5834,7 +6061,12 @@
           }
         ]
       },
-      "price_basis": "full_system"
+      "price_basis": "full_system",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.apple.com/mac-mini/",
+      "price_source_label": "Apple Mac mini",
+      "price_note": "Mac mini (M6 base, 16GB/256GB) official starting MSRP ($899)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "jetson_agx_thor_t5000",
@@ -5869,7 +6101,7 @@
       "gpu_tflops_fp16": 258.0,
       "accel_bw_eff_gbs": 225.0,
       "tdp_w": 130.0,
-      "price_usd": 3499.0,
+      "price_usd": 5499.0,
       "source": "public_vendor_spec",
       "notes": "Blackwell SM110 (2,560 CUDA / 96 5th-gen Tensor Cores), 2,070 FP4 TFLOPS SPARSE (1,035 FP4 dense / FP8 sparse), 14c Arm Neoverse-V3AE, 128 GB 256-bit LPDDR5X (273 GB/s), 40-130W; Dev Kit MSRP $3,499 (late-2026 street up to ~$5,499).",
       "official_url": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/",
@@ -5937,7 +6169,11 @@
         ]
       },
       "price_basis": "devkit_sbc",
-      "price_note": "Official NVIDIA Developer Kit MSRP ($3,499, 128GB)"
+      "price_note": "Updated 2026 official NVIDIA US list $5,499 (launch MSRP was $3,499, 128GB)",
+      "price_status": "official_verified",
+      "price_source_url": "https://developer.nvidia.com/embedded/jetson-developer-kits",
+      "price_source_label": "NVIDIA Jetson Kits",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "nvidia_dgx_spark_gb10",
@@ -6040,7 +6276,12 @@
           }
         ]
       },
-      "price_basis": "full_system"
+      "price_basis": "full_system",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/",
+      "price_source_label": "NVIDIA DGX Spark",
+      "price_note": "Raised from $3,999 launch to $4,699 official mid-2026 hike (late-2026 retail SKUs higher)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "qcs9075_iq9",
@@ -6136,7 +6377,12 @@
           }
         ]
       },
-      "price_basis": "soc_bare"
+      "price_basis": "soc_bare",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.qualcomm.com/internet-of-things/products/iq9-series/iq-9075",
+      "price_source_label": "Qualcomm Spec (Est. BOM)",
+      "price_note": "Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "amd_ryzen_ai_max_395",
@@ -6174,7 +6420,7 @@
       "gpu_tflops_fp16": 59.4,
       "accel_bw_eff_gbs": 215.0,
       "tdp_w": 120.0,
-      "price_usd": 1499.0,
+      "price_usd": 1959.0,
       "source": "public_vendor_spec",
       "notes": "TSMC N4P+N6, 16c/32t Zen 5 (64 MB L3), Radeon 8060S (40 CU RDNA 3.5), 50 TOPS XDNA2 NPU (~126 platform TOPS), 256-bit LPDDR5X-8000 = 256 GB/s peak (~215 GB/s measured), up to 128 GB UMA (96 GB VRAM); mini-PCs from $1,399-$2,499+.",
       "official_url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html",
@@ -6241,7 +6487,11 @@
         ]
       },
       "price_basis": "full_system",
-      "price_note": "64GB mini-PC starting price (~$1,399-$2,499+ by RAM/OEM)"
+      "price_note": "Framework Desktop DIY (Max+ 395, 64GB) $1,959; GMKtec EVO-X2 list ~$2,199.99",
+      "price_status": "official_verified",
+      "price_source_url": "https://frame.work/desktop",
+      "price_source_label": "Framework Desktop",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "intel_panther_lake",
@@ -6345,7 +6595,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "hailo_10h_ai_hat2",
@@ -6438,7 +6691,11 @@
         ]
       },
       "price_basis": "module_som",
-      "price_note": "Raspberry Pi AI HAT+ 2 retail ($130-$200, host RPi 5 extra)"
+      "price_note": "Official RPi AI HAT+ 2 launch MSRP ($130; host RPi 5 extra)",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.raspberrypi.com/products/ai-hat-plus-2/",
+      "price_source_label": "Raspberry Pi Official",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "ax8860",
@@ -6540,7 +6797,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "ascend_310p",
@@ -6647,7 +6907,11 @@
         ]
       },
       "price_basis": "full_system",
-      "price_note": "Orange Pi AI Studio 48GB mini-PC (~$955; 96GB ~$1,100)"
+      "price_note": "Orange Pi AI Studio 48GB domestic retail ~6,808 RMB (~$955; 96GB ~$1,100)",
+      "price_status": "channel_est",
+      "price_source_url": "https://www.hiascend.com/",
+      "price_source_label": "Orange Pi AI Studio Ref",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "atlas_300i_duo",
@@ -6753,7 +7017,11 @@
         ]
       },
       "price_basis": "module_som",
-      "price_note": "Dual-310P PCIe card / AI Studio Pro 96GB domestic (~$1,909-$2,200)"
+      "price_note": "Dual-310P / Orange Pi AI Studio Pro 96GB domestic ~$1,909-$2,200 (global $2,350+)",
+      "price_status": "channel_est",
+      "price_source_url": "https://www.hiascend.com/",
+      "price_source_label": "AI Studio Pro Ref",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "cv84x6",
@@ -6849,7 +7117,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "rdk_s100p",
@@ -6884,7 +7155,7 @@
       "gpu_tflops_fp16": 0.5,
       "accel_bw_eff_gbs": 62.0,
       "tdp_w": 28.0,
-      "price_usd": 860.0,
+      "price_usd": 899.0,
       "source": "public_vendor_spec",
       "notes": "128 TOPS INT8 Nash-M BPU, 6x Cortex-A78AE @ 2.0 GHz + 4x Cortex-R52+ @ 1.2 GHz, 96-bit 24 GB LPDDR5 (76.8 GB/s peak); retail dev kit ~6,200-6,300 RMB (~$860). Split from RDK S100 (80T / 12 GB).",
       "official_url": "https://www.d-robotics.cc/rdkS100",
@@ -6953,7 +7224,12 @@
           }
         ]
       },
-      "price_basis": "devkit_sbc"
+      "price_basis": "devkit_sbc",
+      "price_status": "channel_est",
+      "price_source_url": "https://www.d-robotics.cc/rdkS100",
+      "price_source_label": "D-Robotics RDK S100P",
+      "price_note": "Global distributor range ~$899-$999 (China domestic ~6,200-6,300 RMB)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rdk_s600",
@@ -7057,7 +7333,12 @@
           }
         ]
       },
-      "price_basis": "devkit_sbc"
+      "price_basis": "devkit_sbc",
+      "price_status": "channel_est",
+      "price_source_url": "https://www.yahboom.store/",
+      "price_source_label": "Yahboom / RobotShop",
+      "price_note": "Global distributor range ~$2,499-$2,695 depending on memory/region",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "apple_m5_pro",
@@ -7165,7 +7446,12 @@
           }
         ]
       },
-      "price_basis": "full_system"
+      "price_basis": "full_system",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.apple.com/mac-mini/",
+      "price_source_label": "Apple Mac mini",
+      "price_note": "Mac mini (M5 Pro) official starting MSRP ($1,699)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "apple_m5_ultra",
@@ -7273,7 +7559,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "jetson_thor_t4000",
@@ -7374,7 +7663,11 @@
         ]
       },
       "price_basis": "module_som",
-      "price_note": "SOM module target price (~$1,999, 64GB)"
+      "price_note": "Production T4000 SOM module launch target ($1,999, 64GB)",
+      "price_status": "official_verified",
+      "price_source_url": "https://nvidianews.nvidia.com/news/nvidia-blackwell-powered-jetson-thor-now-available-accelerating-the-age-of-general-robotics",
+      "price_source_label": "NVIDIA Newsroom",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "snapdragon_8_elite_gen5",
@@ -7474,7 +7767,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "snapdragon_x2_elite",
@@ -7578,7 +7874,11 @@
         ]
       },
       "price_basis": "full_system",
-      "price_note": "Windows Copilot+ ARM laptop starting price ($999+)"
+      "price_note": "Windows Copilot+ ARM laptop starting price ($999+) · Est. bare-SoC/platform BOM — no public retail MSRP link; pending vendor quote confirmation",
+      "price_status": "vendor_bom_est",
+      "price_source_url": "https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Snapdragon-X2-Elite-Product-Brief.pdf",
+      "price_source_label": "Qualcomm Spec (Est. BOM)",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "intel_lunar_lake",
@@ -7678,7 +7978,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "ax8850",
@@ -7786,7 +8089,11 @@
         ]
       },
       "price_basis": "module_som",
-      "price_note": "M5Stack LLM-8850 M.2 accelerator card ($139); kit $185-$215"
+      "price_note": "M5Stack AI-8850 M.2 module official shop price ($139, EOL; 4GB kit $185)",
+      "price_status": "official_verified",
+      "price_source_url": "https://shop.m5stack.com/products/ai-8850-llm-acceleration-m-2-module",
+      "price_source_label": "M5Stack Shop",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "ax630c",
@@ -7881,7 +8188,11 @@
         ]
       },
       "price_basis": "module_som",
-      "price_note": "M5Stack Module LLM retail ($49.90); bare chip is much lower"
+      "price_note": "M5Stack Module LLM official shop price ($49.90, EOL; kit SKUs $79.90-$99.90)",
+      "price_status": "official_verified",
+      "price_source_url": "https://shop.m5stack.com/products/llm-module-ax630c",
+      "price_source_label": "M5Stack Shop",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "bm1688",
@@ -7922,7 +8233,7 @@
       "gpu_tflops_fp16": 4.0,
       "accel_bw_eff_gbs": 24.0,
       "tdp_w": 15.0,
-      "price_usd": 165.0,
+      "price_usd": 168.0,
       "source": "public_vendor_spec",
       "notes": "12nm 8x Cortex-A53 @ 1.65 GHz + 1x RISC-V C906 @ 1.2 GHz, 16 TOPS INT8 / 32 TOPS INT4 / 4 TF TPU FP16/BF16 (gpu_tflops_fp16=4.0 is TPU FP16), 64-bit LPDDR4X 8-16 GB, 10-18W; BPI-SM9 SOM ~$160-$170, AIBOX-1688 $250-$420.",
       "official_url": "https://www.sophgo.com/",
@@ -7982,7 +8293,11 @@
         ]
       },
       "price_basis": "module_som",
-      "price_note": "Banana Pi BPI-SM9 SOM (~$160-$170); AIBOX-1688 $250-$420"
+      "price_note": "Banana Pi BPI-SM9 compute module official store ($168; carrier board extra)",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.bpi-shop.com/",
+      "price_source_label": "Banana Pi Shop",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "rv1126b",
@@ -8081,7 +8396,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "amlogic_a311y3",
@@ -8186,7 +8504,10 @@
           }
         ]
       },
-      "price_basis": "undisclosed"
+      "price_basis": "undisclosed",
+      "price_status": "undisclosed",
+      "price_source_url": "",
+      "price_source_label": ""
     },
     {
       "id": "amlogic_a311d2",
@@ -8227,7 +8548,7 @@
       "gpu_tflops_fp16": 0.25,
       "accel_bw_eff_gbs": 20.0,
       "tdp_w": 8.0,
-      "price_usd": 140.0,
+      "price_usd": 219.9,
       "source": "public_vendor_spec",
       "notes": "12nm 4x Cortex-A73 @ 2.2 GHz + 4x Cortex-A53 @ 2.0 GHz (ARMv8.0 — NO SDOT/FP16!), Mali-G52 MP8, 64-bit LPDDR4X 8-16 GB; early batches have 0 TOPS NPU while Rev C (PID0XA003) adds 3.2T INT8 ADLA (CV only). Khadas VIM4 $140-$200+.",
       "official_url": "https://www.khadas.com/vim4",
@@ -8280,7 +8601,11 @@
         ]
       },
       "price_basis": "devkit_sbc",
-      "price_note": "Khadas VIM4 SBC retail ($140-$200+)"
+      "price_note": "Official Khadas VIM4 bareboard launch price $219.90 (active cooling kit $239.90)",
+      "price_status": "official_verified",
+      "price_source_url": "https://www.khadas.com/vim4",
+      "price_source_label": "Khadas VIM4",
+      "price_checked_at": "2026-12-21"
     },
     {
       "id": "minisforum_t5_max_388",
@@ -8319,7 +8644,7 @@
       "tdp_w": 120.0,
       "price_usd": 1859.0,
       "price_basis": "full_system",
-      "price_note": "Newegg/Minisforum retail 48GB box (~$1,859 list; promos/regional quotes seen near $1,550)",
+      "price_note": "Newegg/Minisforum 48GB LPDDR5-6400 list (~$1,859; regional/promo quotes near $1,550)",
       "source": "public_vendor_spec",
       "notes": "Minisforum T5 Max-388 (6.2L mini-PC w/ 250W built-in PSU): 8c/16t Zen 5 (up to 5.0 GHz), 40 CU Radeon 8060S (gfx1151, RDNA 3.5), 50 TOPS XDNA2 NPU (118 platform TOPS), 48 GB soldered unified LPDDR5 locked at 6400 MT/s in retail (204.8 GB/s peak; note early previews cited 8000 MT/s / 256 GB/s).",
       "official_url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-388.html",
@@ -8378,7 +8703,11 @@
             "url": "https://huggingface.co/FastFlowLM"
           }
         ]
-      }
+      },
+      "price_status": "channel_est",
+      "price_source_url": "https://www.minisforum.com/",
+      "price_source_label": "Minisforum Retail",
+      "price_checked_at": "2026-12-21"
     }
   ]
 }
