@@ -22,9 +22,9 @@ class TestHardwareArena(unittest.TestCase):
     def test_overview_and_counts(self):
         ov = arena.get_overview()
         st = ov["stats"]
-        self.assertEqual(st["total_chips"], 82)
-        self.assertEqual(st["total_models"], 15)
-        self.assertEqual(st["total_cells"], 1230)
+        self.assertEqual(st["total_chips"], 83)
+        self.assertEqual(st["total_models"], 18)
+        self.assertEqual(st["total_cells"], 1494)
         self.assertGreaterEqual(st["total_submissions"], 150)
         self.assertIsNotNone(ov["top_submission"])
         tier_sum = (
@@ -47,7 +47,7 @@ class TestHardwareArena(unittest.TestCase):
 
     def test_leaderboard_and_categories(self):
         lb = arena.get_leaderboard(model_id="qwen25_15b", sort_by="arena_elo")
-        self.assertEqual(lb["count"], 82)
+        self.assertEqual(lb["count"], 83)
         self.assertGreaterEqual(len(lb["pareto_chip_ids"]), 3)
         self.assertGreater(lb["entries"][0]["arena_elo"], lb["entries"][-1]["arena_elo"])
 
@@ -77,8 +77,8 @@ class TestHardwareArena(unittest.TestCase):
 
     def test_matrix_and_winrate(self):
         mat = arena.get_matrix()
-        self.assertEqual(len(mat["rows"]), 82)
-        self.assertEqual(len(mat["models"]), 15)
+        self.assertEqual(len(mat["rows"]), 83)
+        self.assertEqual(len(mat["models"]), 18)
 
         wr = arena.get_winrate_matrix("qwen25_15b", limit=8)
         self.assertEqual(len(wr["chips"]), 8)
@@ -123,7 +123,7 @@ class TestHardwareArena(unittest.TestCase):
             self.assertGreater(float(s["decode_tps"]), 0.0)
 
         with_usage = [c for c in chips if c.get("usage")]
-        self.assertEqual(len(with_usage), 82, "All 82 chips must carry a usage guide")
+        self.assertEqual(len(with_usage), 83, "All 83 chips must carry a usage guide")
         for c in with_usage:
             u = c["usage"]
             self.assertTrue(u.get("sdk_name"))
@@ -222,8 +222,8 @@ class TestHardwareArena(unittest.TestCase):
                 self.assertTrue(u_str.startswith("https://"), f"Non-https URL in submission {s['id']}: {lk}")
                 self.assertNotIn("://modelscope.cn/", u_str, f"Bare modelscope.cn URL in {s['id']}.links: {lk}")
 
-        # 100% of models (15) carry Schema v2.0 metadata and valid links[]
-        self.assertEqual(len(models), 15)
+        # 100% of models (18) carry Schema v2.0 metadata and valid links[]
+        self.assertEqual(len(models), 18)
         for m in models:
             self.assertIn(m.get("paradigm"), valid_paradigms, f"Model {m['id']} invalid paradigm: {m.get('paradigm')}")
             self.assertIsInstance(m.get("modalities"), list)
@@ -240,7 +240,7 @@ class TestHardwareArena(unittest.TestCase):
                 self.assertTrue(u_str.startswith("https://"))
                 self.assertNotIn("://modelscope.cn/", u_str, f"Bare modelscope.cn URL in model {m['id']}: {lk}")
 
-        # 82/82 (100%) chips have valid usage.links[] and usage.qwen35_npu_status, and 0 provenance contradictions
+        # 83/83 (100%) chips have valid usage.links[] and usage.qwen35_npu_status, and 0 provenance contradictions
         v2_usage_chips = 0
         for c in chips:
             u = c.get("usage") or {}
@@ -261,7 +261,7 @@ class TestHardwareArena(unittest.TestCase):
                 self.assertTrue(u_str.startswith("https://"), f"Non-https URL in chip {c['id']}: {lk}")
                 self.assertNotIn("://modelscope.cn/", u_str, f"Bare modelscope.cn URL in chip {c['id']}: {lk}")
             v2_usage_chips += 1
-        self.assertEqual(v2_usage_chips, 82, f"Expected 82/82 chips with Schema v2.0 usage.links & qwen35_npu_status, got {v2_usage_chips}")
+        self.assertEqual(v2_usage_chips, 83, f"Expected 83/83 chips with Schema v2.0 usage.links & qwen35_npu_status, got {v2_usage_chips}")
 
     def test_submit_benchmark_normalizes_multi_links(self):
         raw = [
@@ -946,6 +946,42 @@ class TestHardwareArena(unittest.TestCase):
                 else:
                     self.assertIn("Star on GitHub", txt, f"Missing EN Star CTA in {p}")
                     self.assertIn("Submit Board", txt, f"Missing EN Submit CTA in {p}")
+
+
+    def test_price_basis_and_dec2026_additions(self):
+        chips, models, _ = arena.load_arena_db()
+        valid_basis = {"soc_bare", "module_som", "devkit_sbc", "full_system", "undisclosed"}
+        for c in chips:
+            basis = c.get("price_basis")
+            self.assertIn(basis, valid_basis, f"Invalid price_basis on {c['id']}: {basis}")
+            has_price = c.get("price_usd") is not None and float(c["price_usd"]) > 0
+            if has_price:
+                self.assertNotEqual(basis, "undisclosed", f"Priced chip {c['id']} cannot be undisclosed")
+            else:
+                self.assertEqual(basis, "undisclosed", f"Unpriced chip {c['id']} must be undisclosed")
+
+        chip_map = {c["id"]: c for c in chips}
+        self.assertIn("minisforum_t5_max_388", chip_map)
+        t5 = chip_map["minisforum_t5_max_388"]
+        self.assertEqual(t5["price_basis"], "full_system")
+        self.assertEqual(t5["mem_type"], "LPDDR5-6400")
+        self.assertAlmostEqual(t5["mem_bw_peak_gbs"], 204.8, places=1)
+        # Ensure _chip_brief surfaces price_basis & price_note
+        brief = arena._chip_brief(t5)
+        self.assertEqual(brief["price_basis"], "full_system")
+        self.assertTrue(brief["price_note"])
+
+        model_map = {m["id"]: m for m in models}
+        for mid in ("qwen4_35b_a3b", "muse_glimmer_15_30b", "nemochonk_nano_95b_a7b"):
+            self.assertIn(mid, model_map)
+            r_t5 = sim.simulate_strategies(t5, model_map[mid])
+            self.assertIn("strategies", r_t5)
+        # Muse Glimmer 1.5 fits on 48GB T5 Max-388; NemoChonk Nano 95B OOMs on 48GB
+        self.assertFalse(sim.simulate_strategies(t5, model_map["muse_glimmer_15_30b"])["oom"])
+        self.assertTrue(sim.simulate_strategies(t5, model_map["nemochonk_nano_95b_a7b"])["oom"])
+        # Qwen4-35B-A3B (~29.2GB w/ PLE+MTP) fits 48GB T5 Max-388, OOMs 16GB RK3588
+        self.assertFalse(sim.simulate_strategies(t5, model_map["qwen4_35b_a3b"])["oom"])
+        self.assertTrue(sim.simulate_strategies(chip_map["rk3588"], model_map["qwen4_35b_a3b"])["oom"])
 
 
 if __name__ == "__main__":

@@ -206,7 +206,13 @@ def model_footprint(model: Dict[str, Any], kv_len: Optional[int] = None) -> Dict
 
         weights_bytes = active_params * bpw
         moe_active_ffn_bytes = routed_active_ffn_params * bpw
-        total_weights_bytes = (total_params - vis_params) * bpw + vis_params * bytes_per_weight(8, model.get("group_size", 64))
+        aux_stored_params = float(model.get("aux_stored_params_b", 0.0)) * 1e9
+        total_weights_bytes = (
+            (total_params - vis_params) * bpw
+            + aux_stored_params * bpw
+            + vis_params * bytes_per_weight(8, model.get("group_size", 64))
+        )
+        total_params += aux_stored_params
         embed_bytes = vocab * d * bpw
         head_q4_bytes = embed_bytes
         head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw
@@ -218,11 +224,13 @@ def model_footprint(model: Dict[str, Any], kv_len: Optional[int] = None) -> Dict
 
     else:
         attn_params = d * (nh * hd + 2 * nkv * hd) + (nh * hd) * d
+        vis_params = float(model.get("vision_enc_params_m", 0.0)) * 1e6
         active_params = L * (attn_params + mlp_params)
-        total_params = active_params
+        total_params = active_params + vis_params
 
         weights_bytes = active_params * bpw
-        total_weights_bytes = weights_bytes
+        vis_bytes = vis_params * bytes_per_weight(8, model.get("group_size", 64))
+        total_weights_bytes = weights_bytes + vis_bytes
         embed_bytes = vocab * d * bpw
         head_q4_bytes = embed_bytes
         head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw

@@ -1891,6 +1891,23 @@ function setLang(lang) {
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
 function priceFmt(p) { return p && Number(p) > 0 ? `$${p}` : "—"; }
+function priceBasisShort(basis) {
+  const map = {
+    en: { soc_bare: "SoC", module_som: "SOM/Card", devkit_sbc: "DevKit", full_system: "System" },
+    zh: { soc_bare: "裸片", module_som: "核心板", devkit_sbc: "开发板", full_system: "整机" },
+    ja: { soc_bare: "SoC", module_som: "SOM", devkit_sbc: "開発板", full_system: "完成品" },
+    ko: { soc_bare: "SoC", module_som: "SOM", devkit_sbc: "개발키트", full_system: "완제품" },
+  };
+  const lang = (typeof STATE !== "undefined" && STATE.lang && map[STATE.lang]) ? STATE.lang : "en";
+  return map[lang][basis] || "";
+}
+function priceBasisBadge(p, basis, note) {
+  if (!p || Number(p) <= 0) return "—";
+  const lbl = priceBasisShort(basis);
+  if (!lbl) return `$${p}`;
+  const titleAttr = note ? ` title="${esc(note)}"` : "";
+  return `$${p} <span class="mono" style="font-size:10px;opacity:.78;"${titleAttr}>[${esc(lbl)}]</span>`;
+}
 function supplyLabel(st) { return ({ MP: "MP", ES_Sample: "ES Sample", Roadmap: "Roadmap" })[st] || st || "—"; }
 function shortModelName(name) {
   return String(name || "").replace("DualFFN 0.3B + 6L Audio Encoder", "0.3B").replace("DualFFN 0.3B + 6L Audio", "0.3B").split(" (")[0].trim();
@@ -3015,7 +3032,7 @@ function renderLeaderboardTable() {
             <div class="vendor-avatar">${esc(vMono)}</div>
             <div>
               <div class="chip-title">${esc(c.name)} ${multiBadge} ${extLink} ${pareto}</div>
-              <div class="chip-sub">${priceFmt(effPrice)}${chipCount > 1 ? ` (${chipCount}×)` : ""} · ${chipCount > 1 ? e.power_w : c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s · ${supplyLabel(c.supply_status)}</div>
+              <div class="chip-sub">${priceBasisBadge(effPrice, c.price_basis, c.price_note)}${chipCount > 1 ? ` (${chipCount}×)` : ""} · ${chipCount > 1 ? e.power_w : c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s · ${supplyLabel(c.supply_status)}</div>
             </div>
           </div>
         </td>
@@ -3270,7 +3287,7 @@ function renderScatter() {
     const p = pts[Number(el.dataset.idx)];
     el.addEventListener("mouseenter", ev => {
       const mTag = (p.chip_count || 1) > 1 ? ` (${p.chip_count}× Cascade)` : "";
-      tip.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">${esc(p.chip.name)}${esc(mTag)}</div><div style="color:#9ca3af;margin-bottom:4px;">Elo ${p.arena_elo} ±${p.elo_ci} · ${esc(p.tier_label)}</div><div>Decode: <b>${p.decode_tps} tok/s</b> · ${priceFmt(p.effective_price_usd || p.chip.price_usd)} · ${(p.chip_count || 1) > 1 ? p.power_w : p.chip.tdp_w}W</div>`;
+      tip.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">${esc(p.chip.name)}${esc(mTag)}</div><div style="color:#9ca3af;margin-bottom:4px;">Elo ${p.arena_elo} ±${p.elo_ci} · ${esc(p.tier_label)}</div><div>Decode: <b>${p.decode_tps} tok/s</b> · ${priceBasisBadge(p.effective_price_usd || p.chip.price_usd, p.chip.price_basis, p.chip.price_note)} · ${(p.chip_count || 1) > 1 ? p.power_w : p.chip.tdp_w}W</div>`;
       tip.style.display = "block"; tip.style.left = Math.min(window.innerWidth - 290, ev.clientX + 14) + "px"; tip.style.top = Math.max(12, ev.clientY - 12) + "px";
     });
     el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
@@ -3382,7 +3399,7 @@ async function loadCompare() {
   rsvg.innerHTML = rhtml;
 
   const ths = data.series.map((s, i) => `<th><span style="color:${COMPARE_COLORS[i]};">●</span> ${esc(s.chip.name)}</th>`).join("");
-  const rows = [["Price", s => priceFmt(s.chip.price_usd)], ["TDP", s => `${s.chip.tdp_w} W`], ["Bandwidth", s => `${s.chip.mem_bw_eff_gbs} GB/s`], ["NPU", s => `${s.chip.npu_tops_int8} TOPS`], ["RAM", s => `${s.chip.ram_gb_default} GB`], ["Supply", s => supplyLabel(s.chip.supply_status)], ["Package", s => s.chip.package_type || "—"]]
+  const rows = [["Price", s => `${priceFmt(s.chip.price_usd)}${priceBasisShort(s.chip.price_basis) ? " [" + priceBasisShort(s.chip.price_basis) + "]" : ""}`], ["TDP", s => `${s.chip.tdp_w} W`], ["Bandwidth", s => `${s.chip.mem_bw_eff_gbs} GB/s`], ["NPU", s => `${s.chip.npu_tops_int8} TOPS`], ["RAM", s => `${s.chip.ram_gb_default} GB`], ["Supply", s => supplyLabel(s.chip.supply_status)], ["Package", s => s.chip.package_type || "—"]]
     .map(([lbl, fn]) => `<tr><td style="font-weight:600;color:var(--muted);">${lbl}</td>${data.series.map(s => `<td class="mono">${esc(fn(s))}</td>`).join("")}</tr>`).join("");
   document.getElementById("compare-spec-table").innerHTML = `<table class="lb"><thead><tr><th>Spec</th>${ths}</tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -3399,7 +3416,7 @@ async function openCellDrawer(chipId, modelId) {
     : "";
   const modelLinkPills = renderLinkPills(normalizeLinks(m.links));
   const safeOfficial = safeHttpsUrl(c.official_url);
-  document.getElementById("drawer-sub").innerHTML = `${esc(c.vendor)} · ${priceFmt(c.price_usd)} · ${c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s${esc(paramMeta)} ${safeOfficial ? `· <a style="color:var(--blue);text-decoration:none;" href="${esc(safeOfficial)}" target="_blank" rel="noopener">Official Spec ↗</a>` : ""}${modelLinkPills}`;
+  document.getElementById("drawer-sub").innerHTML = `${esc(c.vendor)} · ${priceBasisBadge(c.price_usd, c.price_basis, c.price_note)} · ${c.tdp_w}W · ${c.mem_bw_eff_gbs} GB/s${esc(paramMeta)} ${safeOfficial ? `· <a style="color:var(--blue);text-decoration:none;" href="${esc(safeOfficial)}" target="_blank" rel="noopener">Official Spec ↗</a>` : ""}${modelLinkPills}`;
 
   const bestChipCount = data.recipes.length ? (data.recipes[0].chip_count || 1) : 1;
   const ceilTps = Number((Math.max(simB.sim_ar_upper_tps || 0, simB.sim_accel_upper_tps || 0) * (bestChipCount || 1)).toFixed(2));

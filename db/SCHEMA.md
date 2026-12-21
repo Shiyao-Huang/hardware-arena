@@ -1,8 +1,8 @@
 # XChips (`xchips.org`) Database Schema v2.0
 
 > **Schema Version**: `2.0`  
-> **Canonical Matrix**: `82` Chips × `15` Models (`1,230` cells)  
-> **Last Updated**: `2026-12-16`  
+> **Canonical Matrix**: `83` Chips × `18` Models (`1,494` cells)  
+> **Last Updated**: `2026-12-21`  
 > **Files Covered**: `db/chips.json`, `db/models.json`, `db/arena_submissions.json`, and compiled static bundle `docs/data/arena_bundle.json`.
 
 Schema v2.0 standardizes **100% verifiable external link provenance (`LinkRef`)**, **four model-architecture paradigms** (Dense GQA, Hybrid `GatedDeltaNet`, Multimodal PLE, and Sparse MoE Hybrid), and **explicit `Qwen3.5` (`GatedDeltaNet`) NPU readiness** across all chips, models, and benchmark submissions while keeping `sim.py` dense-model calibration **bit-identical (`MAPE = 2.00%`)**.
@@ -73,7 +73,9 @@ Every external link list (`chips[*].usage.links`, `models[*].links`, `submission
 | `gpu_tflops_fp16` | `float` | Yes | GPU FP16 TFLOPS (for discrete-GPU-less TPU/NPU boxes like `bm1684x`/`ascend_310p`, explicitly document in `notes` that this represents NPU/TPU FP16). |
 | `accel_bw_eff_gbs` | `float` | Yes | Effective sustained memory bandwidth (GB/s) seen by the primary accelerator (GPU/NPU/3D-DRAM). |
 | `tdp_w` | `float` | Yes | Typical sustained TDP (Watts). |
-| `price_usd` | `float` | No | Public bare-chip, SOM, dev-kit, or base-system USD price (omit when undisclosed; clarify tier in `notes`). |
+| `price_usd` | `float` | No | Public bare-chip, SOM, dev-kit, or base-system USD price (omit when undisclosed; always pair with `price_basis`). |
+| `price_basis` | `string` (enum) | **Yes** | Explicit pricing unit: `soc_bare` (bare chip volume ref) \| `module_som` (SOM / M.2 / PCIe card / HAT) \| `devkit_sbc` (dev kit / SBC board) \| `full_system` (retail mini-PC / laptop / desktop box) \| `undisclosed`. |
+| `price_note` | `string` | No | Optional street-price, SKU, or MSRP-vs-promo context (e.g., `"Retail 48GB box (~$1,859 list; promos near $1,550)"`). |
 | `source` | `string` (enum) | No | `public_vendor_spec` \| `nda_vendor_briefing`. **Never** label NDA-only or pre-announcement briefing specs as `public_vendor_spec`. |
 | `official_url` | `string` | Yes | Live-verified vendor/product reference URL (`https://...`). |
 | `supply` | `Supply` | Yes | `status` (`MP` \| `ES_Sample` \| `Roadmap`), `mp_date`, `lead_time_weeks`, `som_available`, `min_volume_direct`, `yield_risk`, `supply_note`. |

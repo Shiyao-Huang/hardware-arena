@@ -73,7 +73,47 @@ VS_PAIRS = [
     ("hailo-10h-vs-rk3588", "hailo_10h_ai_hat2", "rk3588", "Hailo-10H AI HAT+ 2 vs RK3588"),
     ("apple-m5-max-vs-dgx-spark", "apple_m5_max", "nvidia_dgx_spark_gb10", "Apple M5 Max vs NVIDIA DGX Spark GB10"),
     ("dgx-spark-vs-ryzen-ai-max-395", "nvidia_dgx_spark_gb10", "amd_ryzen_ai_max_395", "NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+"),
+    ("t5-max-388-vs-ryzen-ai-max-395", "minisforum_t5_max_388", "amd_ryzen_ai_max_395", "T5 Max-388 vs Ryzen AI Max+ 395"),
 ]
+
+PRICE_BASIS_LABELS = {
+    "en": {
+        "soc_bare": "SoC",
+        "module_som": "SOM/Card",
+        "devkit_sbc": "DevKit/SBC",
+        "full_system": "System",
+        "undisclosed": "—",
+    },
+    "zh": {
+        "soc_bare": "裸片",
+        "module_som": "核心板/卡",
+        "devkit_sbc": "开发板",
+        "full_system": "整机",
+        "undisclosed": "—",
+    },
+    "ja": {
+        "soc_bare": "SoC",
+        "module_som": "SOM/カード",
+        "devkit_sbc": "開発キット",
+        "full_system": "完成品",
+        "undisclosed": "—",
+    },
+    "ko": {
+        "soc_bare": "SoC",
+        "module_som": "SOM/카드",
+        "devkit_sbc": "개발키트",
+        "full_system": "완제품",
+        "undisclosed": "—",
+    },
+}
+
+PRICE_BASIS_CLASS = {
+    "soc_bare": "pill-gray",
+    "module_som": "pill-blue",
+    "devkit_sbc": "pill-amber",
+    "full_system": "pill-green",
+    "undisclosed": "pill-gray",
+}
 
 Q35_CLASS = {
     "verified_native": "pill-green",
@@ -692,6 +732,22 @@ def _fmt_price(price, lang: str = "en") -> str:
     if p <= 0:
         return UI[lang]["undisclosed"]
     return f"${p:g}"
+
+
+def _price_basis_pill(basis: str, lang: str = "en") -> str:
+    b = basis or "undisclosed"
+    if b == "undisclosed":
+        return ""
+    lbl = PRICE_BASIS_LABELS[lang].get(b, b)
+    cls = PRICE_BASIS_CLASS.get(b, "pill-gray")
+    return f' <span class="pill {cls}" style="font-size:10.5px;padding:1px 6px;">{_esc(lbl)}</span>'
+
+
+def _fmt_price_html(price, basis: str = "undisclosed", lang: str = "en") -> str:
+    txt = _esc(_fmt_price(price, lang))
+    if not price or float(price or 0) <= 0:
+        return txt
+    return txt + _price_basis_pill(basis, lang)
 
 
 def _fmt_tps(v) -> str:
@@ -1334,7 +1390,7 @@ def _build_chip_pages(lang: str, base_dir: pathlib.Path, chips, models, subs, lb
             f'<td class="num">{_esc(c.get("ram_gb_default", ""))} GB</td>'
             f'<td class="num">{_esc(c.get("mem_bw_eff_gbs", ""))} GB/s</td>'
             f'<td class="num">{_esc(c.get("npu_tops_int8", 0))} TOPS</td>'
-            f'<td class="num">{_esc(_fmt_price(c.get("price_usd"), lang))}</td>'
+            f'<td class="num">{_fmt_price_html(c.get("price_usd"), c.get("price_basis", "undisclosed"), lang)}</td>'
             f'<td class="num">{_esc(q35_2b_txt)}</td>'
             f'<td>{_q35_pill(q35, lang)}</td>'
             f'<td class="num">{len(c_subs)}</td>'
@@ -1493,7 +1549,7 @@ def _build_chip_pages(lang: str, base_dir: pathlib.Path, chips, models, subs, lb
   <div class="card"><div class="stat-k">{_esc(u["stat_bw"])}</div><div class="stat-v">{_esc(c.get("mem_bw_eff_gbs", "—"))} GB/s</div><div class="stat-s">{_esc(u["stat_peak"].format(peak=c.get("mem_bw_peak_gbs", "—")))} · {_esc(c.get("mem_type", ""))}</div></div>
   <div class="card"><div class="stat-k">{_esc(u["stat_mem"])}</div><div class="stat-v">{_esc(c.get("ram_gb_default", "—"))} GB</div><div class="stat-s">{_esc(u["stat_opts"].format(opts=ram_opts))}</div></div>
   <div class="card"><div class="stat-k">{_esc(u["stat_npu"])}</div><div class="stat-v">{_esc(c.get("npu_tops_int8", 0))} TOPS</div><div class="stat-s">INT4: {_esc(c.get("npu_tops_int4", 0))} TOPS · GPU {_esc(c.get("gpu_tflops_fp16", 0))} TF</div></div>
-  <div class="card"><div class="stat-k">{_esc(u["stat_tdp_price"])}</div><div class="stat-v">{_esc(_fmt_price(c.get("price_usd"), lang))}</div><div class="stat-s">{_esc(c.get("tdp_w", "—"))} W TDP</div></div>
+  <div class="card"><div class="stat-k">{_esc(u["stat_tdp_price"])}</div><div class="stat-v">{_fmt_price_html(c.get("price_usd"), c.get("price_basis", "undisclosed"), lang)}</div><div class="stat-s">{_esc(c.get("tdp_w", "—"))} W TDP{(" · " + _esc(c["price_note"])) if c.get("price_note") else ""}</div></div>
 </div>
 
 <h2>{_esc(u["chip_tbl_h2"].format(name=c["name"]))}</h2>
@@ -1650,7 +1706,7 @@ def _build_model_pages(lang: str, base_dir: pathlib.Path, models, lb_by_model):
             rows.append(
                 f'<tr class="{"verified-row" if is_ver else ""}">'
                 f'<td class="num">#{e["rank"]}</td>'
-                f'<td><a href="{chip_href}"><strong>{_esc(e["chip"]["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(e["chip"]["vendor"])} · {_esc(_fmt_price(e["effective_price_usd"], lang))}</div></td>'
+                f'<td><a href="{chip_href}"><strong>{_esc(e["chip"]["name"])}</strong></a><div style="font-size:12px;color:var(--muted)">{_esc(e["chip"]["vendor"])} · {_fmt_price_html(e["effective_price_usd"], e["chip"].get("price_basis", "undisclosed"), lang)}</div></td>'
                 f'<td class="num">{tps_txt}{cc}</td>'
                 f'<td class="num">{e["arena_elo"]}</td>'
                 f'<td class="num">{e["tps_per_dollar"]:.2f}</td>'
@@ -1746,8 +1802,8 @@ def _build_vs_pages(lang: str, base_dir: pathlib.Path, chips, models, lb_by_mode
             f'<div class="card">'
             f'<h3 style="margin-top:0;"><a href="{_lp(lang, f"/vs/{slug}/")}">{_esc(label)}</a></h3>'
             f'<div style="font-size:13px;color:var(--ink2);margin-bottom:8px;">'
-            f'<strong>{_esc(ca["name"])}</strong> ({_esc(_fmt_price(ca.get("price_usd"), lang))}, {_esc(ca.get("mem_bw_eff_gbs"))} GB/s) vs '
-            f'<strong>{_esc(cb["name"])}</strong> ({_esc(_fmt_price(cb.get("price_usd"), lang))}, {_esc(cb.get("mem_bw_eff_gbs"))} GB/s)'
+            f'<strong>{_esc(ca["name"])}</strong> ({_fmt_price_html(ca.get("price_usd"), ca.get("price_basis", "undisclosed"), lang)}, {_esc(ca.get("mem_bw_eff_gbs"))} GB/s) vs '
+            f'<strong>{_esc(cb["name"])}</strong> ({_fmt_price_html(cb.get("price_usd"), cb.get("price_basis", "undisclosed"), lang)}, {_esc(cb.get("mem_bw_eff_gbs"))} GB/s)'
             f'</div>'
             f'<div style="font-size:12.5px;color:var(--muted);">Qwen3.5-2B: <span class="num">{_esc(sa)}</span> vs <span class="num">{_esc(sb)}</span></div>'
             f"</div>"
@@ -1817,7 +1873,7 @@ def _build_vs_pages(lang: str, base_dir: pathlib.Path, chips, models, lb_by_mode
     <div style="margin-bottom:8px;">{_q35_pill(ua.get("qwen35_npu_status", "nda_unverified"), lang)}</div>
     <div style="font-size:13.5px;color:var(--ink2);">
       <strong>{_esc(u["th_ram"])}:</strong> {_esc(ca.get("ram_gb_default"))} GB · <strong>{_esc(u["th_bw"])}:</strong> {_esc(ca.get("mem_bw_eff_gbs"))} GB/s<br/>
-      <strong>NPU:</strong> {_esc(ca.get("npu_tops_int8", 0))} TOPS INT8 · <strong>TDP:</strong> {_esc(ca.get("tdp_w"))} W · <strong>{_esc(u["th_price"])}:</strong> {_esc(_fmt_price(ca.get("price_usd"), lang))}<br/>
+      <strong>NPU:</strong> {_esc(ca.get("npu_tops_int8", 0))} TOPS INT8 · <strong>TDP:</strong> {_esc(ca.get("tdp_w"))} W · <strong>{_esc(u["th_price"])}:</strong> {_fmt_price_html(ca.get("price_usd"), ca.get("price_basis", "undisclosed"), lang)}<br/>
       <strong>{_esc(u["sdk_lbl"])}</strong> {_esc(ua.get("sdk_name") or "—")}
     </div>
   </div>
@@ -1826,7 +1882,7 @@ def _build_vs_pages(lang: str, base_dir: pathlib.Path, chips, models, lb_by_mode
     <div style="margin-bottom:8px;">{_q35_pill(ub.get("qwen35_npu_status", "nda_unverified"), lang)}</div>
     <div style="font-size:13.5px;color:var(--ink2);">
       <strong>{_esc(u["th_ram"])}:</strong> {_esc(cb.get("ram_gb_default"))} GB · <strong>{_esc(u["th_bw"])}:</strong> {_esc(cb.get("mem_bw_eff_gbs"))} GB/s<br/>
-      <strong>NPU:</strong> {_esc(cb.get("npu_tops_int8", 0))} TOPS INT8 · <strong>TDP:</strong> {_esc(cb.get("tdp_w"))} W · <strong>{_esc(u["th_price"])}:</strong> {_esc(_fmt_price(cb.get("price_usd"), lang))}<br/>
+      <strong>NPU:</strong> {_esc(cb.get("npu_tops_int8", 0))} TOPS INT8 · <strong>TDP:</strong> {_esc(cb.get("tdp_w"))} W · <strong>{_esc(u["th_price"])}:</strong> {_fmt_price_html(cb.get("price_usd"), cb.get("price_basis", "undisclosed"), lang)}<br/>
       <strong>{_esc(u["sdk_lbl"])}</strong> {_esc(ub.get("sdk_name") or "—")}
     </div>
   </div>

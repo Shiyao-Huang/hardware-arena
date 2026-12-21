@@ -368,6 +368,8 @@ def _chip_brief(chip: Dict[str, Any]) -> Dict[str, Any]:
         "category": chip.get("category", "edge_soc"),
         "process_nm": chip.get("process_nm"),
         "price_usd": float(chip.get("price_usd") or 0.0),
+        "price_basis": chip.get("price_basis") or ("undisclosed" if not chip.get("price_usd") else "soc_bare"),
+        "price_note": chip.get("price_note") or "",
         "tdp_w": float(chip.get("tdp_w") or 0.0),
         "mem_bw_eff_gbs": float(chip.get("mem_bw_eff_gbs") or 0.0),
         "accel_bw_eff_gbs": float(chip.get("accel_bw_eff_gbs") or chip.get("mem_bw_eff_gbs") or 0.0),

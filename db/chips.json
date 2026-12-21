@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-16",
-  "notes": "Curated 82 edge AI SoCs, NPU coprocessors & desktop unified-memory accelerators (verified through 2026-12-16; strict separation of MP / ES_Sample / Roadmap and public_vendor_spec vs nda_vendor_briefing). Effective sustained memory bandwidths reflect realistic read bandwidth (~55-75% of peak unless bw_measured=true).",
+  "updated_at": "2026-12-21",
+  "notes": "Curated 83 edge AI SoCs, NPU coprocessors, SBCs & desktop/mini-PC unified-memory systems. Every entry carries explicit price_basis (soc_bare / module_som / devkit_sbc / full_system / undisclosed) so bare-chip BOM and full-box retail prices are never conflated.",
   "chips": [
     {
       "id": "rk3562",
@@ -108,7 +108,8 @@
             "url": "https://github.com/airockchip/rknn-toolkit2"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk3566",
@@ -203,7 +204,8 @@
             "url": "https://github.com/airockchip/rknn-toolkit2"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk3568",
@@ -294,7 +296,8 @@
             "url": "https://github.com/airockchip/rknn-toolkit2"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "rk3576",
@@ -410,7 +413,8 @@
             "url": "https://github.com/airockchip/rknn-toolkit2"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk3588",
@@ -541,7 +545,8 @@
             "url": "https://github.com/airockchip/rknn-toolkit2"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk3399",
@@ -629,7 +634,8 @@
             "url": "https://www.rock-chips.com/a/en/products/"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "rv1106",
@@ -717,7 +723,8 @@
             "url": "https://www.rock-chips.com/a/en/products/"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "allwinner_a527",
@@ -804,7 +811,8 @@
             "url": "https://github.com/alibaba/MNN"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "allwinner_a733",
@@ -902,7 +910,8 @@
             "url": "https://open.allwinnertech.com/"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "amlogic_s928x",
@@ -993,7 +1002,8 @@
             "url": "https://github.com/ggml-org/llama.cpp"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "bcm2711_pi4",
@@ -1077,7 +1087,8 @@
             "url": "https://www.modelscope.cn/organization/ggml-org"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "bcm2712_pi5",
@@ -1162,7 +1173,8 @@
             "url": "https://www.modelscope.cn/organization/ggml-org"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "rdk_x5",
@@ -1265,7 +1277,8 @@
             "url": "https://www.d-robotics.cc/rdkX5"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "ax650n",
@@ -1367,7 +1380,8 @@
             "url": "https://gitee.com/axera"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "bm1684x",
@@ -1463,7 +1477,8 @@
             "url": "https://gitee.com/sophgo"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "ascend_310b",
@@ -1557,7 +1572,8 @@
           }
         ]
       },
-      "notes": "Two distinct bins: Ascend 310B4 (8 TOPS INT8 / 4 TF FP16, 25.6 GB/s) and Ascend 310B1 (20 TOPS INT8 / 10 TF FP16, 51.2 GB/s, Orange Pi AIpro 20T up to 24 GB). Note: gpu_tflops_fp16=10.0 reflects Da Vinci V300 NPU FP16 TFLOPS (no discrete GPU; no BF16). NOT supported by vllm-ascend (explicitly 'unplanned yet') or verified in llama.cpp CANN; see ascend_310p / atlas_300i_duo for Qwen3.5."
+      "notes": "Two distinct bins: Ascend 310B4 (8 TOPS INT8 / 4 TF FP16, 25.6 GB/s) and Ascend 310B1 (20 TOPS INT8 / 10 TF FP16, 51.2 GB/s, Orange Pi AIpro 20T up to 24 GB). Note: gpu_tflops_fp16=10.0 reflects Da Vinci V300 NPU FP16 TFLOPS (no discrete GPU; no BF16). NOT supported by vllm-ascend (explicitly 'unplanned yet') or verified in llama.cpp CANN; see ascend_310p / atlas_300i_duo for Qwen3.5.",
+      "price_basis": "undisclosed"
     },
     {
       "id": "qcs6490",
@@ -1658,7 +1674,8 @@
             "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "qcs8550",
@@ -1763,7 +1780,8 @@
             "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "snapdragon_8_gen3",
@@ -1866,7 +1884,8 @@
             "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "mtk_genio_700",
@@ -1969,7 +1988,8 @@
             "url": "https://github.com/ggml-org/llama.cpp"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "mtk_genio_1200",
@@ -2073,7 +2093,8 @@
             "url": "https://github.com/ggml-org/llama.cpp"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "jetson_orin_nano_8g",
@@ -2169,7 +2190,8 @@
             "url": "https://developer.nvidia.com/embedded/jetson-benchmarks"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "jetson_orin_nano_super",
@@ -2270,7 +2292,9 @@
         ]
       },
       "notes": "Ampere SM87, 67 INT8 TOPS SPARSE (~33 dense), 102 GB/s LPDDR5, 7-25W; Dev Kit launched at $249 MSRP (2026 street ~$399); supports TensorRT-Edge-LLM (INT4/FP16 only, NO native FP8/FP4 compute).",
-      "price_usd": 249.0
+      "price_usd": 249.0,
+      "price_basis": "devkit_sbc",
+      "price_note": "Launch MSRP $249 Dev Kit (2026 street ~$399)"
     },
     {
       "id": "jetson_orin_nx_16g",
@@ -2371,7 +2395,8 @@
             "url": "https://developer.nvidia.com/embedded/jetson-benchmarks"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "jetson_agx_orin_64g",
@@ -2471,7 +2496,8 @@
             "url": "https://developer.nvidia.com/embedded/jetson-benchmarks"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "apple_m1",
@@ -2573,7 +2599,8 @@
             "url": "https://github.com/ggml-org/llama.cpp"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "apple_m4",
@@ -2671,7 +2698,8 @@
             "url": "https://www.modelscope.cn/organization/mlx-community"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "apple_m4_max",
@@ -2770,7 +2798,8 @@
             "url": "https://www.modelscope.cn/organization/mlx-community"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "intel_n100",
@@ -2861,7 +2890,8 @@
             "url": "https://github.com/ggml-org/llama.cpp"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "amd_ryzen_ai_hx370",
@@ -2968,7 +2998,8 @@
             "url": "https://fastflowlm.com/docs/benchmarks/qwen3.5_results/"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "rk3506",
@@ -3053,7 +3084,8 @@
             "url": "https://www.rock-chips.com/a/en/products/RK35_Series/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk3326",
@@ -3144,7 +3176,8 @@
         "gotchas": [
           "Legacy 28nm 4x Cortex-A35 (modeled as A53 @ 1.5 GHz, ARMv8.0 — no SDOT) with 1-2 GB RAM and no NPU; strictly limited to <=0.5B CPU-only models."
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk3572",
@@ -3266,7 +3299,8 @@
             "url": "https://www.modelscope.cn/organization/t-firefly"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk3668",
@@ -3355,7 +3389,8 @@
             "url": "https://www.rock-chips.com/a/en/products/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk3688",
@@ -3444,7 +3479,8 @@
             "url": "https://www.rock-chips.com/a/en/products/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rk1820",
@@ -3563,7 +3599,9 @@
             "url": "https://www.modelscope.cn/organization/t-firefly"
           }
         ]
-      }
+      },
+      "price_basis": "module_som",
+      "price_note": "M.2/SO-DIMM 2.5GB 3D-DRAM card (~$110 typical; $70-$150+ range)"
     },
     {
       "id": "rk1828",
@@ -3682,7 +3720,9 @@
             "url": "https://www.modelscope.cn/organization/t-firefly"
           }
         ]
-      }
+      },
+      "price_basis": "module_som",
+      "price_note": "M.2/SO-DIMM 5GB 3D-DRAM card (~$160 typical, ~1,100 RMB)"
     },
     {
       "id": "rk1860",
@@ -3782,7 +3822,8 @@
             "url": "https://www.rock-chips.com/a/en/products/"
           }
         ]
-      }
+      },
+      "price_basis": "module_som"
     },
     {
       "id": "allwinner_mr536",
@@ -3891,7 +3932,8 @@
             "url": "https://github.com/alibaba/MNN"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "allwinner_t736",
@@ -4006,7 +4048,8 @@
             "url": "https://github.com/alibaba/MNN"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "mtk_genio_720",
@@ -4121,7 +4164,8 @@
             "url": "https://github.com/pytorch/executorch/blob/main/backends/mediatek/README.md"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "mtk_genio_5100",
@@ -4230,7 +4274,8 @@
             "url": "https://github.com/pytorch/executorch/blob/main/backends/mediatek/README.md"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "mtk_mt8875",
@@ -4326,7 +4371,8 @@
             "url": "https://www.mediatek.com/modem-iot-longevity"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "mtk_mt8883",
@@ -4425,7 +4471,8 @@
             "url": "https://www.mediatek.com/iot/modem-based-iot/mt8883"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "mtk_mt8893",
@@ -4523,7 +4570,8 @@
             "url": "https://www.mediatek.com/iot/modem-based-iot/mt8893"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "amicro_am810x",
@@ -4608,7 +4656,8 @@
             "url": "https://www.amicro.com.cn/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "amicro_am710x",
@@ -4684,7 +4733,8 @@
             "url": "https://www.amicro.com.cn/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "sigmastar_ssu9361",
@@ -4758,7 +4808,8 @@
             "url": "https://www.comake.online/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "sigmastar_ssu9588",
@@ -4840,7 +4891,8 @@
             "url": "https://www.comake.online/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "unisoc_uis7885",
@@ -4958,7 +5010,8 @@
             "url": "https://github.com/ggml-org/llama.cpp"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "unisoc_n02",
@@ -5040,7 +5093,8 @@
             "url": "https://www.unisoc.com/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "guangyu_wd1",
@@ -5127,7 +5181,8 @@
             "url": "https://m.36kr.com/p/3951700909751433"
           }
         ]
-      }
+      },
+      "price_basis": "module_som"
     },
     {
       "id": "cix_p1",
@@ -5249,7 +5304,8 @@
             "url": "https://github.com/alibaba/MNN"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "cix_p2",
@@ -5339,7 +5395,8 @@
             "url": "https://developer.cixtech.com/"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "rdk_s100",
@@ -5443,7 +5500,8 @@
             "url": "https://huggingface.co/D-Robotics"
           }
         ]
-      }
+      },
+      "price_basis": "devkit_sbc"
     },
     {
       "id": "apple_m5",
@@ -5552,7 +5610,8 @@
             "url": "https://machinelearning.apple.com/research/exploring-llms-mlx-m5"
           }
         ]
-      }
+      },
+      "price_basis": "full_system"
     },
     {
       "id": "apple_m5_max",
@@ -5660,7 +5719,8 @@
             "url": "https://machinelearning.apple.com/research/exploring-llms-mlx-m5"
           }
         ]
-      }
+      },
+      "price_basis": "full_system"
     },
     {
       "id": "apple_m6",
@@ -5773,7 +5833,8 @@
             "url": "https://machinelearning.apple.com/research/exploring-llms-mlx-m5"
           }
         ]
-      }
+      },
+      "price_basis": "full_system"
     },
     {
       "id": "jetson_agx_thor_t5000",
@@ -5874,7 +5935,9 @@
             "url": "https://developer.nvidia.com/embedded/jetson-benchmarks"
           }
         ]
-      }
+      },
+      "price_basis": "devkit_sbc",
+      "price_note": "Official NVIDIA Developer Kit MSRP ($3,499, 128GB)"
     },
     {
       "id": "nvidia_dgx_spark_gb10",
@@ -5976,7 +6039,8 @@
             "url": "https://docs.nvidia.com/dgx/dgx-spark/hardware.html"
           }
         ]
-      }
+      },
+      "price_basis": "full_system"
     },
     {
       "id": "qcs9075_iq9",
@@ -6071,7 +6135,8 @@
             "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
-      }
+      },
+      "price_basis": "soc_bare"
     },
     {
       "id": "amd_ryzen_ai_max_395",
@@ -6174,7 +6239,9 @@
             "url": "https://fastflowlm.com/docs/benchmarks/qwen3.5_results/"
           }
         ]
-      }
+      },
+      "price_basis": "full_system",
+      "price_note": "64GB mini-PC starting price (~$1,399-$2,499+ by RAM/OEM)"
     },
     {
       "id": "intel_panther_lake",
@@ -6277,7 +6344,8 @@
             "url": "https://cdrdv2-public.intel.com/855291/Intel%C2%AE%20Core%E2%84%A2%20Ultra%20Processors%20Series%203%20for%20Edge%20Overview_2.pdf"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "hailo_10h_ai_hat2",
@@ -6368,7 +6436,9 @@
             "url": "https://www.raspberrypi.com/products/ai-hat-plus-2/"
           }
         ]
-      }
+      },
+      "price_basis": "module_som",
+      "price_note": "Raspberry Pi AI HAT+ 2 retail ($130-$200, host RPi 5 extra)"
     },
     {
       "id": "ax8860",
@@ -6469,7 +6539,8 @@
             "url": "https://pulsar2-docs.readthedocs.io/en/latest/appendix/build_llm.html"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "ascend_310p",
@@ -6574,7 +6645,9 @@
             "url": "https://modelers.cn/models"
           }
         ]
-      }
+      },
+      "price_basis": "full_system",
+      "price_note": "Orange Pi AI Studio 48GB mini-PC (~$955; 96GB ~$1,100)"
     },
     {
       "id": "atlas_300i_duo",
@@ -6678,7 +6751,9 @@
             "url": "https://modelers.cn/models"
           }
         ]
-      }
+      },
+      "price_basis": "module_som",
+      "price_note": "Dual-310P PCIe card / AI Studio Pro 96GB domestic (~$1,909-$2,200)"
     },
     {
       "id": "cv84x6",
@@ -6773,7 +6848,8 @@
             "url": "https://gitee.com/sophgo"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "rdk_s100p",
@@ -6876,7 +6952,8 @@
             "url": "https://huggingface.co/D-Robotics"
           }
         ]
-      }
+      },
+      "price_basis": "devkit_sbc"
     },
     {
       "id": "rdk_s600",
@@ -6979,7 +7056,8 @@
             "url": "https://huggingface.co/D-Robotics"
           }
         ]
-      }
+      },
+      "price_basis": "devkit_sbc"
     },
     {
       "id": "apple_m5_pro",
@@ -7086,7 +7164,8 @@
             "url": "https://machinelearning.apple.com/research/exploring-llms-mlx-m5"
           }
         ]
-      }
+      },
+      "price_basis": "full_system"
     },
     {
       "id": "apple_m5_ultra",
@@ -7193,7 +7272,8 @@
             "url": "https://machinelearning.apple.com/research/exploring-llms-mlx-m5"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "jetson_thor_t4000",
@@ -7292,7 +7372,9 @@
             "url": "https://developer.nvidia.com/embedded/jetson-benchmarks"
           }
         ]
-      }
+      },
+      "price_basis": "module_som",
+      "price_note": "SOM module target price (~$1,999, 64GB)"
     },
     {
       "id": "snapdragon_8_elite_gen5",
@@ -7391,7 +7473,8 @@
             "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "snapdragon_x2_elite",
@@ -7493,7 +7576,9 @@
             "url": "https://www.modelscope.cn/organization/qualcomm"
           }
         ]
-      }
+      },
+      "price_basis": "full_system",
+      "price_note": "Windows Copilot+ ARM laptop starting price ($999+)"
     },
     {
       "id": "intel_lunar_lake",
@@ -7592,7 +7677,8 @@
             "url": "https://www.intel.com/content/www/us/en/support/articles/000099574/processors/intel-core-ultra-processors.html"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "ax8850",
@@ -7698,7 +7784,9 @@
             "url": "https://gitee.com/axera"
           }
         ]
-      }
+      },
+      "price_basis": "module_som",
+      "price_note": "M5Stack LLM-8850 M.2 accelerator card ($139); kit $185-$215"
     },
     {
       "id": "ax630c",
@@ -7791,7 +7879,9 @@
             "url": "https://docs.m5stack.com/en/module/Module-LLM"
           }
         ]
-      }
+      },
+      "price_basis": "module_som",
+      "price_note": "M5Stack Module LLM retail ($49.90); bare chip is much lower"
     },
     {
       "id": "bm1688",
@@ -7890,7 +7980,9 @@
             "url": "https://gitee.com/sophgo"
           }
         ]
-      }
+      },
+      "price_basis": "module_som",
+      "price_note": "Banana Pi BPI-SM9 SOM (~$160-$170); AIBOX-1688 $250-$420"
     },
     {
       "id": "rv1126b",
@@ -7988,7 +8080,8 @@
             "url": "https://github.com/airockchip/rknn-toolkit2"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "amlogic_a311y3",
@@ -8092,7 +8185,8 @@
             "url": "https://amlogic-nn.github.io/"
           }
         ]
-      }
+      },
+      "price_basis": "undisclosed"
     },
     {
       "id": "amlogic_a311d2",
@@ -8182,6 +8276,106 @@
             "kind": "github",
             "label": "ggml-org/llama.cpp",
             "url": "https://github.com/ggml-org/llama.cpp"
+          }
+        ]
+      },
+      "price_basis": "devkit_sbc",
+      "price_note": "Khadas VIM4 SBC retail ($140-$200+)"
+    },
+    {
+      "id": "minisforum_t5_max_388",
+      "name": "Minisforum T5 Max-388 (Ryzen AI Max+ 388, 48GB)",
+      "vendor": "AMD",
+      "category": "desktop_unified",
+      "process_nm": 4,
+      "cpu_clusters": [
+        {
+          "arch": "x86-Zen5",
+          "cores": 8,
+          "ghz": 5.0
+        }
+      ],
+      "isa": {
+        "sdot": true,
+        "fp16": true,
+        "i8mm": true,
+        "avx2": true,
+        "avx512": true,
+        "vnni": true
+      },
+      "mem_type": "LPDDR5-6400",
+      "mem_bus_bits": 256,
+      "mem_bw_peak_gbs": 204.8,
+      "mem_bw_eff_gbs": 160.0,
+      "bw_measured": false,
+      "ram_gb_default": 48.0,
+      "ram_gb_options": [
+        48
+      ],
+      "npu_tops_int8": 50.0,
+      "npu_tops_int4": 50.0,
+      "gpu_tflops_fp16": 59.4,
+      "accel_bw_eff_gbs": 172.0,
+      "tdp_w": 120.0,
+      "price_usd": 1859.0,
+      "price_basis": "full_system",
+      "price_note": "Newegg/Minisforum retail 48GB box (~$1,859 list; promos/regional quotes seen near $1,550)",
+      "source": "public_vendor_spec",
+      "notes": "Minisforum T5 Max-388 (6.2L mini-PC w/ 250W built-in PSU): 8c/16t Zen 5 (up to 5.0 GHz), 40 CU Radeon 8060S (gfx1151, RDNA 3.5), 50 TOPS XDNA2 NPU (118 platform TOPS), 48 GB soldered unified LPDDR5 locked at 6400 MT/s in retail (204.8 GB/s peak; note early previews cited 8000 MT/s / 256 GB/s).",
+      "official_url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-388.html",
+      "supply": {
+        "status": "MP",
+        "mp_date": "已量产 (2026)",
+        "lead_time_weeks": 2,
+        "som_available": false,
+        "min_volume_direct": 1,
+        "yield_risk": "low",
+        "supply_note": "Minisforum / Newegg 零售现货（48GB 固定板载 LPDDR5-6400，含内置 250W 电源，售价约 $1,859；部分促销/地区报价 ~$1,550）。"
+      },
+      "usage": {
+        "sdk_name": "ROCm FastFlowLM (XDNA2 NPU) + llama.cpp (Vulkan / ROCm gfx1151)",
+        "sdk_repo": "https://github.com/ROCm/FastFlowLM",
+        "supported_runtimes": [
+          "llama.cpp (Vulkan / ROCm gfx1151 / AVX-512)",
+          "ROCm/FastFlowLM (XDNA2 NPU, Linux amdxdna + Windows)",
+          "vLLM (ROCm)",
+          "Ollama"
+        ],
+        "os_support": [
+          "Ubuntu Linux 24.04+ (amdxdna + ROCm + Vulkan)",
+          "Windows 11"
+        ],
+        "quant_formats": [
+          "GGUF Q4_K_M / Q4_0 / Q8_0 / IQ2",
+          ".q4nx (XDNA2 NPU)",
+          "FP16 / BF16"
+        ],
+        "quickstart_cmd": "llama-server -m model-q4_k_m.gguf -ngl 99  # Vulkan or ROCm gfx1151 on 40 CU Radeon 8060S",
+        "gotchas": [
+          "Retail T5 Max-388 units ship soldered 48 GB LPDDR5-6400 (204.8 GB/s peak, ~172 GB/s sustained iGPU est.) rather than 8000 MT/s cited in early previews.",
+          "Shares the exact 40 CU Radeon 8060S (gfx1151) iGPU block with Ryzen AI Max+ 395, so memory-bandwidth-bound Pure AR decode scales proportionally to 6400/8000 MT/s (~20% lower ceiling than 8000 MT/s SKUs)."
+        ],
+        "qwen35_npu_status": "verified_native",
+        "links": [
+          {
+            "kind": "docs",
+            "label": "AMD Ryzen AI Max+ 388",
+            "url": "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-388.html"
+          },
+          {
+            "kind": "docs",
+            "label": "Minisforum",
+            "url": "https://www.minisforum.com/"
+          },
+          {
+            "kind": "github",
+            "label": "ROCm/FastFlowLM",
+            "url": "https://github.com/ROCm/FastFlowLM"
+          },
+          {
+            "kind": "huggingface",
+            "label": "HuggingFace FastFlowLM",
+            "url": "https://huggingface.co/FastFlowLM"
           }
         ]
       }

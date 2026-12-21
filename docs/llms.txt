@@ -6,7 +6,7 @@
 > Raw JSON Dataset: https://xchips.org/data/arena_bundle.json
 > Source Repository: https://github.com/Shiyao-Huang/hardware-arena
 
-XChips is an open, physics-calibrated edge AI inference benchmark covering 82 edge SoCs, NPU coprocessors, and unified-memory accelerators across 15 models (1230 hardware × model cells) with 163 verified recipes across 39 chips.
+XChips is an open, physics-calibrated edge AI inference benchmark covering 83 edge SoCs, NPU coprocessors, and unified-memory accelerators across 18 models (1494 hardware × model cells) with 163 verified recipes across 39 chips.
 
 ## Core Methodology & Provenance Guarantees
 - Roofline physics model calibrated against real lab hardware anchors to 2.00% MAPE (`python3 sim.py --calibrate`).
@@ -86,7 +86,7 @@ XChips is an open, physics-calibrated edge AI inference benchmark covering 82 ed
 - Rockchip RK3562: 43.4 tok/s | Tier: lab_verified | Engine: Custom C++ NEON + Spec3 (M=4) | Price: $5 | https://xchips.org/chips/rk3562/
 
 ## Qwen3.5 GatedDeltaNet NPU Support Summary (82 Chips)
-- Verified Native NPU / GPU (35): Rockchip RK3562, Rockchip RK3576, Rockchip RK3588 / RK3588S, Axera AX650N, Sophgo BM1684X, NVIDIA Jetson Orin Nano 8GB, NVIDIA Jetson Orin Nano Super 8GB, NVIDIA Jetson Orin NX 16GB, NVIDIA Jetson AGX Orin 64GB, Apple M1, Apple M4, Apple M4 Max (16c/40c), AMD Ryzen AI 9 HX 370, Rockchip RK3572, Rockchip RK1820 (3D-Stacked NPU), Rockchip RK1828 (3D-Stacked NPU), MediaTek Genio 720, MediaTek Genio Pro 5100 (MT8894), Apple M5, Apple M5 Max (18c/40c), Apple M6, NVIDIA Jetson AGX Thor (T5000, 128GB), NVIDIA DGX Spark (GB10, 128GB), AMD Ryzen AI Max+ 395 (Strix Halo), Axera AX8860 / AX8860P, Huawei Ascend 310P (Atlas 300I Pro / 200I Pro / AI Studio), Huawei Atlas 300I Duo (2× Ascend 310P / AI Studio Pro), Sophgo CV84X6 (BM1684X2), D-Robotics RDK S600, Apple M5 Pro (18c/20c), Apple M5 Ultra, NVIDIA Jetson Thor T4000 (64GB), Axera AX8850 / AX8850N, Sophgo BM1688, Rockchip RV1126B
+- Verified Native NPU / GPU (36): Rockchip RK3562, Rockchip RK3576, Rockchip RK3588 / RK3588S, Axera AX650N, Sophgo BM1684X, NVIDIA Jetson Orin Nano 8GB, NVIDIA Jetson Orin Nano Super 8GB, NVIDIA Jetson Orin NX 16GB, NVIDIA Jetson AGX Orin 64GB, Apple M1, Apple M4, Apple M4 Max (16c/40c), AMD Ryzen AI 9 HX 370, Rockchip RK3572, Rockchip RK1820 (3D-Stacked NPU), Rockchip RK1828 (3D-Stacked NPU), MediaTek Genio 720, MediaTek Genio Pro 5100 (MT8894), Apple M5, Apple M5 Max (18c/40c), Apple M6, NVIDIA Jetson AGX Thor (T5000, 128GB), NVIDIA DGX Spark (GB10, 128GB), AMD Ryzen AI Max+ 395 (Strix Halo), Axera AX8860 / AX8860P, Huawei Ascend 310P (Atlas 300I Pro / 200I Pro / AI Studio), Huawei Atlas 300I Duo (2× Ascend 310P / AI Studio Pro), Sophgo CV84X6 (BM1684X2), D-Robotics RDK S600, Apple M5 Pro (18c/20c), Apple M5 Ultra, NVIDIA Jetson Thor T4000 (64GB), Axera AX8850 / AX8850N, Sophgo BM1688, Rockchip RV1126B, Minisforum T5 Max-388 (Ryzen AI Max+ 388, 48GB)
 - Partial / Constrained (8): Qualcomm QCS6490, Qualcomm QCS8550 (Snapdragon 8 Gen 2 IoT), Qualcomm Snapdragon 8 Gen 3, Qualcomm Dragonwing IQ-9075 (QCS9075), Intel Core Ultra Series 3 (Panther Lake), Qualcomm Snapdragon 8 Elite Gen 5, Qualcomm Snapdragon X2 Elite (Extreme), Intel Core Ultra Series 2 (Lunar Lake, 200V)
 - CPU / GPU Fallback Only (18): Rockchip RK3566, Rockchip RK3568, Rockchip RK3399, Allwinner A527 / T527, Allwinner A733, Amlogic S928X, Broadcom BCM2711 (Raspberry Pi 4), Broadcom BCM2712 (Raspberry Pi 5), D-Robotics RDK X5 (Sunrise 5), MediaTek Genio 700 (MT8390), MediaTek Genio 1200 (MT8395), Intel Processor N100, Rockchip RK3326, Allwinner MR536, Allwinner T736, UNISOC UIS7885, CIX P1 (Sky1), Amlogic A311D2 (Khadas VIM4)
 - Unsupported on NPU (12): Rockchip RV1106, Huawei Ascend 310B (Atlas 200I A2), Rockchip RK3506, MediaTek MT8875, MediaTek MT8883, MediaTek MT8893, SigmaStar SSU9361, D-Robotics RDK S100, Hailo-10H (Raspberry Pi AI HAT+ 2), D-Robotics RDK S100P, Axera AX630C, Amlogic A311Y3 (ADLA3 8T)
@@ -113,3 +113,4 @@ XChips is an open, physics-calibrated edge AI inference benchmark covering 82 ed
 - Hailo-10H AI HAT+ 2 vs RK3588: https://xchips.org/vs/hailo-10h-vs-rk3588/
 - Apple M5 Max vs NVIDIA DGX Spark GB10: https://xchips.org/vs/apple-m5-max-vs-dgx-spark/
 - NVIDIA DGX Spark GB10 vs Ryzen AI Max 395+: https://xchips.org/vs/dgx-spark-vs-ryzen-ai-max-395/
+- T5 Max-388 vs Ryzen AI Max+ 395: https://xchips.org/vs/t5-max-388-vs-ryzen-ai-max-395/
