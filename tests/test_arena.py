@@ -991,6 +991,23 @@ class TestHardwareArena(unittest.TestCase):
         self.assertFalse(sim.simulate_strategies(t5, model_map["qwen4_35b_a3b"])["oom"])
         self.assertTrue(sim.simulate_strategies(chip_map["rk3588"], model_map["qwen4_35b_a3b"])["oom"])
 
+    def test_hardware_tier_group_partition(self):
+        all_lb = arena.get_leaderboard(model_id="qwen35_2b", category="overall")
+        all_ids = {e["chip_id"] for e in all_lb["entries"]}
+        edge = {e["chip_id"] for e in arena.get_leaderboard(model_id="qwen35_2b", category="edge_silicon")["entries"]}
+        sbc = {e["chip_id"] for e in arena.get_leaderboard(model_id="qwen35_2b", category="sbc_devkit")["entries"]}
+        minipc = {e["chip_id"] for e in arena.get_leaderboard(model_id="qwen35_2b", category="minipc_workstation")["entries"]}
+        self.assertGreater(len(edge), 0)
+        self.assertGreater(len(sbc), 0)
+        self.assertGreater(len(minipc), 0)
+        self.assertEqual(len(edge & sbc), 0)
+        self.assertEqual(len(edge & minipc), 0)
+        self.assertEqual(len(sbc & minipc), 0)
+        self.assertEqual(edge | sbc | minipc, all_ids, "Tier groups must partition all 83 chips cleanly")
+        self.assertIn("rk3588", edge)
+        self.assertIn("jetson_orin_nano_super", sbc)
+        self.assertIn("minisforum_t5_max_388", minipc)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -357,6 +357,13 @@ def _sim_summary(chip: Dict[str, Any], model: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+TIER_GROUP_CATEGORIES: Dict[str, set] = {
+    "edge_silicon": {"edge_soc", "mcu_ipc", "npu_coprocessor", "mobile_soc"},
+    "sbc_devkit": {"sbc", "edge_ai_box"},
+    "minipc_workstation": {"desktop_unified", "x86_mini"},
+}
+
+
 def _chip_brief(chip: Dict[str, Any]) -> Dict[str, Any]:
     media = chip.get("media") or {}
     supply = chip.get("supply") or {}
@@ -728,6 +735,8 @@ def get_leaderboard(
         if category in ("low_power", "low_power_5w") and not (c["tdp_w"] > 0 and 0 < e["power_w"] <= 5.0):
             continue
         if category == "mp_ready" and c["supply_status"] != "MP":
+            continue
+        if category in TIER_GROUP_CATEGORIES and c.get("category") not in TIER_GROUP_CATEGORIES[category]:
             continue
         if verified_only and e["verification_tier"] == "sim_baseline":
             continue
@@ -1159,6 +1168,8 @@ def create_battle_match(
         if category in ("low_power", "low_power_5w") and not (float(c.get("tdp_w") or 0.0) > 0 and 0 < e["power_w"] <= 5.0):
             continue
         if category == "mp_ready" and (c.get("supply") or {}).get("status") != "MP":
+            continue
+        if category in TIER_GROUP_CATEGORIES and c.get("category") not in TIER_GROUP_CATEGORIES[category]:
             continue
         pool.append(e)
 

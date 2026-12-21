@@ -892,6 +892,9 @@
     <!-- Category Tabs -->
     <div class="underline-tabs" id="cat-bar">
       <button class="u-tab active" data-cat="overall" data-i18n="cat_overall">Overall</button>
+      <button class="u-tab" data-cat="edge_silicon" data-i18n="cat_edge_silicon">Edge SoC &amp; NPU</button>
+      <button class="u-tab" data-cat="sbc_devkit" data-i18n="cat_sbc_devkit">SBC &amp; DevKit</button>
+      <button class="u-tab" data-cat="minipc_workstation" data-i18n="cat_minipc_workstation">Mini-PC / Workstation</button>
       <button class="u-tab" data-cat="ultra_budget" data-i18n="cat_ultra_budget">≤$10 Ultra-Budget</button>
       <button class="u-tab" data-cat="low_power" data-i18n="cat_low_power">≤5W Low-Power</button>
       <button class="u-tab" data-cat="mp_ready" data-i18n="cat_mp_ready">MP Ready</button>
@@ -1203,6 +1206,10 @@
       </div>
       <button class="btn btn-sm" onclick="closeSubmitModal()" data-i18n="btn_close">Close</button>
     </div>
+    <div style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;">
+      <span data-i18n="sub_quick_hint">Have a board or mini-PC on hand? No JSON PR needed — just paste your <code>llama-bench</code> / NPU output in a GitHub Issue.</span>
+      <a class="btn btn-sm" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?title=%5BBenchmark%5D+Chip+%C3%97+Model&amp;body=%23%23%23+Hardware+%26+Quant%0A-+Board+%2F+Mini-PC%3A+%0A-+RAM+%26+OS%3A+%0A-+Model+%26+Quant+(e.g.+Q4_K_M%2C+NVFP4)%3A+%0A-+Pure+AR+or+MTP%2FSpeculative%3A+Pure+AR%0A%0A%23%23%23+Raw+llama-bench+%2F+NPU+Output%0A%60%60%60%0A(paste+output+here)%0A%60%60%60" target="_blank" rel="noopener" data-i18n="sub_quick_issue">Paste llama-bench Issue ↗</a>
+    </div>
     <form id="submit-form" onsubmit="handleSubmit(event)">
       <div class="form-grid">
         <div class="form-field"><label>Chip *</label><select class="select" name="chip_id" id="sub-chip" required></select></div>
@@ -1276,6 +1283,11 @@ const I18N = {
     lb_title_model: "{m} Speed Leaderboard",
     btn_side_by_side: "Side-by-Side Blind Test →",
     cat_overall: "Overall",
+    cat_edge_silicon: "Edge SoC & NPU",
+    cat_sbc_devkit: "SBC & DevKit",
+    cat_minipc_workstation: "Mini-PC / Workstation",
+    sub_quick_hint: "Have a board or mini-PC? No JSON PR needed — paste llama-bench / NPU output in a GitHub Issue.",
+    sub_quick_issue: "Paste llama-bench Issue ↗",
     cat_ultra_budget: "≤$10 Ultra-Budget",
     cat_low_power: "≤5W Low-Power",
     cat_mp_ready: "MP Ready",
@@ -1413,6 +1425,11 @@ const I18N = {
     lb_title_model: "{m} 端侧速度榜",
     btn_side_by_side: "同屏双盲测速 →",
     cat_overall: "全部芯片",
+    cat_edge_silicon: "端侧 SoC / NPU",
+    cat_sbc_devkit: "开发板 / SBC",
+    cat_minipc_workstation: "迷你主机 / 工作站",
+    sub_quick_hint: "手头有开发板或迷你主机？无需写 JSON PR，直接在 GitHub Issue 贴出 llama-bench / NPU 实测即可收录。",
+    sub_quick_issue: "快速提交 Issue ↗",
     cat_ultra_budget: "≤$10 超低价",
     cat_low_power: "≤5W 低功耗",
     cat_mp_ready: "已量产 MP",
@@ -1550,6 +1567,11 @@ const I18N = {
     lb_title_model: "{m} 推論速度ランキング",
     btn_side_by_side: "実速度ブラインド対戦 →",
     cat_overall: "すべて",
+    cat_edge_silicon: "エッジ SoC / NPU",
+    cat_sbc_devkit: "SBC / 開発キット",
+    cat_minipc_workstation: "ミニPC / ワークステーション",
+    sub_quick_hint: "ボードやミニPCをお持ちですか？JSON PR 不要で GitHub Issue に llama-bench 出力を貼るだけで掲載できます。",
+    sub_quick_issue: "llama-bench を投稿 ↗",
     cat_ultra_budget: "≤$10 超低価格",
     cat_low_power: "≤5W 省電力",
     cat_mp_ready: "量産済み",
@@ -1687,6 +1709,11 @@ const I18N = {
     lb_title_model: "{m} 추론 속도 리더보드",
     btn_side_by_side: "실시간 블라인드 대결 →",
     cat_overall: "전체",
+    cat_edge_silicon: "엣지 SoC / NPU",
+    cat_sbc_devkit: "SBC / 개발키트",
+    cat_minipc_workstation: "미니PC / 워크스테이션",
+    sub_quick_hint: "보드나 미니PC를 보유 중인가요? JSON PR 없이 GitHub Issue에 llama-bench 출력만 붙여넣어 제출할 수 있습니다.",
+    sub_quick_issue: "llama-bench 제출 ↗",
     cat_ultra_budget: "≤$10 초저가",
     cat_low_power: "≤5W 저전력",
     cat_mp_ready: "양산 제품",
@@ -2361,6 +2388,9 @@ async function staticDispatch(url, opts) {
       if ((category === "ultra_budget" || category === "budget_10") && !(effP > 0 && effP <= 10)) return false;
       if ((category === "low_power" || category === "low_power_5w") && !(c.tdp_w > 0 && e.power_w > 0 && e.power_w <= 5)) return false;
       if (category === "mp_ready" && c.supply_status !== "MP") return false;
+      if (category === "edge_silicon" && !["edge_soc", "mcu_ipc", "npu_coprocessor", "mobile_soc"].includes(c.category)) return false;
+      if (category === "sbc_devkit" && !["sbc", "edge_ai_box"].includes(c.category)) return false;
+      if (category === "minipc_workstation" && !["desktop_unified", "x86_mini"].includes(c.category)) return false;
       if (verifiedOnly && e.verification_tier === "sim_baseline") return false;
       if (vendor && c.vendor.toLowerCase() !== vendor) return false;
       if (supplyStatus && (c.supply_status || "").toLowerCase() !== supplyStatus) return false;
@@ -2492,6 +2522,9 @@ async function staticDispatch(url, opts) {
       if (category === "ultra_budget" || category === "budget_10") return effP > 0 && effP <= 10;
       if (category === "low_power" || category === "low_power_5w") return c.tdp_w > 0 && e.power_w > 0 && e.power_w <= 5;
       if (category === "mp_ready") return c.supply_status === "MP";
+      if (category === "edge_silicon") return ["edge_soc", "mcu_ipc", "npu_coprocessor", "mobile_soc"].includes(c.category);
+      if (category === "sbc_devkit") return ["sbc", "edge_ai_box"].includes(c.category);
+      if (category === "minipc_workstation") return ["desktop_unified", "x86_mini"].includes(c.category);
       return true;
     });
     if (pool.length < 2) pool = allEligible;
@@ -2661,6 +2694,15 @@ async function init() {
   bindEvents();
   const qSearch = qp.get("q");
   if (qSearch) document.getElementById("f-query").value = qSearch;
+  const qCat = qp.get("tier") || qp.get("cat");
+  if (qCat) {
+    const tabBtn = document.querySelector(`#cat-bar .u-tab[data-cat="${CSS.escape(qCat)}"]`);
+    if (tabBtn) {
+      document.querySelectorAll("#cat-bar .u-tab").forEach(b => b.classList.remove("active"));
+      tabBtn.classList.add("active");
+      STATE.category = qCat;
+    }
+  }
   await loadLeaderboard();
   const qView = qp.get("view");
   if (qView && ["leaderboard", "battle", "scatter", "heatmap", "compare", "codesign"].includes(qView)) {

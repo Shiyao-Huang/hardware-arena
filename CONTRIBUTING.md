@@ -6,7 +6,19 @@ We welcome benchmark submissions, faster inference kernels, new model paradigms,
 
 ---
 
-## 1. Submitting a New Acceleration Recipe / Benchmark
+## 0. Quickest Way: Paste `llama-bench` / Board Output (No JSON PR Required)
+
+Own an edge SBC, NPU card, or mini-PC (Strix Halo, T5 Max-388, Mac mini, Jetson, RK3588, CIX P1, RDK, Orange Pi, etc.) and don't want to hand-edit JSON? Just open a **[GitHub Issue](https://github.com/Shiyao-Huang/hardware-arena/issues/new?title=%5BBenchmark%5D+Chip+%C3%97+Model)** and paste:
+
+1. **Board / Mini-PC + RAM + OS**
+2. **Model + Exact Quantization** (e.g., `Q4_K_M`, `Q4_0`, `NVFP4`, `W4A16_G32`) and **Pure AR vs. MTP/Speculative**
+3. **Raw `llama-bench` / NPU CLI output** (prefill + decode `tok/s`, memory if available)
+
+We will sanity-check against the Roofline model and ingest it into `db/arena_submissions.json` with full credit!
+
+---
+
+## 1. Submitting a New Acceleration Recipe / Benchmark (PR Flow)
 
 You can submit via the Web UI (`Submit Benchmark` in the sidebar or `+ Submit Recipe` inside any cell drawer, supporting structured `Code / PR URL`, `ModelScope / Weight Repo URL`, and `Official Benchmark / Docs URL` fields) or open a Pull Request editing `db/arena_submissions.json`:
 
@@ -105,3 +117,12 @@ python3 -m unittest discover -s tests -v
 # 3. Rebuild static GitHub Pages bundle (docs/index.html + docs/data/arena_bundle.json)
 python3 build_pages.py
 ```
+
+---
+
+## 5. Hardware Arena Neutrality & Vendor Collaboration
+
+XChips aims to serve as an open, neutral, physics-calibrated **Hardware Arena** spanning edge SoCs/NPUs, SBCs/dev kits, and unified-memory mini-PCs/workstations — accumulating transparent bandwidth-utilization, prefill/decode, operator-fallback, and Pareto efficiency data to guide both deployment and future hardware-software co-design.
+
+- **Strict neutrality**: Pure AR and MTP/speculative decoding are always separated; every disclosed price carries an explicit `price_basis` (`SoC` / `SOM/Card` / `DevKit/SBC` / `System`) and clickable `price_source_url`; unverified NDA quotes are omitted from public pricing.
+- **Active vendor outreach**: We have already reached out directly to **Rockchip (RK)**, **CIX (此芯)**, **Orange Pi**, and **D-Robotics (地瓜)** to co-verify official NPU/SDK runs and quantization coverage, and we warmly welcome any silicon vendor, OEM, or community board owner to participate.
