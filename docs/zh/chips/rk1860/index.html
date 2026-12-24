@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Rockchip RK1860 (3D-Stacked NPU) 大模型推理实测 — Decode tok/s、Qwen3.5 NPU 支持与规格 | XChips</title>
-<meta name="description" content="Rockchip RK1860 (3D-Stacked NPU) (Rockchip) · 72.0 GB/s · 64.0 TOPS INT8 · 未公开 · Qwen3.5 NPU: NDA / 待验证 · 0 条实测方案." />
+<title>Rockchip RK1860 大模型 tok/s、功耗 TDP 与规格 | XChips</title>
+<meta name="description" content="Rockchip RK1860 (3D-Stacked NPU)：72 GB/s 内存带宽，64 TOPS INT8 NPU 算力，10 GB 内存，18 W 功耗 TDP，Qwen3.5-2B Roofline 估算解码约 74.3 tok/s。" />
 <meta name="keywords" content="Rockchip RK1860 (3D-Stacked NPU), Rockchip, LLM benchmark, tok/s, Qwen3.5 NPU, XChips" />
 <link rel="canonical" href="https://xchips.org/zh/chips/rk1860/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/chips/rk1860/" />
@@ -16,15 +16,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/zh/chips/rk1860/" />
-<meta property="og:title" content="Rockchip RK1860 (3D-Stacked NPU) 大模型推理实测 — Decode tok/s、Qwen3.5 NPU 支持与规格 | XChips" />
-<meta property="og:description" content="Rockchip RK1860 (3D-Stacked NPU) (Rockchip) · 72.0 GB/s · 64.0 TOPS INT8 · 未公开 · Qwen3.5 NPU: NDA / 待验证 · 0 条实测方案." />
+<meta property="og:title" content="Rockchip RK1860 大模型 tok/s、功耗 TDP 与规格 | XChips" />
+<meta property="og:description" content="Rockchip RK1860 (3D-Stacked NPU)：72 GB/s 内存带宽，64 TOPS INT8 NPU 算力，10 GB 内存，18 W 功耗 TDP，Qwen3.5-2B Roofline 估算解码约 74.3 tok/s。" />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Rockchip RK1860 (3D-Stacked NPU) 大模型推理实测 — Decode tok/s、Qwen3.5 NPU 支持与规格 | XChips" />
-<meta name="twitter:description" content="Rockchip RK1860 (3D-Stacked NPU) (Rockchip) · 72.0 GB/s · 64.0 TOPS INT8 · 未公开 · Qwen3.5 NPU: NDA / 待验证 · 0 条实测方案." />
+<meta name="twitter:title" content="Rockchip RK1860 大模型 tok/s、功耗 TDP 与规格 | XChips" />
+<meta name="twitter:description" content="Rockchip RK1860 (3D-Stacked NPU)：72 GB/s 内存带宽，64 TOPS INT8 NPU 算力，10 GB 内存，18 W 功耗 TDP，Qwen3.5-2B Roofline 估算解码约 74.3 tok/s。" />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/zh/"}, {"@type": "ListItem", "position": 2, "name": "芯片库 (82)", "item": "https://xchips.org/zh/chips/"}, {"@type": "ListItem", "position": 3, "name": "Rockchip RK1860 (3D-Stacked NPU)", "item": "https://xchips.org/zh/chips/rk1860/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "Rockchip RK1860 (3D-Stacked NPU) — 端侧大模型推理速度实测与规格", "description": "Rockchip RK1860 (3D-Stacked NPU) (Rockchip) · 72.0 GB/s · 64.0 TOPS INT8 · 未公开 · Qwen3.5 NPU: NDA / 待验证 · 0 条实测方案.", "url": "https://xchips.org/zh/chips/rk1860/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "zh-CN", "headline": "Rockchip RK1860 (3D-Stacked NPU) — 端侧大模型推理速度实测与规格", "description": "Rockchip RK1860 (3D-Stacked NPU)：72 GB/s 内存带宽，64 TOPS INT8 NPU 算力，10 GB 内存，18 W 功耗 TDP，Qwen3.5-2B Roofline 估算解码约 74.3 tok/s。", "url": "https://xchips.org/zh/chips/rk1860/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -104,6 +104,7 @@ tr.verified-row{background:#f0fdf4}
 .oom{font-weight:700;color:var(--rose)}
 code,pre{font-family:var(--mono)}
 pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.inquiry-cta{margin-top:28px}.inquiry-cta .btn{margin:4px 6px 0 0}
 .link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
 .chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
@@ -173,6 +174,23 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div><img src="https://img.shields.io/badge/80.8%20tok%2Fs%20%28Sim%29-6b7280?label=XChips%20%7C%20Rockchip%20RK1860%20%283D-Stacked%20NPU%29%20%C3%97%20Qwen2.5-1.5B" alt="XChips badge for Rockchip RK1860 (3D-Stacked NPU)" /></div>
   <pre>[![XChips](https://img.shields.io/badge/80.8%20tok%2Fs%20%28Sim%29-6b7280?label=XChips%20%7C%20Rockchip%20RK1860%20%283D-Stacked%20NPU%29%20%C3%97%20Qwen2.5-1.5B)](https://xchips.org/chips/rk1860/)</pre>
 </div>
+
+<section class="inquiry-cta" id="request-benchmark" aria-labelledby="inquiry-cta-h">
+<h2 id="inquiry-cta-h">需要 Rockchip RK1860 的实测数据或端侧模型落地？</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">提交开发板 / 申请定向实测</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">手上有 Rockchip RK1860 硬件，或希望获得独立的 llama-bench / NPU 实测？在 GitHub Issue 中填写板卡、模型、量化方式和原始输出即可。芯片厂商也可以申请数据校准。</p>
+    <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=benchmark_request.yml&amp;title=%5BBenchmark+request%5D+Rockchip+RK1860+%283D-Stacked+NPU%29" target="_blank" rel="noopener">提交实测需求 →</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">端侧语音 / 全模态模型部署与定制</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Rush 是 Apache-2.0 开源的原生全双工语音 / 全模态模型系列（0.3B–4B），面向端侧设备。可咨询在 Rockchip RK1860 上的移植、量化或模型定制。</p>
+    <a class="btn" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener">查看 Rush（GitHub）</a>
+    <a class="btn" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=edge_model_deployment.yml&amp;title=%5BModel+deployment%5D+Rockchip+RK1860" target="_blank" rel="noopener">咨询部署与定制 →</a>
+  </div>
+</div>
+</section>
 
 <footer class="footer">
   <div><strong>XChips (xchips.org)</strong> — 开源端侧 AI 芯片推理速度与综合榜 · Roofline 物理校准 (2.00% MAPE)</div>
