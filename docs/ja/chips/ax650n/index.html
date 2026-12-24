@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Axera AX650N LLMベンチマーク — 実測 tok/s・Qwen3.5 NPU対応・仕様 | XChips</title>
-<meta name="description" content="Axera AX650N (Axera) · 22.0 GB/s · 10.8 TOPS INT8 · 非公開 · Qwen3.5 NPU: NPU / GPU ネイティブ検証済 · 14 件の実測レシピ." />
+<title>Axera AX650N LLM tok/s・TDP・仕様 | XChips</title>
+<meta name="description" content="Axera AX650N：メモリ帯域 22 GB/s、NPU 10.8 TOPS INT8、メモリ 8 GB、TDP 10 W、Qwen3.5-2B 実測デコード 13.4 tok/s、Qwen3.5 は NPU/GPU でネイティブ動作を検証済み。" />
 <meta name="keywords" content="Axera AX650N, Axera, LLM benchmark, tok/s, Qwen3.5 NPU, XChips" />
 <link rel="canonical" href="https://xchips.org/ja/chips/ax650n/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/chips/ax650n/" />
@@ -16,15 +16,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/ja/chips/ax650n/" />
-<meta property="og:title" content="Axera AX650N LLMベンチマーク — 実測 tok/s・Qwen3.5 NPU対応・仕様 | XChips" />
-<meta property="og:description" content="Axera AX650N (Axera) · 22.0 GB/s · 10.8 TOPS INT8 · 非公開 · Qwen3.5 NPU: NPU / GPU ネイティブ検証済 · 14 件の実測レシピ." />
+<meta property="og:title" content="Axera AX650N LLM tok/s・TDP・仕様 | XChips" />
+<meta property="og:description" content="Axera AX650N：メモリ帯域 22 GB/s、NPU 10.8 TOPS INT8、メモリ 8 GB、TDP 10 W、Qwen3.5-2B 実測デコード 13.4 tok/s、Qwen3.5 は NPU/GPU でネイティブ動作を検証済み。" />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Axera AX650N LLMベンチマーク — 実測 tok/s・Qwen3.5 NPU対応・仕様 | XChips" />
-<meta name="twitter:description" content="Axera AX650N (Axera) · 22.0 GB/s · 10.8 TOPS INT8 · 非公開 · Qwen3.5 NPU: NPU / GPU ネイティブ検証済 · 14 件の実測レシピ." />
+<meta name="twitter:title" content="Axera AX650N LLM tok/s・TDP・仕様 | XChips" />
+<meta name="twitter:description" content="Axera AX650N：メモリ帯域 22 GB/s、NPU 10.8 TOPS INT8、メモリ 8 GB、TDP 10 W、Qwen3.5-2B 実測デコード 13.4 tok/s、Qwen3.5 は NPU/GPU でネイティブ動作を検証済み。" />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "チップ (82)", "item": "https://xchips.org/ja/chips/"}, {"@type": "ListItem", "position": 3, "name": "Axera AX650N", "item": "https://xchips.org/ja/chips/ax650n/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ja", "headline": "Axera AX650N — エッジAI LLM ベンチマーク & 仕様", "description": "Axera AX650N (Axera) · 22.0 GB/s · 10.8 TOPS INT8 · 非公開 · Qwen3.5 NPU: NPU / GPU ネイティブ検証済 · 14 件の実測レシピ.", "url": "https://xchips.org/ja/chips/ax650n/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ja", "headline": "Axera AX650N — エッジAI LLM ベンチマーク & 仕様", "description": "Axera AX650N：メモリ帯域 22 GB/s、NPU 10.8 TOPS INT8、メモリ 8 GB、TDP 10 W、Qwen3.5-2B 実測デコード 13.4 tok/s、Qwen3.5 は NPU/GPU でネイティブ動作を検証済み。", "url": "https://xchips.org/ja/chips/ax650n/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -104,6 +104,7 @@ tr.verified-row{background:#f0fdf4}
 .oom{font-weight:700;color:var(--rose)}
 code,pre{font-family:var(--mono)}
 pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.inquiry-cta{margin-top:28px}.inquiry-cta .btn{margin:4px 6px 0 0}
 .link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
 .chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
@@ -173,6 +174,23 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div><img src="https://img.shields.io/badge/43.04%20tok%2Fs-059669?label=XChips%20%7C%20Axera%20AX650N%20%C3%97%20Qwen2.5-0.5B%20%28Q4_b64%29" alt="XChips badge for Axera AX650N" /></div>
   <pre>[![XChips](https://img.shields.io/badge/43.04%20tok%2Fs-059669?label=XChips%20%7C%20Axera%20AX650N%20%C3%97%20Qwen2.5-0.5B%20%28Q4_b64%29)](https://xchips.org/chips/ax650n/)</pre>
 </div>
+
+<section class="inquiry-cta" id="request-benchmark" aria-labelledby="inquiry-cta-h">
+<h2 id="inquiry-cta-h">Axera AX650N の実測ベンチマークやオンデバイスモデルが必要ですか？</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">ボードの提出・検証済みベンチマークの依頼</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Axera AX650N のハードウェアをお持ちの方、または独立した llama-bench / NPU 計測をご希望の方は、ボード・モデル・量子化・生の出力を GitHub Issue にご記入ください。半導体ベンダーのデータ校正依頼も受け付けています。</p>
+    <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=benchmark_request.yml&amp;title=%5BBenchmark+request%5D+Axera+AX650N" target="_blank" rel="noopener">ベンチマークを依頼する →</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">オンデバイス音声 / Omni モデルの導入・カスタマイズ</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Rush はエッジデバイス向けの Apache-2.0 ネイティブ全二重音声 / Omni モデルシリーズ（0.3B〜4B）です。Axera AX650N への移植・量子化・モデルカスタマイズについてご相談ください。</p>
+    <a class="btn" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener">Rush を GitHub で見る</a>
+    <a class="btn" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=edge_model_deployment.yml&amp;title=%5BModel+deployment%5D+Axera+AX650N" target="_blank" rel="noopener">導入について相談する →</a>
+  </div>
+</div>
+</section>
 
 <footer class="footer">
   <div><strong>XChips (xchips.org)</strong> — オープン エッジAIチップ推論速度ベンチマーク · Roofline 物理校正 (2.00% MAPE)</div>
