@@ -223,8 +223,8 @@ TIER_LABELS_I18N = {
 UI = {
     "en": {
         "nav_home": "Live App",
-        "nav_chips": "Chips (82)",
-        "nav_models": "Models (15)",
+        "nav_chips": "Chips ({NC})",
+        "nav_models": "Models ({NM})",
         "nav_vs": "VS Comparisons",
         "undisclosed": "Undisclosed",
         "footer_tag": "Open Edge AI Chip Speed & Score Benchmark · Calibrated Roofline (2.00% MAPE)",
@@ -232,16 +232,16 @@ UI = {
         "footer_pr": "Submit via PR",
         "cta_star_github": "Star on GitHub",
         "cta_submit_board": "Submit Board",
-        "home_title": "XChips — Edge AI Chip Speed & Score Benchmark (82 SoCs × 15 LLMs)",
-        "home_desc": "Open, physics-calibrated edge AI chip benchmark (2.00% MAPE Roofline). Compare real decode tok/s, TTFT, tok/s/$, tok/s/W, and Qwen3.5 GatedDeltaNet / Gemma 4 E2B / 35B MoE NPU vs CPU support across 82 edge SoCs.",
+        "home_title": "XChips — Edge AI Chip Speed & Score Benchmark ({NC} SoCs × {NM} LLMs)",
+        "home_desc": "Open, physics-calibrated edge AI chip benchmark (2.00% MAPE Roofline). Compare real decode tok/s, TTFT, tok/s/$, tok/s/W, and Qwen3.5 GatedDeltaNet / Gemma 4 E2B / 35B MoE NPU vs CPU support across {NC} edge SoCs.",
         "home_kw": "edge AI chip benchmark, NPU LLM tok/s, Qwen3.5 GatedDeltaNet NPU, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, CIX P1, Jetson, Apple M6, XChips",
-        "chips_h1": "All 82 Edge AI Chips & NPU SoCs",
+        "chips_h1": "All {NC} Edge AI Chips & NPU SoCs",
         "chips_lead": "Every edge SoC, NPU coprocessor, SBC, and unified-memory desktop chip tracked by XChips, with effective DRAM bandwidth, TOPS, reference pricing, Qwen3.5 GatedDeltaNet NPU compatibility, and verified benchmark counts.",
-        "chips_title": "All 82 Edge AI Chips & NPU Benchmarks | XChips",
-        "chips_desc": "Compare 82 edge AI chips, NPU SoCs, SBCs, and unified-memory accelerators: effective DRAM bandwidth, Qwen3.5 GatedDeltaNet NPU support, and verified LLM tok/s.",
+        "chips_title": "All {NC} Edge AI Chips & NPU Benchmarks | XChips",
+        "chips_desc": "Compare {NC} edge AI chips, NPU SoCs, SBCs, and unified-memory accelerators: effective DRAM bandwidth, Qwen3.5 GatedDeltaNet NPU support, and verified LLM tok/s.",
         "btn_open_lb": "Open Interactive Leaderboard →",
-        "btn_browse_models": "Browse 15 Models",
-        "btn_browse_chips": "Browse 82 Chips",
+        "btn_browse_models": "Browse {NM} Models",
+        "btn_browse_chips": "Browse {NC} Chips",
         "btn_vs": "Head-to-Head Comparisons",
         "th_chip": "Chip",
         "th_vendor": "Vendor",
@@ -263,7 +263,7 @@ UI = {
         "stat_opts": "Options: {opts}",
         "stat_npu": "NPU / GPU",
         "stat_tdp_price": "TDP & Ref. Price",
-        "chip_tbl_h2": "15-Model LLM Speed Table ({name})",
+        "chip_tbl_h2": "{NM}-Model LLM Speed Table ({name})",
         "th_model": "Model",
         "th_best": "Best Decode",
         "th_sim": "Roofline Sim",
@@ -286,18 +286,18 @@ UI = {
         "pitfalls_h3": "Known Pitfalls & Notes",
         "vs_rel_h2": "Head-to-Head Comparisons",
         "badge_h2": "Embed XChips Benchmark Badge",
-        "models_h1": "All 15 Benchmarked Edge AI Models",
-        "models_lead": "Four model paradigms tracked across 82 edge chips: Dense GQA Transformers, Qwen3.5 Hybrid GatedDeltaNet, Gemma 4 / Edge-v2.3 Multimodal Omni, and Qwen3.5-35B-A3B Sparse MoE.",
-        "models_title": "All 15 Edge AI Models — Qwen3.5, Gemma 4, 35B MoE Leaderboards | XChips",
-        "models_desc": "Compare edge chip decode speed (tok/s) across 15 LLMs and multimodal models including Qwen3.5-0.8B/2B/4B, Qwen3.5-35B-A3B MoE, Gemma 4 E2B, and Qwen3-4B.",
+        "models_h1": "All {NM} Benchmarked Edge AI Models",
+        "models_lead": "Four model paradigms tracked across {NC} edge chips: Dense GQA Transformers, Qwen3.5 Hybrid GatedDeltaNet, Gemma 4 / Edge-v2.3 Multimodal Omni, and Qwen3.5-35B-A3B Sparse MoE.",
+        "models_title": "All {NM} Edge AI Models — Qwen3.5, Gemma 4, 35B MoE Leaderboards | XChips",
+        "models_desc": "Compare edge chip decode speed (tok/s) across {NM} LLMs and multimodal models including Qwen3.5-0.8B/2B/4B, Qwen3.5-35B-A3B MoE, Gemma 4 E2B, and Qwen3-4B.",
         "th_paradigm": "Paradigm",
         "th_params": "Total / Active",
         "th_rss": "Est. RSS",
         "th_vchips": "Verified Chips",
         "th_fastest": "Fastest Verified",
         "roofline_only": "Roofline only",
-        "model_h1": "{name} — Edge Chip Leaderboard (82 SoCs)",
-        "model_title": "{name} Edge Chip Leaderboard — Real tok/s on 82 SoCs | XChips",
+        "model_h1": "{name} — Edge Chip Leaderboard ({NC} SoCs)",
+        "model_title": "{name} Edge Chip Leaderboard — Real tok/s on {NC} SoCs | XChips",
         "model_filter_btn": "Filter {name} in Live App →",
         "verified_chips_n": "{n} Verified Chips",
         "oom_chips_n": "{n} Chips OOM",
@@ -305,7 +305,7 @@ UI = {
         "stat_rss": "Est. Resident RSS",
         "stat_read": "1-Token Read Bytes",
         "stat_layers": "Layers / Width",
-        "model_tbl_h2": "All 82 Chips Ranked for {name}",
+        "model_tbl_h2": "All {NC} Chips Ranked for {name}",
         "th_rank": "Rank",
         "th_speed": "Decode Speed",
         "vs_idx_h1": "Head-to-Head Edge AI Chip Comparisons",
@@ -314,10 +314,10 @@ UI = {
         "vs_idx_desc": "Head-to-head LLM tok/s comparisons for edge AI hardware: RK3588 vs RK3576, RK1828 vs AX8860, Jetson Orin Nano Super vs Apple M4, DGX Spark vs M5 Max, Pi 5 vs RK3588.",
         "vs_h1": "{a} vs {b} — Edge AI LLM Benchmark",
         "vs_title": "{label} LLM Benchmark — tok/s, Bandwidth & Qwen3.5 NPU | XChips",
-        "vs_lead": "Data-backed comparison across all 15 XChips models. Head-to-head decode speed tally: {a} wins {wa} · {b} wins {wb} · Ties/Both OOM: {ties}.",
+        "vs_lead": "Data-backed comparison across all {NM} XChips models. Head-to-head decode speed tally: {a} wins {wa} · {b} wins {wb} · Ties/Both OOM: {ties}.",
         "vs_open_pk": "Open Live PK View →",
         "vs_page_btn": "{name} Page",
-        "vs_tbl_h2": "15-Model Decode Speed Comparison",
+        "vs_tbl_h2": "{NM}-Model Decode Speed Comparison",
         "th_margin": "Margin",
         "th_faster": "Faster Chip",
         "both_oom": "Both OOM",
@@ -326,8 +326,8 @@ UI = {
     },
     "zh": {
         "nav_home": "在线榜单",
-        "nav_chips": "芯片库 (82)",
-        "nav_models": "模型榜 (15)",
+        "nav_chips": "芯片库 ({NC})",
+        "nav_models": "模型榜 ({NM})",
         "nav_vs": "芯片对比",
         "undisclosed": "未公开",
         "footer_tag": "开源端侧 AI 芯片推理速度与综合榜 · Roofline 物理校准 (2.00% MAPE)",
@@ -335,16 +335,16 @@ UI = {
         "footer_pr": "通过 PR 提交实测",
         "cta_star_github": "在 GitHub 点星",
         "cta_submit_board": "提交开发板",
-        "home_title": "XChips — 端侧 AI 芯片推理速度与综合榜（82 款芯片 × 15 款大模型）",
-        "home_desc": "开源、物理校准的端侧 AI 芯片推理速度榜（2.00% MAPE Roofline）。横向对比 82 款端侧 SoC/NPU 与桌面统一内存芯片在 Qwen3.5 GatedDeltaNet、Gemma 4 E2B、35B MoE 上的真实 tok/s、性价比、能效比与 NPU 兼容性。",
+        "home_title": "XChips — 端侧 AI 芯片推理速度与综合榜（{NC} 款芯片 × {NM} 款大模型）",
+        "home_desc": "开源、物理校准的端侧 AI 芯片推理速度榜（2.00% MAPE Roofline）。横向对比 {NC} 款端侧 SoC/NPU 与桌面统一内存芯片在 Qwen3.5 GatedDeltaNet、Gemma 4 E2B、35B MoE 上的真实 tok/s、性价比、能效比与 NPU 兼容性。",
         "home_kw": "端侧AI芯片榜, NPU大模型速度, Qwen3.5 NPU支持, Gemma 4 E2B实测, RK3588, RK3576, RK1828, AX8860, CIX P1, Jetson, 苹果M6, Roofline, XChips",
-        "chips_h1": "全部 82 款端侧 AI 芯片与 NPU SoC",
-        "chips_lead": "汇总 XChips 收录的全部 82 款端侧 SoC、NPU 协处理器、开发板与桌面统一内存芯片：有效内存带宽、算力 TOPS、参考价格、Qwen3.5 GatedDeltaNet NPU 支持度与实测数量。",
-        "chips_title": "全部 82 款端侧 AI 芯片与 NPU LLM 实测目录 | XChips",
-        "chips_desc": "对比 82 款端侧 AI 芯片与 NPU SoC 的有效内存带宽、Qwen3.5 GatedDeltaNet NPU 支持情况与真实 LLM 推理速度（tok/s）。",
+        "chips_h1": "全部 {NC} 款端侧 AI 芯片与 NPU SoC",
+        "chips_lead": "汇总 XChips 收录的全部 {NC} 款端侧 SoC、NPU 协处理器、开发板与桌面统一内存芯片：有效内存带宽、算力 TOPS、参考价格、Qwen3.5 GatedDeltaNet NPU 支持度与实测数量。",
+        "chips_title": "全部 {NC} 款端侧 AI 芯片与 NPU LLM 实测目录 | XChips",
+        "chips_desc": "对比 {NC} 款端侧 AI 芯片与 NPU SoC 的有效内存带宽、Qwen3.5 GatedDeltaNet NPU 支持情况与真实 LLM 推理速度（tok/s）。",
         "btn_open_lb": "打开交互式速度榜 →",
-        "btn_browse_models": "查看 15 款模型榜",
-        "btn_browse_chips": "查看 82 款芯片",
+        "btn_browse_models": "查看 {NM} 款模型榜",
+        "btn_browse_chips": "查看 {NC} 款芯片",
         "btn_vs": "热门芯片对比 PK",
         "th_chip": "芯片",
         "th_vendor": "厂商",
@@ -366,7 +366,7 @@ UI = {
         "stat_opts": "可选容量：{opts}",
         "stat_npu": "NPU / GPU 算力",
         "stat_tdp_price": "功耗与参考价",
-        "chip_tbl_h2": "{name} 全 15 款模型推理速度表",
+        "chip_tbl_h2": "{name} 全 {NM} 款模型推理速度表",
         "th_model": "模型",
         "th_best": "最佳 Decode",
         "th_sim": "Roofline 仿真",
@@ -389,18 +389,18 @@ UI = {
         "pitfalls_h3": "实操注意点与已知坑点",
         "vs_rel_h2": "相关芯片横评对比",
         "badge_h2": "嵌入 XChips 实测徽章（GitHub / 魔搭 README）",
-        "models_h1": "全部 15 款端侧评测模型",
+        "models_h1": "全部 {NM} 款端侧评测模型",
         "models_lead": "覆盖四大主流端侧架构：稠密 GQA Transformer、Qwen3.5 混合 GatedDeltaNet、Gemma 4 / Edge-v2.3 多模态模型，以及 Qwen3.5-35B-A3B 稀疏 MoE。",
-        "models_title": "全部 15 款端侧大模型速度榜（Qwen3.5、Gemma 4、35B MoE）| XChips",
-        "models_desc": "按模型横向对比 82 款端侧芯片在 Qwen3.5-0.8B/2B/4B、Qwen3.5-35B-A3B MoE、Gemma 4 E2B、Qwen3-4B 上的实测推理速度。",
+        "models_title": "全部 {NM} 款端侧大模型速度榜（Qwen3.5、Gemma 4、35B MoE）| XChips",
+        "models_desc": "按模型横向对比 {NC} 款端侧芯片在 Qwen3.5-0.8B/2B/4B、Qwen3.5-35B-A3B MoE、Gemma 4 E2B、Qwen3-4B 上的实测推理速度。",
         "th_paradigm": "架构范式",
         "th_params": "总参 / 激活参",
         "th_rss": "预估驻留内存",
         "th_vchips": "实测芯片数",
         "th_fastest": "当前实测最快",
         "roofline_only": "仅理论仿真",
-        "model_h1": "{name} — 82 款端侧芯片推理速度榜",
-        "model_title": "{name} 端侧芯片排行榜 — 82 款 SoC 实测 tok/s | XChips",
+        "model_h1": "{name} — {NC} 款端侧芯片推理速度榜",
+        "model_title": "{name} 端侧芯片排行榜 — {NC} 款 SoC 实测 tok/s | XChips",
         "model_filter_btn": "在交互看板中筛选 {name} →",
         "verified_chips_n": "{n} 款芯片有实测",
         "oom_chips_n": "{n} 款芯片 OOM",
@@ -408,19 +408,19 @@ UI = {
         "stat_rss": "预估常驻内存 RSS",
         "stat_read": "单 Token 读取权重",
         "stat_layers": "层数 / 隐藏维",
-        "model_tbl_h2": "{name} 全 82 款芯片排名",
+        "model_tbl_h2": "{name} 全 {NC} 款芯片排名",
         "th_rank": "排名",
         "th_speed": "Decode 速度",
         "vs_idx_h1": "热门端侧 AI 芯片横评对比（VS）",
-        "vs_idx_lead": "围绕社区最常纠结的端侧选型组合，逐模型对比 15 款 LLM 的真实 tok/s、内存带宽天花板、Qwen3.5 NPU 兼容度与参考价格。",
+        "vs_idx_lead": "围绕社区最常纠结的端侧选型组合，逐模型对比 {NM} 款 LLM 的真实 tok/s、内存带宽天花板、Qwen3.5 NPU 兼容度与参考价格。",
         "vs_idx_title": "端侧 AI 芯片对比 PK（RK3588 vs RK3576、RK1828 vs AX8860、Jetson vs M4）| XChips",
         "vs_idx_desc": "端侧 AI 芯片大模型速度对比：RK3588 vs RK3576、树莓派 5 vs RK3588、RK1828 vs AX8860、Jetson Orin Nano Super vs Apple M4、DGX Spark vs M5 Max。",
         "vs_h1": "{a} vs {b} — 端侧大模型速度对比",
         "vs_title": "{label} 大模型实测对比 — tok/s、内存带宽与 Qwen3.5 NPU | XChips",
-        "vs_lead": "基于 XChips 全部 15 款模型实测与 Roofline 数据统计：{a} 胜出 {wa} 项 · {b} 胜出 {wb} 项 · 持平/均 OOM {ties} 项。",
+        "vs_lead": "基于 XChips 全部 {NM} 款模型实测与 Roofline 数据统计：{a} 胜出 {wa} 项 · {b} 胜出 {wb} 项 · 持平/均 OOM {ties} 项。",
         "vs_open_pk": "打开交互式 PK 雷达图 →",
         "vs_page_btn": "{name} 详情页",
-        "vs_tbl_h2": "15 款模型 Decode 速度逐项对比",
+        "vs_tbl_h2": "{NM} 款模型 Decode 速度逐项对比",
         "th_margin": "速度倍率",
         "th_faster": "更快芯片",
         "both_oom": "均超内存 OOM",
@@ -429,8 +429,8 @@ UI = {
     },
     "ja": {
         "nav_home": "ライブ版",
-        "nav_chips": "チップ (82)",
-        "nav_models": "モデル (15)",
+        "nav_chips": "チップ ({NC})",
+        "nav_models": "モデル ({NM})",
         "nav_vs": "直接比較",
         "undisclosed": "非公開",
         "footer_tag": "オープン エッジAIチップ推論速度ベンチマーク · Roofline 物理校正 (2.00% MAPE)",
@@ -438,16 +438,16 @@ UI = {
         "footer_pr": "PR で実測投稿",
         "cta_star_github": "GitHub でスター",
         "cta_submit_board": "ボード投稿",
-        "home_title": "XChips — エッジAIチップ推論速度ベンチマーク（82 SoC × 15 LLM）",
-        "home_desc": "物理校正済み（2.00% MAPE）オープン・エッジAIベンチマーク。82種のエッジSoC/NPUにおける Qwen3.5 GatedDeltaNet・Gemma 4 E2B・35B MoE の実測 tok/s、コスパ、NPU対応状況を比較。",
+        "home_title": "XChips — エッジAIチップ推論速度ベンチマーク（{NC} SoC × {NM} LLM）",
+        "home_desc": "物理校正済み（2.00% MAPE）オープン・エッジAIベンチマーク。{NC}種のエッジSoC/NPUにおける Qwen3.5 GatedDeltaNet・Gemma 4 E2B・35B MoE の実測 tok/s、コスパ、NPU対応状況を比較。",
         "home_kw": "エッジAIベンチマーク, NPU LLM速度, Qwen3.5 NPU対応, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, Raspberry Pi 5, Jetson, Apple M6, XChips",
-        "chips_h1": "全 82 エッジAIチップ & NPU SoC 一覧",
-        "chips_lead": "XChips が追跡する全 82 種のエッジ SoC・NPU・SBC・ユニファイドメモリチップの実効DRAM帯域、TOPS、参考価格、Qwen3.5 NPU 対応、検証済み実測数を一覧化。",
-        "chips_title": "全 82 エッジAIチップ & NPU ベンチマーク一覧 | XChips",
-        "chips_desc": "82種のエッジAIチップとNPU SoCの実効メモリ帯域、Qwen3.5 GatedDeltaNet NPU対応、LLM生成速度（tok/s）を比較。",
+        "chips_h1": "全 {NC} エッジAIチップ & NPU SoC 一覧",
+        "chips_lead": "XChips が追跡する全 {NC} 種のエッジ SoC・NPU・SBC・ユニファイドメモリチップの実効DRAM帯域、TOPS、参考価格、Qwen3.5 NPU 対応、検証済み実測数を一覧化。",
+        "chips_title": "全 {NC} エッジAIチップ & NPU ベンチマーク一覧 | XChips",
+        "chips_desc": "{NC}種のエッジAIチップとNPU SoCの実効メモリ帯域、Qwen3.5 GatedDeltaNet NPU対応、LLM生成速度（tok/s）を比較。",
         "btn_open_lb": "インタラクティブ順位表を開く →",
-        "btn_browse_models": "15モデルを見る",
-        "btn_browse_chips": "82チップを見る",
+        "btn_browse_models": "{NM}モデルを見る",
+        "btn_browse_chips": "{NC}チップを見る",
         "btn_vs": "チップ直接比較 (VS)",
         "th_chip": "チップ",
         "th_vendor": "ベンダー",
@@ -469,7 +469,7 @@ UI = {
         "stat_opts": "構成例: {opts}",
         "stat_npu": "NPU / GPU",
         "stat_tdp_price": "TDP & 参考価格",
-        "chip_tbl_h2": "{name} 全15モデル LLM 推論速度表",
+        "chip_tbl_h2": "{name} 全{NM}モデル LLM 推論速度表",
         "th_model": "モデル",
         "th_best": "最速 Decode",
         "th_sim": "Roofline 予測",
@@ -492,18 +492,18 @@ UI = {
         "pitfalls_h3": "既知の注意点・落とし穴",
         "vs_rel_h2": "関連チップ比較",
         "badge_h2": "XChips ベンチマークバッジ（README 埋込用）",
-        "models_h1": "全 15 ベンチマーク対象モデル",
+        "models_h1": "全 {NM} ベンチマーク対象モデル",
         "models_lead": "Dense GQA、Qwen3.5 ハイブリッド GatedDeltaNet、Gemma 4 / Edge-v2.3 マルチモーダル、Qwen3.5-35B-A3B スパース MoE の4アーキテクチャを網羅。",
-        "models_title": "全 15 エッジAIモデル別リーダーボード（Qwen3.5・Gemma 4・35B MoE）| XChips",
-        "models_desc": "82種のエッジAIチップにおける Qwen3.5・Gemma 4 E2B・35B MoE・Qwen3-4B の実測推論速度（tok/s）を比較。",
+        "models_title": "全 {NM} エッジAIモデル別リーダーボード（Qwen3.5・Gemma 4・35B MoE）| XChips",
+        "models_desc": "{NC}種のエッジAIチップにおける Qwen3.5・Gemma 4 E2B・35B MoE・Qwen3-4B の実測推論速度（tok/s）を比較。",
         "th_paradigm": "アーキテクチャ",
         "th_params": "総 / 活性パラメータ",
         "th_rss": "推定 RSS",
         "th_vchips": "実測チップ数",
         "th_fastest": "実測最速",
         "roofline_only": "理論予測のみ",
-        "model_h1": "{name} — 82チップ推論速度リーダーボード",
-        "model_title": "{name} エッジチップ速度順位表 — 82 SoC 実測 tok/s | XChips",
+        "model_h1": "{name} — {NC}チップ推論速度リーダーボード",
+        "model_title": "{name} エッジチップ速度順位表 — {NC} SoC 実測 tok/s | XChips",
         "model_filter_btn": "ライブアプリで {name} を絞り込む →",
         "verified_chips_n": "{n} チップ実測済",
         "oom_chips_n": "{n} チップ OOM",
@@ -511,19 +511,19 @@ UI = {
         "stat_rss": "推定常駐 RSS",
         "stat_read": "1トークン読込量",
         "stat_layers": "層数 / 次元",
-        "model_tbl_h2": "{name} 全82チップランキング",
+        "model_tbl_h2": "{name} 全{NC}チップランキング",
         "th_rank": "順位",
         "th_speed": "生成速度",
         "vs_idx_h1": "主要エッジAIチップ直接比較（VS）",
-        "vs_idx_lead": "ローカルLLMでよく比較されるエッジチップ同士の 15モデル推論速度、実効DRAM帯域、Qwen3.5 NPU対応、価格を並列比較。",
+        "vs_idx_lead": "ローカルLLMでよく比較されるエッジチップ同士の {NM}モデル推論速度、実効DRAM帯域、Qwen3.5 NPU対応、価格を並列比較。",
         "vs_idx_title": "エッジAIチップ比較（RK3588 vs RK3576、Pi 5 vs RK3588、Jetson vs M4）| XChips",
         "vs_idx_desc": "RK3588 vs RK3576、Raspberry Pi 5 vs RK3588、Hailo-10H vs RK3588、DGX Spark vs M5 Max などの LLM tok/s 直接比較。",
         "vs_h1": "{a} vs {b} — エッジAI LLM ベンチマーク比較",
         "vs_title": "{label} LLM 速度比較 — tok/s・メモリ帯域・Qwen3.5 NPU | XChips",
-        "vs_lead": "XChips 全15モデルでの直接比較結果：{a} が {wa} 勝 · {b} が {wb} 勝 · 引き分け/両方OOM {ties} 件。",
+        "vs_lead": "XChips 全{NM}モデルでの直接比較結果：{a} が {wa} 勝 · {b} が {wb} 勝 · 引き分け/両方OOM {ties} 件。",
         "vs_open_pk": "ライブ比較ビューを開く →",
         "vs_page_btn": "{name} 詳細",
-        "vs_tbl_h2": "15モデル推論速度 並列比較",
+        "vs_tbl_h2": "{NM}モデル推論速度 並列比較",
         "th_margin": "速度比",
         "th_faster": "高速チップ",
         "both_oom": "両方 OOM",
@@ -532,8 +532,8 @@ UI = {
     },
     "ko": {
         "nav_home": "라이브 앱",
-        "nav_chips": "칩 (82)",
-        "nav_models": "모델 (15)",
+        "nav_chips": "칩 ({NC})",
+        "nav_models": "모델 ({NM})",
         "nav_vs": "직접 비교",
         "undisclosed": "비공개",
         "footer_tag": "오픈 엣지 AI 칩 추론 속도 벤치마크 · Roofline 물리 보정 (2.00% MAPE)",
@@ -541,16 +541,16 @@ UI = {
         "footer_pr": "PR로 실측 제출",
         "cta_star_github": "GitHub 스타",
         "cta_submit_board": "보드 제출",
-        "home_title": "XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)",
-        "home_desc": "물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 82개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다.",
+        "home_title": "XChips — 엣지 AI 칩 추론 속도 벤치마크 ({NC} SoC × {NM} LLM)",
+        "home_desc": "물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. {NC}개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다.",
         "home_kw": "엣지AI 벤치마크, NPU LLM 속도, Qwen3.5 NPU 지원, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, 라즈베리파이5, Jetson, Apple M6, XChips",
-        "chips_h1": "전체 82개 엣지 AI 칩 & NPU SoC",
-        "chips_lead": "XChips가 추적하는 82개 엣지 SoC, NPU 보조프로세서, SBC, 통합 메모리 칩의 유효 DRAM 대역폭, TOPS, 참고 가격, Qwen3.5 NPU 호환성 및 실측 건수를 한눈에 비교합니다.",
-        "chips_title": "전체 82개 엣지 AI 칩 & NPU 벤치마크 목록 | XChips",
-        "chips_desc": "82개 엣지 AI 칩과 NPU SoC의 유효 메모리 대역폭, Qwen3.5 GatedDeltaNet NPU 지원, 실측 LLM tok/s를 비교하세요.",
+        "chips_h1": "전체 {NC}개 엣지 AI 칩 & NPU SoC",
+        "chips_lead": "XChips가 추적하는 {NC}개 엣지 SoC, NPU 보조프로세서, SBC, 통합 메모리 칩의 유효 DRAM 대역폭, TOPS, 참고 가격, Qwen3.5 NPU 호환성 및 실측 건수를 한눈에 비교합니다.",
+        "chips_title": "전체 {NC}개 엣지 AI 칩 & NPU 벤치마크 목록 | XChips",
+        "chips_desc": "{NC}개 엣지 AI 칩과 NPU SoC의 유효 메모리 대역폭, Qwen3.5 GatedDeltaNet NPU 지원, 실측 LLM tok/s를 비교하세요.",
         "btn_open_lb": "인터랙티브 리더보드 열기 →",
-        "btn_browse_models": "15개 모델 보기",
-        "btn_browse_chips": "82개 칩 보기",
+        "btn_browse_models": "{NM}개 모델 보기",
+        "btn_browse_chips": "{NC}개 칩 보기",
         "btn_vs": "칩 직접 비교 (VS)",
         "th_chip": "칩",
         "th_vendor": "제조사",
@@ -572,7 +572,7 @@ UI = {
         "stat_opts": "옵션: {opts}",
         "stat_npu": "NPU / GPU",
         "stat_tdp_price": "TDP & 참고가",
-        "chip_tbl_h2": "{name} 전체 15개 모델 LLM 속도표",
+        "chip_tbl_h2": "{name} 전체 {NM}개 모델 LLM 속도표",
         "th_model": "모델",
         "th_best": "최고 Decode",
         "th_sim": "Roofline 시뮬",
@@ -595,18 +595,18 @@ UI = {
         "pitfalls_h3": "알려진 주의사항 & 이슈",
         "vs_rel_h2": "관련 칩 직접 비교",
         "badge_h2": "XChips 벤치마크 배지 삽입 (README용)",
-        "models_h1": "전체 15개 벤치마크 엣지 AI 모델",
+        "models_h1": "전체 {NM}개 벤치마크 엣지 AI 모델",
         "models_lead": "Dense GQA, Qwen3.5 하이브리드 GatedDeltaNet, Gemma 4 / Edge-v2.3 멀티모달, Qwen3.5-35B-A3B 희소 MoE 등 4가지 패러다임을 지원합니다.",
-        "models_title": "전체 15개 엣지 AI 모델별 리더보드 (Qwen3.5, Gemma 4, 35B MoE) | XChips",
-        "models_desc": "82개 엣지 칩에서 Qwen3.5, Gemma 4 E2B, 35B MoE, Qwen3-4B의 실측 추론 속도(tok/s)를 비교하세요.",
+        "models_title": "전체 {NM}개 엣지 AI 모델별 리더보드 (Qwen3.5, Gemma 4, 35B MoE) | XChips",
+        "models_desc": "{NC}개 엣지 칩에서 Qwen3.5, Gemma 4 E2B, 35B MoE, Qwen3-4B의 실측 추론 속도(tok/s)를 비교하세요.",
         "th_paradigm": "아키텍처",
         "th_params": "총 / 활성 파라미터",
         "th_rss": "예상 RSS",
         "th_vchips": "실측 칩 수",
         "th_fastest": "실측 최고 속도",
         "roofline_only": "시뮬레이션만",
-        "model_h1": "{name} — 82개 엣지 칩 리더보드",
-        "model_title": "{name} 엣지 칩 순위표 — 82 SoC 실측 tok/s | XChips",
+        "model_h1": "{name} — {NC}개 엣지 칩 리더보드",
+        "model_title": "{name} 엣지 칩 순위표 — {NC} SoC 실측 tok/s | XChips",
         "model_filter_btn": "라이브 앱에서 {name} 필터링 →",
         "verified_chips_n": "{n}개 칩 실측",
         "oom_chips_n": "{n}개 칩 OOM",
@@ -614,19 +614,19 @@ UI = {
         "stat_rss": "예상 상주 RSS",
         "stat_read": "1토큰 읽기 가중치",
         "stat_layers": "레이어 / 차원",
-        "model_tbl_h2": "{name} 전체 82개 칩 순위",
+        "model_tbl_h2": "{name} 전체 {NC}개 칩 순위",
         "th_rank": "순위",
         "th_speed": "생성 속도",
         "vs_idx_h1": "주요 엣지 AI 칩 1:1 직접 비교 (VS)",
-        "vs_idx_lead": "로컬 LLM 커뮤니티에서 가장 자주 비교되는 엣지 칩들의 15개 모델 실측 tok/s, 메모리 대역폭, Qwen3.5 NPU 호환성, 가격을 비교합니다.",
+        "vs_idx_lead": "로컬 LLM 커뮤니티에서 가장 자주 비교되는 엣지 칩들의 {NM}개 모델 실측 tok/s, 메모리 대역폭, Qwen3.5 NPU 호환성, 가격을 비교합니다.",
         "vs_idx_title": "엣지 AI 칩 직접 비교 (RK3588 vs RK3576, Pi 5 vs RK3588, Jetson vs M4) | XChips",
         "vs_idx_desc": "RK3588 vs RK3576, 라즈베리파이 5 vs RK3588, RK1828 vs AX8860, DGX Spark vs M5 Max 등 1:1 LLM 속도 비교.",
         "vs_h1": "{a} vs {b} — 엣지 AI LLM 벤치마크 비교",
         "vs_title": "{label} LLM 속도 비교 — tok/s, 대역폭 & Qwen3.5 NPU | XChips",
-        "vs_lead": "XChips 전체 15개 모델 기준 1:1 비교: {a} {wa}승 · {b} {wb}승 · 무승부/모두 OOM {ties}건.",
+        "vs_lead": "XChips 전체 {NM}개 모델 기준 1:1 비교: {a} {wa}승 · {b} {wb}승 · 무승부/모두 OOM {ties}건.",
         "vs_open_pk": "라이브 PK 뷰 열기 →",
         "vs_page_btn": "{name} 상세",
-        "vs_tbl_h2": "15개 모델 생성 속도 비교",
+        "vs_tbl_h2": "{NM}개 모델 생성 속도 비교",
         "th_margin": "속도 배율",
         "th_faster": "더 빠른 칩",
         "both_oom": "모두 OOM",
@@ -1086,7 +1086,7 @@ def _write_llms_txt(chips, models, ov_stats, lb_by_model):
         lines.append("")
 
     lines.extend([
-        "## Qwen3.5 GatedDeltaNet NPU Support Summary (82 Chips)",
+        "## Qwen3.5 GatedDeltaNet NPU Support Summary ({NC} Chips)",
         f"- Verified Native NPU / GPU ({len(q35_groups['verified_native'])}): " + ", ".join(q35_groups["verified_native"]),
         f"- Partial / Constrained ({len(q35_groups['partial_constrained'])}): " + ", ".join(q35_groups["partial_constrained"]),
         f"- CPU / GPU Fallback Only ({len(q35_groups['cpu_gpu_only'])}): " + ", ".join(q35_groups["cpu_gpu_only"]),
@@ -1095,8 +1095,8 @@ def _write_llms_txt(chips, models, ov_stats, lb_by_model):
         "",
         "## Site Sections & Head-to-Head Comparisons",
         f"- Interactive App: {SITE_URL}/",
-        f"- All 82 Chips Directory: {SITE_URL}/chips/",
-        f"- All 15 Models Directory: {SITE_URL}/models/",
+        f"- All {{NC}} Chips Directory: {SITE_URL}/chips/",
+        f"- All {{NM}} Models Directory: {SITE_URL}/models/",
         f"- Head-to-Head Comparisons: {SITE_URL}/vs/",
     ])
     for slug, _a, _b, label in VS_PAIRS:
@@ -1142,7 +1142,7 @@ def _write_llms_txt(chips, models, ov_stats, lb_by_model):
         zh_lines.append("")
 
     zh_lines.extend([
-        "## Qwen3.5 GatedDeltaNet 82 款芯片 NPU 支持汇总",
+        "## Qwen3.5 GatedDeltaNet {NC} 款芯片 NPU 支持汇总",
         f"- 原生 NPU / GPU 已验证 ({len(q35_groups['verified_native'])})：" + "、".join(q35_groups["verified_native"]),
         f"- 部分受限支持 ({len(q35_groups['partial_constrained'])})：" + "、".join(q35_groups["partial_constrained"]),
         f"- 仅 CPU / GPU 回退 ({len(q35_groups['cpu_gpu_only'])})：" + "、".join(q35_groups["cpu_gpu_only"]),
@@ -1151,8 +1151,8 @@ def _write_llms_txt(chips, models, ov_stats, lb_by_model):
         "",
         "## 中文栏目与热门芯片对比",
         f"- 中文交互榜单：{SITE_URL}/zh/",
-        f"- 82 款芯片目录：{SITE_URL}/zh/chips/",
-        f"- 15 款模型排行：{SITE_URL}/zh/models/",
+        f"- {{NC}} 款芯片目录：{SITE_URL}/zh/chips/",
+        f"- {{NM}} 款模型排行：{SITE_URL}/zh/models/",
         f"- 热门芯片对比：{SITE_URL}/zh/vs/",
     ])
     for slug, _a, _b, label in VS_PAIRS:
@@ -1545,6 +1545,30 @@ def _seo_cta_block(lang: str, subject: str, bench_subject: str = "") -> str:
 </div>
 </section>
 """
+
+
+def _seo_model_desc(m, lang: str, fp, n_chips: int, n_verified: int, oom_count: int) -> str:
+    """Factual model-page description: params, active params, Q4 RSS, Roofline framing, OOM count."""
+    label = _short_model(m.get("name", ""))
+    tot = m.get("total_params_b")
+    act = m.get("active_params_b")
+    rss_gb = fp["rss_mb"] / 1024.0
+    sparse = m.get("architecture") in ("sparse_moe_hybrid", "sparse_moe_gqa")
+    if lang == "zh":
+        params = f"{tot}B 总参数 / {act}B 激活" if sparse else f"{tot}B 参数"
+        ver = f"，{n_verified} 款芯片有实测" if n_verified else "，目前为 Roofline 模拟估算"
+        return f"{label}：{params}，Q4 约 {rss_gb:.1f} GB 内存占用。{n_chips} 款端侧芯片的 decode tok/s 排行{ver}；{oom_count} 款芯片内存不足（OOM）。XChips."
+    if lang == "ja":
+        params = f"総 {tot}B / アクティブ {act}B" if sparse else f"{tot}B パラメータ"
+        ver = f"、{n_verified} チップで実測あり" if n_verified else "、現在は Roofline シミュレーション推定"
+        return f"{label}：{params}、Q4 メモリ使用量 約 {rss_gb:.1f} GB。{n_chips} 種のエッジチップの decode tok/s 順位{ver}。{oom_count} チップはメモリ不足（OOM）。XChips."
+    if lang == "ko":
+        params = f"총 {tot}B / 활성 {act}B" if sparse else f"{tot}B 파라미터"
+        ver = f", {n_verified}개 칩 실측 포함" if n_verified else ", 현재 Roofline 시뮬레이션 추정치"
+        return f"{label}: {params}, Q4 메모리 사용량 약 {rss_gb:.1f} GB. {n_chips}개 엣지 칩 decode tok/s 순위{ver}. {oom_count}개 칩은 메모리 부족(OOM). XChips."
+    params = f"{tot}B total / {act}B active" if sparse else f"{tot}B params"
+    ver = f", {n_verified} chips with verified runs" if n_verified else ", currently Roofline-simulated estimates"
+    return f"{label}: {params}, ~{rss_gb:.1f} GB Q4 memory footprint. Decode tok/s leaderboard across {n_chips} edge chips{ver}; {oom_count} chips OOM. XChips."
 
 
 def _svg_chip_profile_bars(cid: str, models, lb_by_model, lang: str) -> str:
@@ -2022,10 +2046,7 @@ def _build_model_pages(lang: str, base_dir: pathlib.Path, models, lb_by_model):
                 f"</tr>"
             )
 
-        meta_desc = (
-            f"{m['name']} · {u['verified_chips_n'].format(n=len(ver_entries))} · "
-            f"{fp['rss_mb']:.0f} MB RSS · {u['oom_chips_n'].format(n=oom_count)} · XChips."
-        )
+        meta_desc = _seo_model_desc(m, lang, fp, len(entries), len(ver_entries), oom_count)
         body = f"""
 <div class="crumb"><a href="{_lp(lang, '/')}">XChips</a> / <a href="{_lp(lang, '/models/')}">{_esc(u["nav_models"])}</a> / <span>{_esc(m["name"])}</span></div>
 <h1>{_esc(u["model_h1"].format(name=m["name"]))}</h1>
@@ -2054,7 +2075,7 @@ def _build_model_pages(lang: str, base_dir: pathlib.Path, models, lb_by_model):
     <tbody>{"".join(rows)}</tbody>
   </table>
 </div>
-"""
+""" + _seo_cta_block(lang, _short_model(m["name"]), m["name"])
         jsonld = [
             {
                 "@context": "https://schema.org",
@@ -2078,7 +2099,7 @@ def _build_model_pages(lang: str, base_dir: pathlib.Path, models, lb_by_model):
         (m_dir / "index.html").write_text(
             _render_shell(
                 lang=lang,
-                title=u["model_title"].format(name=m["name"]),
+                title=u["model_title"].format(name=_short_model(m["name"])),
                 description=meta_desc,
                 rel_path=f"/models/{mid}/",
                 active_nav="models",
@@ -2317,10 +2338,27 @@ def _write_sitemap(chips, models):
     return len(entries)
 
 
+def _apply_counts(text: str, n_chips: int, n_models: int) -> str:
+    """Replace {NC}/{NM} count placeholders with the live chip/model counts."""
+    return text.replace("{NC}", str(n_chips)).replace("{NM}", str(n_models))
+
+
+def _apply_ui_counts(n_chips: int, n_models: int) -> None:
+    for lang_ui in UI.values():
+        for k, v in list(lang_ui.items()):
+            if isinstance(v, str) and ("{NC}" in v or "{NM}" in v):
+                lang_ui[k] = _apply_counts(v, n_chips, n_models)
+
+
 def build():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     chips, models, subs = arena.load_arena_db()
     ov = arena.get_overview()
+    _apply_ui_counts(len(chips), len(models))
+    _arena_src = ROOT / "web" / "arena.html"
+    _arena_txt = _arena_src.read_text(encoding="utf-8")
+    if "{NC}" in _arena_txt or "{NM}" in _arena_txt:
+        _arena_src.write_text(_apply_counts(_arena_txt, len(chips), len(models)), encoding="utf-8")
 
     sim_cells = {}
     for c in chips:
@@ -2392,6 +2430,13 @@ def build():
         _build_vs_pages(lang, base_dir, chips, models, lb_by_model)
 
     sitemap_count = _write_sitemap(chips, models)
+
+    # Resolve any remaining {NC}/{NM} count placeholders in generated text artifacts.
+    for _p in DOCS_DIR.rglob("*"):
+        if _p.is_file() and _p.suffix in {".html", ".txt", ".xml"}:
+            _t = _p.read_text(encoding="utf-8")
+            if "{NC}" in _t or "{NM}" in _t:
+                _p.write_text(_apply_counts(_t, len(chips), len(models)), encoding="utf-8")
 
     print(
         f"Built XChips multilingual site ({', '.join(LOCALES)}) into docs/: "

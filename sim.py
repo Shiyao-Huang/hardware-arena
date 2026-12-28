@@ -222,6 +222,56 @@ def model_footprint(model: Dict[str, Any], kv_len: Optional[int] = None) -> Dict
         conv_state_bytes = L_lin * (conv_k * conv_dim * 2.0)
         kv_bytes = full_kv_bytes + recurrent_state_bytes + conv_state_bytes
 
+    elif arch == "sparse_moe_gqa":
+        # Sparse MoE with plain (sliding/global) GQA attention, e.g. Gemma 4 26B-A4B, MiniCPM5-15B-A2.5B.
+        # Unlike sparse_moe_hybrid there are no linear-attention / DeltaNet layers.
+        layer_types = model.get("layer_types") or ["full_attention"] * L
+        ghd = int(model.get("global_head_dim", hd))
+        nkv_global = int(model.get("num_global_kv_heads", nkv))
+        k_eq_v_global = bool(model.get("global_k_eq_v", False))
+        sw = int(model.get("sliding_window", 0) or 0)
+        gate = 2.0 if model.get("attn_output_gate", False) else 1.0
+
+        def _attn(kind: str) -> float:
+            if kind == "sliding_attention":
+                return d * (gate * nh * hd + 2 * nkv * hd) + (nh * hd) * d
+            kv_mult = 1.0 if k_eq_v_global else 2.0
+            return d * (gate * nh * ghd + kv_mult * nkv_global * ghd) + (nh * ghd) * d
+
+        attn_total = sum(_attn(k) for k in layer_types)
+        n_dense = int(model.get("first_k_dense_replace", 0))
+        L_moe = L - n_dense
+        dense_ff = int(model.get("dense_intermediate_size", ff))
+        n_exp = int(model.get("num_experts", 0))
+        n_act = int(model.get("num_experts_per_tok", 0))
+        moe_ff = int(model.get("moe_intermediate_size", ff))
+        shared_ff = int(model.get("shared_expert_intermediate_size", 0))
+        vis_params = float(model.get("vision_enc_params_m", 0.0)) * 1e6
+
+        router_params = L_moe * d * n_exp
+        shared_ffn_params = L_moe * (3 * d * shared_ff)
+        dense_ffn_params = n_dense * (3 * d * dense_ff)
+        routed_active_ffn_params = L_moe * n_act * (3 * d * moe_ff)
+        routed_total_ffn_params = L_moe * n_exp * (3 * d * moe_ff)
+
+        active_params = attn_total + dense_ffn_params + router_params + shared_ffn_params + routed_active_ffn_params
+        total_params = attn_total + dense_ffn_params + router_params + shared_ffn_params + routed_total_ffn_params + vis_params
+
+        weights_bytes = active_params * bpw
+        moe_active_ffn_bytes = routed_active_ffn_params * bpw
+        total_weights_bytes = (total_params - vis_params) * bpw + vis_params * bytes_per_weight(8, model.get("group_size", 64))
+        embed_bytes = vocab * d * bpw
+        head_q4_bytes = embed_bytes
+        head_1bit_bytes = vocab * (d / 8.0) + 512.0 * d * bpw
+
+        kv_bytes = 0.0
+        for kind in layer_types:
+            if kind == "sliding_attention":
+                kv_bytes += min(kv, sw) * 2.0 * (nkv * hd) * 4.0
+            else:
+                kv_mult = 1.0 if k_eq_v_global else 2.0
+                kv_bytes += kv * kv_mult * (nkv_global * ghd) * 4.0
+
     else:
         attn_params = d * (nh * hd + 2 * nkv * hd) + (nh * hd) * d
         vis_params = float(model.get("vision_enc_params_m", 0.0)) * 1e6
@@ -310,7 +360,7 @@ def simulate_strategies(
     L = model["n_layers"]
     ff = model["ff_dim"]
     arch = model.get("architecture", "dense_gqa")
-    if arch == "sparse_moe_hybrid":
+    if arch in ("sparse_moe_hybrid", "sparse_moe_gqa"):
         eff_ff = (
             int(model.get("num_experts_per_tok", 8)) * int(model.get("moe_intermediate_size", ff))
             + int(model.get("shared_expert_intermediate_size", ff))
@@ -393,7 +443,7 @@ def simulate_strategies(
     # For Sparse MoE M=4 speculative verification, 4 tokens activate a union of distinct
     # routed experts (~2.6x active routed FFN weight bytes, capped by total experts).
     moe_m4_mult = 1.0
-    if model.get("architecture") == "sparse_moe_hybrid" and fp.get("moe_active_ffn_mb", 0.0) > 0:
+    if model.get("architecture") in ("sparse_moe_hybrid", "sparse_moe_gqa") and fp.get("moe_active_ffn_mb", 0.0) > 0:
         n_exp = max(int(model.get("num_experts", 1)), 1)
         n_act = max(int(model.get("num_experts_per_tok", 1)), 1)
         moe_m4_mult = min(float(n_exp) / float(n_act), 2.6)
@@ -481,7 +531,7 @@ def simulate_strategies(
     ptoks = prefill_tokens if prefill_tokens is not None else model.get("default_prefill_tokens", 32)
     prefill_mac = gmac_1tok * ptoks
     prefill_weight_mb = fp["weights_mb"] * math.ceil(ptoks / 4.0)
-    if arch == "sparse_moe_hybrid":
+    if arch in ("sparse_moe_hybrid", "sparse_moe_gqa"):
         prefill_weight_mb = min(fp["total_weights_mb"], prefill_weight_mb)
     prefill_mem_ms = prefill_weight_mb / max(bw_eff * 0.72, 1e-6)
     prefill_cmp_ms = (prefill_mac / max(comp["int8_gmac_s"] * (m4_cmp_util * 0.58), 1e-6)) * 1000.0

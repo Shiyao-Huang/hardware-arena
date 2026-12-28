@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) エッジチップ速度順位表 — 82 SoC 実測 tok/s | XChips</title>
-<meta name="description" content="Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) · 12 チップ実測済 · 3039 MB RSS · 8 チップ OOM · XChips." />
+<title>Qwen3.5-4B エッジチップ速度順位表 — 83 SoC 実測 tok/s | XChips</title>
+<meta name="description" content="Qwen3.5-4B：4.66B パラメータ、Q4 メモリ使用量 約 3.0 GB。83 種のエッジチップの decode tok/s 順位、12 チップで実測あり。8 チップはメモリ不足（OOM）。XChips." />
 <meta name="keywords" content="Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet), benchmark, tok/s, NPU, XChips" />
 <link rel="canonical" href="https://xchips.org/ja/models/qwen35_4b/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/models/qwen35_4b/" />
@@ -16,15 +16,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/ja/models/qwen35_4b/" />
-<meta property="og:title" content="Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) エッジチップ速度順位表 — 82 SoC 実測 tok/s | XChips" />
-<meta property="og:description" content="Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) · 12 チップ実測済 · 3039 MB RSS · 8 チップ OOM · XChips." />
+<meta property="og:title" content="Qwen3.5-4B エッジチップ速度順位表 — 83 SoC 実測 tok/s | XChips" />
+<meta property="og:description" content="Qwen3.5-4B：4.66B パラメータ、Q4 メモリ使用量 約 3.0 GB。83 種のエッジチップの decode tok/s 順位、12 チップで実測あり。8 チップはメモリ不足（OOM）。XChips." />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) エッジチップ速度順位表 — 82 SoC 実測 tok/s | XChips" />
-<meta name="twitter:description" content="Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) · 12 チップ実測済 · 3039 MB RSS · 8 チップ OOM · XChips." />
+<meta name="twitter:title" content="Qwen3.5-4B エッジチップ速度順位表 — 83 SoC 実測 tok/s | XChips" />
+<meta name="twitter:description" content="Qwen3.5-4B：4.66B パラメータ、Q4 メモリ使用量 約 3.0 GB。83 種のエッジチップの decode tok/s 順位、12 チップで実測あり。8 チップはメモリ不足（OOM）。XChips." />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "モデル (15)", "item": "https://xchips.org/ja/models/"}, {"@type": "ListItem", "position": 3, "name": "Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)", "item": "https://xchips.org/ja/models/qwen35_4b/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ja", "headline": "Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) — 82チップ推論速度リーダーボード", "description": "Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) · 12 チップ実測済 · 3039 MB RSS · 8 チップ OOM · XChips.", "url": "https://xchips.org/ja/models/qwen35_4b/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "モデル (23)", "item": "https://xchips.org/ja/models/"}, {"@type": "ListItem", "position": 3, "name": "Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)", "item": "https://xchips.org/ja/models/qwen35_4b/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ja", "headline": "Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) — 83チップ推論速度リーダーボード", "description": "Qwen3.5-4B：4.66B パラメータ、Q4 メモリ使用量 約 3.0 GB。83 種のエッジチップの decode tok/s 順位、12 チップで実測あり。8 チップはメモリ不足（OOM）。XChips.", "url": "https://xchips.org/ja/models/qwen35_4b/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -119,7 +119,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div class="topbar-in">
     <a class="brand" href="/ja/"><span class="brand-mark">X</span><span>XChips</span></a>
     <nav class="nav">
-      <a href="/ja/" class="">ライブ版</a><a href="/ja/chips/" class="">チップ (82)</a><a href="/ja/models/" class="active">モデル (15)</a><a href="/ja/vs/" class="">直接比較</a><a href="/llms.txt" class="">llms.txt</a>
+      <a href="/ja/" class="">ライブ版</a><a href="/ja/chips/" class="">チップ (83)</a><a href="/ja/models/" class="active">モデル (23)</a><a href="/ja/vs/" class="">直接比較</a><a href="/llms.txt" class="">llms.txt</a>
       <div class="lang-sw" aria-label="Language"><a href="/models/qwen35_4b/" class="" hreflang="en">EN</a><a href="/zh/models/qwen35_4b/" class="" hreflang="zh-Hans">中文</a><a href="/ja/models/qwen35_4b/" class="cur" hreflang="ja">日本語</a><a href="/ko/models/qwen35_4b/" class="" hreflang="ko">한국어</a></div>
       <a class="btn btn-star" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener"><span class="star-glyph" aria-hidden="true">★</span> GitHub でスター</a>
       <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">ボード投稿</a>
@@ -128,8 +128,8 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
 </header>
 <main class="wrap">
 
-<div class="crumb"><a href="/ja/">XChips</a> / <a href="/ja/models/">モデル (15)</a> / <span>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)</span></div>
-<h1>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) — 82チップ推論速度リーダーボード</h1>
+<div class="crumb"><a href="/ja/">XChips</a> / <a href="/ja/models/">モデル (23)</a> / <span>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet)</span></div>
+<h1>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) — 83チップ推論速度リーダーボード</h1>
 <p class="lead">ハイブリッド GatedDeltaNet + GQA · Qwen3.5 · text, vision</p>
 <div class="hero-actions">
   <a class="btn btn-dark" href="/ja/?model=qwen35_4b">ライブアプリで Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) を絞り込む →</a>
@@ -145,7 +145,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div class="card"><div class="stat-k">層数 / 次元</div><div class="stat-v">32L</div><div class="stat-s">d_model 2560 · hybrid_gated_deltanet</div></div>
 </div>
 
-<h2>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) 全82チップランキング</h2>
+<h2>Qwen3.5-4B (Q4_b64, Hybrid GatedDeltaNet) 全83チップランキング</h2>
 <div class="card" style="margin-bottom:18px;"><svg viewBox="0 0 920 338" style="width:100%;height:auto;display:block;" role="img" aria-label="Top chips speed chart"><line x1="277.6" y1="14" x2="277.6" y2="330" stroke="#059669" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.7"/><text x="281.6" y="13" font-size="10.5" font-weight="600" fill="#059669">15 tok/s 快適線</text><text x="205" y="39" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">Axera AX8860 / AX8860P</text><rect x="215" y="27" width="534.2" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="756.2" y="39" font-size="11" font-weight="700" font-family="monospace" fill="#111827">128.0 tok/s</text><text x="205" y="64" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">Rockchip RK1828 (3D-Stacked </text><rect x="215" y="52" width="252.7" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="474.7" y="64" font-size="11" font-weight="700" font-family="monospace" fill="#111827">60.6 tok/s</text><text x="205" y="89" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">Qualcomm Snapdragon X2 Elite</text><rect x="215" y="77" width="141.1" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="363.1" y="89" font-size="11" font-weight="700" font-family="monospace" fill="#111827">33.8 tok/s</text><text x="205" y="114" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">D-Robotics RDK S600</text><rect x="215" y="102" width="126.9" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="348.9" y="114" font-size="11" font-weight="700" font-family="monospace" fill="#111827">30.4 tok/s</text><text x="205" y="139" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">Qualcomm Snapdragon 8 Elite </text><rect x="215" y="127" width="96.8" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="318.8" y="139" font-size="11" font-weight="700" font-family="monospace" fill="#111827">23.2 tok/s</text><text x="205" y="164" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">AMD Ryzen AI Max+ 395 (Strix</text><rect x="215" y="152" width="78.5" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="300.5" y="164" font-size="11" font-weight="700" font-family="monospace" fill="#111827">18.8 tok/s</text><text x="205" y="189" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">MediaTek Genio Pro 5100 (MT8</text><rect x="215" y="177" width="67.3" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="289.3" y="189" font-size="11" font-weight="700" font-family="monospace" fill="#111827">16.1 tok/s</text><text x="205" y="214" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">MediaTek Genio 720</text><rect x="215" y="202" width="28.7" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="250.7" y="214" font-size="11" font-weight="700" font-family="monospace" fill="#111827">6.87 tok/s</text><text x="205" y="239" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">Rockchip RK3588 / RK3588S</text><rect x="215" y="227" width="26.0" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="248.0" y="239" font-size="11" font-weight="700" font-family="monospace" fill="#111827">6.22 tok/s</text><text x="205" y="264" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">Axera AX650N</text><rect x="215" y="252" width="23.8" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="245.8" y="264" font-size="11" font-weight="700" font-family="monospace" fill="#111827">5.70 tok/s</text><text x="205" y="289" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">Axera AX8850 / AX8850N</text><rect x="215" y="277" width="23.8" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="245.8" y="289" font-size="11" font-weight="700" font-family="monospace" fill="#111827">5.70 tok/s</text><text x="205" y="314" text-anchor="end" font-size="11.5" font-weight="700" fill="#111827">Rockchip RK3576</text><rect x="215" y="302" width="21.0" height="16" rx="4" fill="#2563eb" opacity="0.9"/><text x="243.0" y="314" font-size="11" font-weight="700" font-family="monospace" fill="#111827">5.02 tok/s</text></svg></div>
 <div class="table-wrap">
   <table>
@@ -156,12 +156,29 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   </table>
 </div>
 
+<section class="inquiry-cta" id="request-benchmark" aria-labelledby="inquiry-cta-h">
+<h2 id="inquiry-cta-h">Qwen3.5-4B の実測ベンチマークやオンデバイスモデルが必要ですか？</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">ボードの提出・検証済みベンチマークの依頼</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Qwen3.5-4B のハードウェアをお持ちの方、または独立した llama-bench / NPU 計測をご希望の方は、ボード・モデル・量子化・生の出力を GitHub Issue にご記入ください。半導体ベンダーのデータ校正依頼も受け付けています。</p>
+    <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=benchmark_request.yml&amp;title=%5BBenchmark+request%5D+Qwen3.5-4B+%28Q4_b64%2C+Hybrid+GatedDeltaNet%29" target="_blank" rel="noopener">ベンチマークを依頼する →</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">オンデバイス音声 / Omni モデルの導入・カスタマイズ</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Rush はエッジデバイス向けの Apache-2.0 ネイティブ全二重音声 / Omni モデルシリーズ（0.3B〜4B）です。Qwen3.5-4B への移植・量子化・モデルカスタマイズについてご相談ください。</p>
+    <a class="btn" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener">Rush を GitHub で見る</a>
+    <a class="btn" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=edge_model_deployment.yml&amp;title=%5BModel+deployment%5D+Qwen3.5-4B" target="_blank" rel="noopener">導入について相談する →</a>
+  </div>
+</div>
+</section>
+
 <footer class="footer">
   <div><strong>XChips (xchips.org)</strong> — オープン エッジAIチップ推論速度ベンチマーク · Roofline 物理校正 (2.00% MAPE)</div>
   <div>
     <a href="/ja/">インタラクティブ順位表</a> ·
-    <a href="/ja/chips/">チップ (82)</a> ·
-    <a href="/ja/models/">モデル (15)</a> ·
+    <a href="/ja/chips/">チップ (83)</a> ·
+    <a href="/ja/models/">モデル (23)</a> ·
     <a href="/ja/vs/">直接比較</a> ·
     <a href="/llms.txt">llms.txt</a> ·
     <a href="/data/arena_bundle.json">JSON API</a> ·

@@ -23,8 +23,8 @@ class TestHardwareArena(unittest.TestCase):
         ov = arena.get_overview()
         st = ov["stats"]
         self.assertEqual(st["total_chips"], 83)
-        self.assertEqual(st["total_models"], 18)
-        self.assertEqual(st["total_cells"], 1494)
+        self.assertEqual(st["total_models"], 23)
+        self.assertEqual(st["total_cells"], 83 * 23)
         self.assertGreaterEqual(st["total_submissions"], 150)
         self.assertIsNotNone(ov["top_submission"])
         tier_sum = (
@@ -78,7 +78,7 @@ class TestHardwareArena(unittest.TestCase):
     def test_matrix_and_winrate(self):
         mat = arena.get_matrix()
         self.assertEqual(len(mat["rows"]), 83)
-        self.assertEqual(len(mat["models"]), 18)
+        self.assertEqual(len(mat["models"]), 23)
 
         wr = arena.get_winrate_matrix("qwen25_15b", limit=8)
         self.assertEqual(len(wr["chips"]), 8)
@@ -223,7 +223,7 @@ class TestHardwareArena(unittest.TestCase):
                 self.assertNotIn("://modelscope.cn/", u_str, f"Bare modelscope.cn URL in {s['id']}.links: {lk}")
 
         # 100% of models (18) carry Schema v2.0 metadata and valid links[]
-        self.assertEqual(len(models), 18)
+        self.assertEqual(len(models), 23)
         for m in models:
             self.assertIn(m.get("paradigm"), valid_paradigms, f"Model {m['id']} invalid paradigm: {m.get('paradigm')}")
             self.assertIsInstance(m.get("modalities"), list)

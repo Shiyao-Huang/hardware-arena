@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) エッジチップ速度順位表 — 82 SoC 実測 tok/s | XChips</title>
-<meta name="description" content="Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) · 0 チップ実測済 · 29933 MB RSS · 69 チップ OOM · XChips." />
+<title>Qwen4-35B-A3B エッジチップ速度順位表 — 83 SoC 実測 tok/s | XChips</title>
+<meta name="description" content="Qwen4-35B-A3B：総 56.8B / アクティブ 3.0B、Q4 メモリ使用量 約 29.2 GB。83 種のエッジチップの decode tok/s 順位、現在は Roofline シミュレーション推定。69 チップはメモリ不足（OOM）。XChips." />
 <meta name="keywords" content="Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet), benchmark, tok/s, NPU, XChips" />
 <link rel="canonical" href="https://xchips.org/ja/models/qwen4_35b_a3b/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/models/qwen4_35b_a3b/" />
@@ -16,15 +16,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/ja/models/qwen4_35b_a3b/" />
-<meta property="og:title" content="Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) エッジチップ速度順位表 — 82 SoC 実測 tok/s | XChips" />
-<meta property="og:description" content="Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) · 0 チップ実測済 · 29933 MB RSS · 69 チップ OOM · XChips." />
+<meta property="og:title" content="Qwen4-35B-A3B エッジチップ速度順位表 — 83 SoC 実測 tok/s | XChips" />
+<meta property="og:description" content="Qwen4-35B-A3B：総 56.8B / アクティブ 3.0B、Q4 メモリ使用量 約 29.2 GB。83 種のエッジチップの decode tok/s 順位、現在は Roofline シミュレーション推定。69 チップはメモリ不足（OOM）。XChips." />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) エッジチップ速度順位表 — 82 SoC 実測 tok/s | XChips" />
-<meta name="twitter:description" content="Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) · 0 チップ実測済 · 29933 MB RSS · 69 チップ OOM · XChips." />
+<meta name="twitter:title" content="Qwen4-35B-A3B エッジチップ速度順位表 — 83 SoC 実測 tok/s | XChips" />
+<meta name="twitter:description" content="Qwen4-35B-A3B：総 56.8B / アクティブ 3.0B、Q4 メモリ使用量 約 29.2 GB。83 種のエッジチップの decode tok/s 順位、現在は Roofline シミュレーション推定。69 チップはメモリ不足（OOM）。XChips." />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "モデル (15)", "item": "https://xchips.org/ja/models/"}, {"@type": "ListItem", "position": 3, "name": "Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet)", "item": "https://xchips.org/ja/models/qwen4_35b_a3b/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ja", "headline": "Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) — 82チップ推論速度リーダーボード", "description": "Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) · 0 チップ実測済 · 29933 MB RSS · 69 チップ OOM · XChips.", "url": "https://xchips.org/ja/models/qwen4_35b_a3b/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "モデル (23)", "item": "https://xchips.org/ja/models/"}, {"@type": "ListItem", "position": 3, "name": "Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet)", "item": "https://xchips.org/ja/models/qwen4_35b_a3b/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ja", "headline": "Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) — 83チップ推論速度リーダーボード", "description": "Qwen4-35B-A3B：総 56.8B / アクティブ 3.0B、Q4 メモリ使用量 約 29.2 GB。83 種のエッジチップの decode tok/s 順位、現在は Roofline シミュレーション推定。69 チップはメモリ不足（OOM）。XChips.", "url": "https://xchips.org/ja/models/qwen4_35b_a3b/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -119,7 +119,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div class="topbar-in">
     <a class="brand" href="/ja/"><span class="brand-mark">X</span><span>XChips</span></a>
     <nav class="nav">
-      <a href="/ja/" class="">ライブ版</a><a href="/ja/chips/" class="">チップ (82)</a><a href="/ja/models/" class="active">モデル (15)</a><a href="/ja/vs/" class="">直接比較</a><a href="/llms.txt" class="">llms.txt</a>
+      <a href="/ja/" class="">ライブ版</a><a href="/ja/chips/" class="">チップ (83)</a><a href="/ja/models/" class="active">モデル (23)</a><a href="/ja/vs/" class="">直接比較</a><a href="/llms.txt" class="">llms.txt</a>
       <div class="lang-sw" aria-label="Language"><a href="/models/qwen4_35b_a3b/" class="" hreflang="en">EN</a><a href="/zh/models/qwen4_35b_a3b/" class="" hreflang="zh-Hans">中文</a><a href="/ja/models/qwen4_35b_a3b/" class="cur" hreflang="ja">日本語</a><a href="/ko/models/qwen4_35b_a3b/" class="" hreflang="ko">한국어</a></div>
       <a class="btn btn-star" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener"><span class="star-glyph" aria-hidden="true">★</span> GitHub でスター</a>
       <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena" target="_blank" rel="noopener">ボード投稿</a>
@@ -128,8 +128,8 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
 </header>
 <main class="wrap">
 
-<div class="crumb"><a href="/ja/">XChips</a> / <a href="/ja/models/">モデル (15)</a> / <span>Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet)</span></div>
-<h1>Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) — 82チップ推論速度リーダーボード</h1>
+<div class="crumb"><a href="/ja/">XChips</a> / <a href="/ja/models/">モデル (23)</a> / <span>Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet)</span></div>
+<h1>Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) — 83チップ推論速度リーダーボード</h1>
 <p class="lead">スパース MoE + ハイブリッド注意 · Qwen4 · text, vision</p>
 <div class="hero-actions">
   <a class="btn btn-dark" href="/ja/?model=qwen4_35b_a3b">ライブアプリで Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) を絞り込む →</a>
@@ -145,7 +145,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div class="card"><div class="stat-k">層数 / 次元</div><div class="stat-v">40L</div><div class="stat-s">d_model 2048 · sparse_moe_hybrid</div></div>
 </div>
 
-<h2>Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) 全82チップランキング</h2>
+<h2>Qwen4-35B-A3B (Q4_b64, Sparse MoE + PLE + DeltaNet) 全83チップランキング</h2>
 <div class="card" style="margin-bottom:18px;"><svg viewBox="0 0 920 338" style="width:100%;height:auto;display:block;" role="img" aria-label="Top chips speed chart"><line x1="242.3" y1="14" x2="242.3" y2="330" stroke="#059669" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.7"/><text x="246.3" y="13" font-size="10.5" font-weight="600" fill="#059669">15 tok/s 快適線</text><text x="205" y="39" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">Apple M5 Ultra</text><rect x="215" y="27" width="534.2" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="756.2" y="39" font-size="11" font-weight="700" font-family="monospace" fill="#111827">293.2 tok/s</text><text x="205" y="64" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">Apple M5 Max (18c/40c)</text><rect x="215" y="52" width="315.8" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="537.8" y="64" font-size="11" font-weight="700" font-family="monospace" fill="#111827">173.3 tok/s</text><text x="205" y="89" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">Apple M4 Max (16c/40c)</text><rect x="215" y="77" width="283.0" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="505.0" y="89" font-size="11" font-weight="700" font-family="monospace" fill="#111827">155.3 tok/s</text><text x="205" y="114" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">AMD Ryzen AI Max+ 395 (Strix</text><rect x="215" y="102" width="213.5" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="435.5" y="114" font-size="11" font-weight="700" font-family="monospace" fill="#111827">117.2 tok/s</text><text x="205" y="139" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">Minisforum T5 Max-388 (Ryzen</text><rect x="215" y="127" width="175.8" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="397.8" y="139" font-size="11" font-weight="700" font-family="monospace" fill="#111827">96.5 tok/s</text><text x="205" y="164" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">NVIDIA DGX Spark (GB10, 128G</text><rect x="215" y="152" width="163.3" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="385.3" y="164" font-size="11" font-weight="700" font-family="monospace" fill="#111827">89.6 tok/s</text><text x="205" y="189" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">NVIDIA Jetson AGX Thor (T500</text><rect x="215" y="177" width="150.7" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="372.7" y="189" font-size="11" font-weight="700" font-family="monospace" fill="#111827">82.7 tok/s</text><text x="205" y="214" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">NVIDIA Jetson Thor T4000 (64</text><rect x="215" y="202" width="140.3" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="362.3" y="214" font-size="11" font-weight="700" font-family="monospace" fill="#111827">77.0 tok/s</text><text x="205" y="239" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">D-Robotics RDK S600</text><rect x="215" y="227" width="104.0" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="326.0" y="239" font-size="11" font-weight="700" font-family="monospace" fill="#111827">57.1 tok/s</text><text x="205" y="264" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">NVIDIA Jetson AGX Orin 64GB</text><rect x="215" y="252" width="89.8" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="311.8" y="264" font-size="11" font-weight="700" font-family="monospace" fill="#111827">49.3 tok/s</text><text x="205" y="289" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">Qualcomm Dragonwing IQ-9075 </text><rect x="215" y="277" width="54.1" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="276.1" y="289" font-size="11" font-weight="700" font-family="monospace" fill="#111827">29.7 tok/s</text><text x="205" y="314" text-anchor="end" font-size="11.5" font-weight="500" fill="#111827">Axera AX8860 / AX8860P</text><rect x="215" y="302" width="50.8" height="16" rx="4" fill="#94a3b8" fill-opacity="0.24" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2"/><text x="272.8" y="314" font-size="11" font-weight="700" font-family="monospace" fill="#111827">27.9 tok/s</text></svg></div>
 <div class="table-wrap">
   <table>
@@ -156,12 +156,29 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   </table>
 </div>
 
+<section class="inquiry-cta" id="request-benchmark" aria-labelledby="inquiry-cta-h">
+<h2 id="inquiry-cta-h">Qwen4-35B-A3B の実測ベンチマークやオンデバイスモデルが必要ですか？</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">ボードの提出・検証済みベンチマークの依頼</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Qwen4-35B-A3B のハードウェアをお持ちの方、または独立した llama-bench / NPU 計測をご希望の方は、ボード・モデル・量子化・生の出力を GitHub Issue にご記入ください。半導体ベンダーのデータ校正依頼も受け付けています。</p>
+    <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=benchmark_request.yml&amp;title=%5BBenchmark+request%5D+Qwen4-35B-A3B+%28Q4_b64%2C+Sparse+MoE+%2B+PLE+%2B+DeltaNet%29" target="_blank" rel="noopener">ベンチマークを依頼する →</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">オンデバイス音声 / Omni モデルの導入・カスタマイズ</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Rush はエッジデバイス向けの Apache-2.0 ネイティブ全二重音声 / Omni モデルシリーズ（0.3B〜4B）です。Qwen4-35B-A3B への移植・量子化・モデルカスタマイズについてご相談ください。</p>
+    <a class="btn" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener">Rush を GitHub で見る</a>
+    <a class="btn" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=edge_model_deployment.yml&amp;title=%5BModel+deployment%5D+Qwen4-35B-A3B" target="_blank" rel="noopener">導入について相談する →</a>
+  </div>
+</div>
+</section>
+
 <footer class="footer">
   <div><strong>XChips (xchips.org)</strong> — オープン エッジAIチップ推論速度ベンチマーク · Roofline 物理校正 (2.00% MAPE)</div>
   <div>
     <a href="/ja/">インタラクティブ順位表</a> ·
-    <a href="/ja/chips/">チップ (82)</a> ·
-    <a href="/ja/models/">モデル (15)</a> ·
+    <a href="/ja/chips/">チップ (83)</a> ·
+    <a href="/ja/models/">モデル (23)</a> ·
     <a href="/ja/vs/">直接比較</a> ·
     <a href="/llms.txt">llms.txt</a> ·
     <a href="/data/arena_bundle.json">JSON API</a> ·
