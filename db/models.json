@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-28",
   "models": [
     {
       "id": "edge_v23_03b_dualffn",
@@ -803,6 +803,320 @@
           "kind": "modelscope",
           "label": "NemoChonk-Nano-95B-A7B (MS)",
           "url": "https://www.modelscope.cn/models/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+        }
+      ]
+    },
+    {
+      "id": "qwen35_9b",
+      "name": "Qwen3.5-9B (Q4_b64, Hybrid GatedDeltaNet)",
+      "paradigm": "hybrid_deltanet",
+      "architecture": "hybrid_gated_deltanet",
+      "family": "Qwen3.5",
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "total_params_b": 9.65,
+      "active_params_b": 8.95,
+      "n_layers": 32,
+      "full_attention_interval": 4,
+      "d_model": 4096,
+      "ff_dim": 12288,
+      "n_heads": 16,
+      "n_kv_heads": 4,
+      "head_dim": 256,
+      "linear_num_key_heads": 16,
+      "linear_num_value_heads": 32,
+      "linear_key_head_dim": 128,
+      "linear_value_head_dim": 128,
+      "linear_conv_kernel_dim": 4,
+      "vision_enc_params_m": 699.3,
+      "vocab_size": 248320,
+      "tied_embeddings": false,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 420.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Official Qwen/Qwen3.5-9B config.json: 9.65B total BF16 safetensors (6.92B decoder + 2.03B untied embed/lm_head + 456.0M vision + 243.3M MTP), 32L (24L GatedDeltaNet + 8L full_attn, interval=4), d=4096, ff=12288, 16Q/4KV, head_dim=256, linear 16K/32V heads, V=248320, 262144 ctx, Apache-2.0. vision_enc_params_m=699.3 = vision + MTP stored weights. Roofline simulated — no lab-verified run ingested yet.",
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "Qwen3.5-9B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-9B"
+        },
+        {
+          "kind": "modelscope",
+          "label": "Qwen3.5-9B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3.5-9B"
+        }
+      ]
+    },
+    {
+      "id": "gemma4_e4b",
+      "name": "Gemma 4 E4B (Q4_b64, Multimodal PLE)",
+      "paradigm": "multimodal_omni",
+      "architecture": "multimodal_ple",
+      "family": "Gemma 4",
+      "modalities": [
+        "text",
+        "vision",
+        "audio"
+      ],
+      "total_params_b": 8.0,
+      "active_params_b": 4.5,
+      "n_layers": 42,
+      "full_attention_interval": 6,
+      "d_model": 2560,
+      "ff_dim": 10240,
+      "n_heads": 8,
+      "n_kv_heads": 2,
+      "head_dim": 256,
+      "global_head_dim": 512,
+      "sliding_window": 512,
+      "num_kv_shared_layers": 18,
+      "use_double_wide_mlp": false,
+      "vocab_size": 262144,
+      "tied_embeddings": true,
+      "ple_config": {
+        "vocab_size_per_layer_input": 262144,
+        "hidden_size_per_layer_input": 256,
+        "full_attention_layers": 7,
+        "sliding_attention_layers": 35,
+        "num_kv_shared_layers": 18,
+        "sliding_window": 512,
+        "global_head_dim": 512,
+        "vision_enc_params_m": 169.3,
+        "audio_enc_params_m": 308.8
+      },
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 750.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Official google/gemma-4-E4B-it config.json + model card: 8.0B total with embeddings (4.5B effective), 7.996B BF16 safetensors incl. 2.82B Per-Layer Embedding table, 169.3M vision + 308.8M audio; 42L (35 sliding_window=512 + 7 global hd=512; 18 KV-shared layers), d=2560, ff=10240, 8Q/2KV, hd=256, V=262144, 131072 ctx, Apache-2.0. Roofline simulated — no lab-verified run ingested yet.",
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "Gemma 4 E4B (HF)",
+          "url": "https://huggingface.co/google/gemma-4-E4B-it"
+        },
+        {
+          "kind": "modelscope",
+          "label": "Gemma 4 E4B (MS)",
+          "url": "https://www.modelscope.cn/models/google/gemma-4-E4B-it"
+        }
+      ]
+    },
+    {
+      "id": "minicpm5_15b_a2_5b",
+      "name": "MiniCPM5-15B-A2.5B (Q4_b64, Sparse MoE)",
+      "paradigm": "sparse_moe_hybrid",
+      "architecture": "sparse_moe_gqa",
+      "family": "MiniCPM5",
+      "modalities": [
+        "text"
+      ],
+      "total_params_b": 15.0,
+      "active_params_b": 2.5,
+      "n_layers": 28,
+      "first_k_dense_replace": 1,
+      "d_model": 2048,
+      "ff_dim": 512,
+      "dense_intermediate_size": 8192,
+      "moe_intermediate_size": 512,
+      "shared_expert_intermediate_size": 512,
+      "num_experts": 160,
+      "num_experts_per_tok": 16,
+      "n_heads": 32,
+      "n_kv_heads": 2,
+      "head_dim": 128,
+      "attn_output_gate": true,
+      "layer_types": [
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention"
+      ],
+      "vocab_size": 130560,
+      "tied_embeddings": false,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 500.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Official openbmb/MiniCPM5-15B-A2.5B config.json + safetensors (Nov 2026): 15.00B total / 2.5B activated (model card), 28L GQA with gated attention (q_proj 8192 = 2 x 32 x 128), 32Q/2KV, hd=128, d=2048, layer 0 dense MLP ff=8192 then 27 MoE layers with 160 routed experts top-16 (moe ff=512) + 1 shared expert (ff=512), untied V=130560, 524288 ctx, Apache-2.0. Modeled with sparse_moe_gqa (plain GQA attention, no DeltaNet). Roofline simulated — no lab-verified run ingested yet.",
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "MiniCPM5-15B-A2.5B (HF)",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B"
+        },
+        {
+          "kind": "modelscope",
+          "label": "MiniCPM5-15B-A2.5B (MS)",
+          "url": "https://www.modelscope.cn/models/openbmb/MiniCPM5-15B-A2.5B"
+        }
+      ]
+    },
+    {
+      "id": "gemma4_26b_a4b",
+      "name": "Gemma 4 26B-A4B (Q4_b64, Sparse MoE)",
+      "paradigm": "sparse_moe_hybrid",
+      "architecture": "sparse_moe_gqa",
+      "family": "Gemma 4",
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "total_params_b": 25.81,
+      "active_params_b": 3.8,
+      "n_layers": 30,
+      "first_k_dense_replace": 0,
+      "d_model": 2816,
+      "ff_dim": 704,
+      "moe_intermediate_size": 704,
+      "shared_expert_intermediate_size": 2112,
+      "num_experts": 128,
+      "num_experts_per_tok": 8,
+      "n_heads": 16,
+      "n_kv_heads": 8,
+      "head_dim": 256,
+      "global_head_dim": 512,
+      "num_global_kv_heads": 2,
+      "global_k_eq_v": true,
+      "sliding_window": 1024,
+      "layer_types": [
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "sliding_attention",
+        "full_attention"
+      ],
+      "vision_enc_params_m": 572.8,
+      "vocab_size": 262144,
+      "tied_embeddings": true,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 700.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Official google/gemma-4-26B-A4B-it config.json + safetensors: 25.81B total BF16 safetensors (model card: 25.2B total / 3.8B active), 30L (25 sliding_window=1024 with 16Q/8KV hd=256 + 5 global 16Q/2KV global_head_dim=512 with K=V), every layer = dense MLP ff=2112 + 128 routed experts top-8 (moe ff=704), tied V=262144, 262144 ctx, ~573M vision tower, Apache-2.0. Modeled with sparse_moe_gqa. Roofline simulated — no lab-verified run ingested yet.",
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "Gemma 4 26B-A4B (HF)",
+          "url": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+        },
+        {
+          "kind": "modelscope",
+          "label": "Gemma 4 26B-A4B (MS)",
+          "url": "https://www.modelscope.cn/models/google/gemma-4-26B-A4B-it"
+        }
+      ]
+    },
+    {
+      "id": "qwen38_27b",
+      "name": "Qwen3.8-27B (Q4_b64, Hybrid GatedDeltaNet)",
+      "paradigm": "hybrid_deltanet",
+      "architecture": "hybrid_gated_deltanet",
+      "family": "Qwen3.8",
+      "modalities": [
+        "text",
+        "vision"
+      ],
+      "total_params_b": 27.78,
+      "active_params_b": 26.9,
+      "n_layers": 64,
+      "full_attention_interval": 4,
+      "d_model": 5120,
+      "ff_dim": 17408,
+      "n_heads": 24,
+      "n_kv_heads": 4,
+      "head_dim": 256,
+      "linear_num_key_heads": 16,
+      "linear_num_value_heads": 48,
+      "linear_key_head_dim": 128,
+      "linear_value_head_dim": 128,
+      "linear_conv_kernel_dim": 4,
+      "vision_enc_params_m": 885.4,
+      "vocab_size": 248320,
+      "tied_embeddings": false,
+      "weight_bits": 4,
+      "group_size": 64,
+      "extra_ram_mb": 800.0,
+      "audio_enc_gmac": 0.0,
+      "audio_enc_mb": 0.0,
+      "default_prefill_tokens": 64,
+      "default_kv_len": 256,
+      "notes": "Official Qwen/Qwen3.8-27B config.json (Aug 2026): 27.78B total BF16 safetensors (24.35B decoder + 2.54B untied embed/lm_head + 460.7M vision + 424.7M MTP), 64L = 16 x (3 x GatedDeltaNet + 1 x Gated Attention), d=5120, ff=17408, 24Q/4KV, head_dim=256, linear 16K/48V heads, V=248320, 262144 ctx, Apache-2.0. vision_enc_params_m=885.4 = vision + MTP stored weights. Roofline simulated — no lab-verified run ingested yet.",
+      "links": [
+        {
+          "kind": "huggingface",
+          "label": "Qwen3.8-27B (HF)",
+          "url": "https://huggingface.co/Qwen/Qwen3.8-27B"
+        },
+        {
+          "kind": "modelscope",
+          "label": "Qwen3.8-27B (MS)",
+          "url": "https://www.modelscope.cn/models/Qwen/Qwen3.8-27B"
         }
       ]
     }

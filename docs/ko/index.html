@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)</title>
-<meta name="description" content="물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 82개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다." />
+<title>XChips — 엣지 AI 칩 추론 속도 벤치마크 (83 SoC × 23 LLM)</title>
+<meta name="description" content="물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 83개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다." />
 <meta name="keywords" content="엣지AI 벤치마크, NPU LLM 속도, Qwen3.5 NPU 지원, Gemma 4 E2B, RK3588, RK3576, RK1828, AX8860, 라즈베리파이5, Jetson, Apple M6, XChips" />
 <meta name="xchips-lang" content="ko" />
 <meta name="xchips-base" content="../" />
@@ -18,12 +18,12 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/ko/" />
-<meta property="og:title" content="XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)" />
-<meta property="og:description" content="물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 82개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다." />
+<meta property="og:title" content="XChips — 엣지 AI 칩 추론 속도 벤치마크 (83 SoC × 23 LLM)" />
+<meta property="og:description" content="물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 83개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다." />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)" />
-<meta name="twitter:description" content="물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 82개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다." />
+<meta name="twitter:title" content="XChips — 엣지 AI 칩 추론 속도 벤치마크 (83 SoC × 23 LLM)" />
+<meta name="twitter:description" content="물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 83개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다." />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">
 {
@@ -32,7 +32,7 @@
   "name": "XChips Edge AI Chip Speed & Score Benchmark",
   "alternateName": ["XChips", "ChipSpeed", "ChipScore"],
   "url": "https://xchips.org/",
-  "description": "Open, reproducible edge AI chip inference benchmark covering 82 edge SoCs, NPU coprocessors, and unified-memory accelerators across 15 models (Dense GQA, Qwen3.5 Hybrid GatedDeltaNet, Gemma 4 Multimodal PLE, and Sparse MoE), calibrated to 2.00% Roofline MAPE with multi-hub ModelScope/HuggingFace/GitHub provenance.",
+  "description": "Open, reproducible edge AI chip inference benchmark covering 83 edge SoCs, NPU coprocessors, and unified-memory accelerators across 23 models (Dense GQA, Qwen3.5 Hybrid GatedDeltaNet, Gemma 4 Multimodal PLE, and Sparse MoE), calibrated to 2.00% Roofline MAPE with multi-hub ModelScope/HuggingFace/GitHub provenance.",
   "keywords": ["edge AI benchmark", "NPU LLM tok/s", "Qwen3.5 GatedDeltaNet", "Gemma 4 E2B", "Roofline model", "RK3588", "RK3576", "RK1828", "AX8860", "Apple Silicon", "NVIDIA Jetson"],
   "distribution": [
     {
@@ -790,7 +790,7 @@
       <span>·</span>
       <a id="nav-dir-llms" href="llms.txt" style="color:inherit;text-decoration:none;">llms.txt</a>
     </div>
-    <div class="sb-footer-meta" style="font-size:11px;color:var(--muted-2);text-align:center;" id="sb-meta">82 Chips · 15 Models · 2.0% MAPE</div>
+    <div class="sb-footer-meta" style="font-size:11px;color:var(--muted-2);text-align:center;" id="sb-meta">83 Chips · 23 Models · 2.0% MAPE</div>
   </div>
 </aside>
 
@@ -798,9 +798,9 @@
 <main class="main">
   <noscript>
     <div style="max-width:860px;margin:24px auto;padding:20px;border:1px solid #e5e7eb;border-radius:12px;font-family:sans-serif;">
-      <h1>XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)</h1>
-      <p>물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 82개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다.</p>
-      <p><a href="chips/">칩 (82)</a> · <a href="models/">모델 (15)</a> · <a href="vs/">직접 비교</a> · <a href="../llms.txt">llms.txt</a> · <a href="../data/arena_bundle.json">JSON</a></p>
+      <h1>XChips — 엣지 AI 칩 추론 속도 벤치마크 (83 SoC × 23 LLM)</h1>
+      <p>물리 보정된(2.00% MAPE Roofline) 오픈 엣지 AI 칩 벤치마크. 83개 엣지 SoC·NPU의 Qwen3.5 GatedDeltaNet, Gemma 4 E2B, 35B MoE 실측 tok/s와 NPU 호환성을 비교합니다.</p>
+      <p><a href="chips/">칩 (83)</a> · <a href="models/">모델 (23)</a> · <a href="vs/">직접 비교</a> · <a href="../llms.txt">llms.txt</a> · <a href="../data/arena_bundle.json">JSON</a></p>
     </div>
   </noscript>
 
@@ -829,11 +829,11 @@
           <button class="btn" onclick="switchView('battle')" data-i18n="btn_side_by_side">Side-by-Side Blind Test →</button>
         </div>
       </div>
-      <p class="lb-explainer" data-i18n="lb_explainer">Skip TOPS marketing hype: compare real LLM decode speed (tok/s, ≥15 = fluent reading), cost efficiency (tok/s/$), and Qwen3.5 native NPU support across 82 edge chips. Click any bar, dot, or cell to inspect repro commands.</p>
+      <p class="lb-explainer" data-i18n="lb_explainer">Skip TOPS marketing hype: compare real LLM decode speed (tok/s, ≥15 = fluent reading), cost efficiency (tok/s/$), and Qwen3.5 native NPU support across 83 edge chips. Click any bar, dot, or cell to inspect repro commands.</p>
       <div class="quick-bar">
         <div class="quick-pills" id="quick-model-pills"></div>
         <div class="quick-pills">
-          <button type="button" class="q-jump" onclick="switchView('heatmap')" data-i18n="jump_heatmap">🔥 82×15 Heatmap</button>
+          <button type="button" class="q-jump" onclick="switchView('heatmap')" data-i18n="jump_heatmap">🔥 83×23 Heatmap</button>
           <button type="button" class="q-jump" onclick="switchView('scatter')" data-i18n="jump_scatter">📈 Pareto Chart</button>
           <button type="button" class="q-jump" onclick="switchView('compare')" data-i18n="jump_compare">⚔️ Win-Rate &amp; Radar</button>
           <button type="button" class="q-jump" onclick="switchView('codesign')" data-i18n="jump_codesign">🧩 Co-Design Sim</button>
@@ -872,17 +872,17 @@
               <div class="bento-title" data-i18n="bento_heat_title">Flagship Chips × Key Models Speed Heatmap (tok/s)</div>
               <div class="bento-sub" data-i18n="bento_heat_sub">Dark border + dot = verified hardware run · Click any cell to inspect ladder &amp; repro</div>
             </div>
-            <button type="button" class="bento-link" onclick="switchView('heatmap')" data-i18n="bento_full_heat">Full 82×15 Matrix →</button>
+            <button type="button" class="bento-link" onclick="switchView('heatmap')" data-i18n="bento_full_heat">Full 83×23 Matrix →</button>
           </div>
           <div id="bento-heat-wrap" style="overflow-x:auto;"></div>
         </div>
         <div class="bento-card">
           <div class="bento-head">
             <div>
-              <div class="bento-title" data-i18n="bento_q35_title">Qwen3.5 Hybrid NPU Compatibility (82 Chips)</div>
+              <div class="bento-title" data-i18n="bento_q35_title">Qwen3.5 Hybrid NPU Compatibility (83 Chips)</div>
               <div class="bento-sub" data-i18n="bento_q35_sub">Why high-TOPS chips can still run slow on Qwen3.5 GatedDeltaNet</div>
             </div>
-            <a class="bento-link" id="bento-q35-link" href="chips/" data-i18n="bento_all_chips">All 82 →</a>
+            <a class="bento-link" id="bento-q35-link" href="chips/" data-i18n="bento_all_chips">All 83 →</a>
           </div>
           <div id="bento-q35-wrap"></div>
         </div>
@@ -1065,7 +1065,7 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title" id="heatmap-title">82 Chips × 15 Models Decode Matrix (tok/s)</div>
+          <div class="card-title" id="heatmap-title">83 Chips × 23 Models Decode Matrix (tok/s)</div>
           <div class="card-sub" data-i18n="hm_sub">Corner dot + dark border = verified hardware measurement. Click any cell for its optimization ladder.</div>
         </div>
         <div style="display:flex;gap:5px;font-size:11px;font-weight:700;">
@@ -1097,7 +1097,7 @@
       <div class="card-head">
         <div>
           <div class="card-title" data-i18n="cmp_title">Multi-Chip Head-to-Head Compare</div>
-          <div class="card-sub" id="compare-sub">Compare up to 4 chips across all 15 models (0.3B → 35B MoE) and 5 capability dimensions.</div>
+          <div class="card-sub" id="compare-sub">Compare up to 4 chips across all 23 models (0.3B → 35B MoE) and 5 capability dimensions.</div>
         </div>
       </div>
       <div class="compare-picker" id="compare-picker"></div>
@@ -1255,7 +1255,7 @@ const COMPARE_COLORS = ["#059669", "#2563eb", "#d97706", "#7c3aed"];
 const I18N = {
   en: {
     html_lang: "en",
-    page_title: "XChips — Edge AI Chip Speed & Score Benchmark (82 SoCs × 15 LLMs)",
+    page_title: "XChips — Edge AI Chip Speed & Score Benchmark (83 SoCs × 23 LLMs)",
     nav_leaderboard: "ChipSpeed Board",
     btn_new_battle: "Blind Speed Test",
     nav_battle: "Blind Test",
@@ -1369,8 +1369,8 @@ const I18N = {
     tier_community_pr: "Community PR",
     tier_community_repo: "Community Repo",
     tier_sim_baseline: "Roofline Sim",
-    lb_explainer: "Skip TOPS marketing hype: compare real LLM decode speed (tok/s, ≥15 = fluent reading), cost efficiency (tok/s/$), and Qwen3.5 native NPU support across 82 edge chips. Click any bar, dot, or cell to inspect repro commands.",
-    jump_heatmap: "🔥 82×15 Heatmap",
+    lb_explainer: "Skip TOPS marketing hype: compare real LLM decode speed (tok/s, ≥15 = fluent reading), cost efficiency (tok/s/$), and Qwen3.5 native NPU support across 83 edge chips. Click any bar, dot, or cell to inspect repro commands.",
+    jump_heatmap: "🔥 83×23 Heatmap",
     jump_scatter: "📈 Pareto Chart",
     jump_compare: "⚔️ Win-Rate & Radar",
     jump_codesign: "🧩 Co-Design Sim",
@@ -1382,22 +1382,22 @@ const I18N = {
     bento_expand: "Expand →",
     bento_heat_title: "Flagship Chips × Key Models Speed Heatmap (tok/s)",
     bento_heat_sub: "Dark border + dot = verified hardware run · Click any cell to inspect ladder & repro",
-    bento_full_heat: "Full 82×15 Matrix →",
-    bento_q35_title: "Qwen3.5 Hybrid NPU Compatibility (82 Chips)",
+    bento_full_heat: "Full 83×23 Matrix →",
+    bento_q35_title: "Qwen3.5 Hybrid NPU Compatibility (83 Chips)",
     bento_q35_sub: "Why high-TOPS chips can still run slow on Qwen3.5 GatedDeltaNet",
-    bento_all_chips: "All 82 →",
+    bento_all_chips: "All 83 →",
     q35_native: "Verified Native NPU / GPU",
     q35_partial: "Partial / Constrained",
     q35_cpugpu: "CPU / GPU Fallback Only",
     q35_unsup: "Unsupported on NPU",
     q35_nda: "NDA / Unverified",
-    q35_callout: "{fb} of 82 chips cannot accelerate Qwen3.5 GatedDeltaNet on their NPU and fall back to CPU/GPU.",
+    q35_callout: "{fb} of 83 chips cannot accelerate Qwen3.5 GatedDeltaNet on their NPU and fall back to CPU/GPU.",
     fluent_line: "15 tok/s fluent",
     legend_hint: "· Tick mark = theoretical DRAM Roofline ceiling · Click any row for optimization ladder & repro commands",
   },
   zh: {
     html_lang: "zh-CN",
-    page_title: "XChips — 端侧 AI 芯片推理速度与综合榜（82 款芯片 × 15 款大模型）",
+    page_title: "XChips — 端侧 AI 芯片推理速度与综合榜（83 款芯片 × 23 款大模型）",
     nav_leaderboard: "芯片速度榜",
     btn_new_battle: "开启双盲测速",
     nav_battle: "双盲测速",
@@ -1511,8 +1511,8 @@ const I18N = {
     tier_community_pr: "社区提交",
     tier_community_repo: "社区仓库",
     tier_sim_baseline: "理论仿真",
-    lb_explainer: "一句话看懂：别只看厂商 TOPS 宣传——这里按实测生成速度（tok/s，≥15 即流畅阅读）、每美元性价比与 Qwen3.5 原生 NPU 兼容度横向对比 82 款芯片。点击任意柱条、散点或热力格即可查看复现命令。",
-    jump_heatmap: "🔥 82×15 热力图",
+    lb_explainer: "一句话看懂：别只看厂商 TOPS 宣传——这里按实测生成速度（tok/s，≥15 即流畅阅读）、每美元性价比与 Qwen3.5 原生 NPU 兼容度横向对比 83 款芯片。点击任意柱条、散点或热力格即可查看复现命令。",
+    jump_heatmap: "🔥 83×23 热力图",
     jump_scatter: "📈 价格-速度散点图",
     jump_compare: "⚔️ 胜率 & 雷达 PK",
     jump_codesign: "🧩 流片前仿真",
@@ -1524,22 +1524,22 @@ const I18N = {
     bento_expand: "放大探索 →",
     bento_heat_title: "代表芯片 × 核心模型速度热力图（一目了然）",
     bento_heat_sub: "深框 + 右上小点 = 实测验证 · 绿色 ≥20 tok/s，灰格 = 内存不足 OOM",
-    bento_full_heat: "完整 82×15 热力图 →",
-    bento_q35_title: "Qwen3.5 原生 NPU 支持度红黑榜（82 款芯片）",
+    bento_full_heat: "完整 83×23 热力图 →",
+    bento_q35_title: "Qwen3.5 原生 NPU 支持度红黑榜（83 款芯片）",
     bento_q35_sub: "为什么很多高 TOPS 芯片跑 Qwen3.5 依然很慢？看 NPU 是否真支持 GatedDeltaNet",
-    bento_all_chips: "看全部 82 款 →",
+    bento_all_chips: "看全部 83 款 →",
     q35_native: "原生 NPU / GPU 已验证",
     q35_partial: "部分受限支持",
     q35_cpugpu: "仅 CPU / GPU 回退",
     q35_unsup: "NPU 不支持",
     q35_nda: "NDA / 待验证",
-    q35_callout: "82 款芯片中有 {fb} 款无法用 NPU 加速 Qwen3.5 混合线性注意力，只能回退到 CPU/GPU！",
+    q35_callout: "83 款芯片中有 {fb} 款无法用 NPU 加速 Qwen3.5 混合线性注意力，只能回退到 CPU/GPU！",
     fluent_line: "15 tok/s 流畅线",
     legend_hint: "· 进度条竖线 = Roofline 理论带宽天花板 · 点击任意行查看优化阶梯、SDK 坑点与复现命令",
   },
   ja: {
     html_lang: "ja",
-    page_title: "XChips — エッジAIチップ推論速度ベンチマーク（82 SoC × 15 LLM）",
+    page_title: "XChips — エッジAIチップ推論速度ベンチマーク（83 SoC × 23 LLM）",
     nav_leaderboard: "速度ランキング",
     btn_new_battle: "ブラインド対戦",
     nav_battle: "ブラインド対戦",
@@ -1653,8 +1653,8 @@ const I18N = {
     tier_community_pr: "コミュニティPR",
     tier_community_repo: "コミュニティRepo",
     tier_sim_baseline: "理論シミュレーション",
-    lb_explainer: "TOPS表記に惑わされず、82種のエッジAIチップを実測生成速度（tok/s、15以上で快適）、コスパ、Qwen3.5 ネイティブNPU対応で比較。グラフやセルをクリックすると再現コマンドを表示します。",
-    jump_heatmap: "🔥 82×15 ヒートマップ",
+    lb_explainer: "TOPS表記に惑わされず、83種のエッジAIチップを実測生成速度（tok/s、15以上で快適）、コスパ、Qwen3.5 ネイティブNPU対応で比較。グラフやセルをクリックすると再現コマンドを表示します。",
+    jump_heatmap: "🔥 83×23 ヒートマップ",
     jump_scatter: "📈 パレート散布図",
     jump_compare: "⚔️ 勝率 & レーダー",
     jump_codesign: "🧩 設計前シミュレータ",
@@ -1666,22 +1666,22 @@ const I18N = {
     bento_expand: "拡大表示 →",
     bento_heat_title: "主要チップ × 人気モデル 速度ヒートマップ（tok/s）",
     bento_heat_sub: "濃枠＋角ドット＝実測検証済 · クリックで最適化ステップ表示",
-    bento_full_heat: "全 82×15 行列 →",
-    bento_q35_title: "Qwen3.5 ハイブリッド NPU 対応状況（82チップ）",
+    bento_full_heat: "全 83×23 行列 →",
+    bento_q35_title: "Qwen3.5 ハイブリッド NPU 対応状況（83チップ）",
     bento_q35_sub: "高TOPSチップでも遅くなる理由：GatedDeltaNet のNPU対応差",
-    bento_all_chips: "全 82 チップ →",
+    bento_all_chips: "全 83 チップ →",
     q35_native: "NPU / GPU ネイティブ検証済",
     q35_partial: "一部制約あり",
     q35_cpugpu: "CPU / GPU フォールバックのみ",
     q35_unsup: "NPU 非対応",
     q35_nda: "NDA / 未検証",
-    q35_callout: "82チップ中 {fb} チップは NPU で Qwen3.5 を加速できず CPU/GPU にフォールバックします。",
+    q35_callout: "83チップ中 {fb} チップは NPU で Qwen3.5 を加速できず CPU/GPU にフォールバックします。",
     fluent_line: "15 tok/s 快適線",
     legend_hint: "· 縦線＝Roofline理論上限 · 任意の行をクリックで再現コマンドとSDK注意点を表示",
   },
   ko: {
     html_lang: "ko",
-    page_title: "XChips — 엣지 AI 칩 추론 속도 벤치마크 (82 SoC × 15 LLM)",
+    page_title: "XChips — 엣지 AI 칩 추론 속도 벤치마크 (83 SoC × 23 LLM)",
     nav_leaderboard: "속도 리더보드",
     btn_new_battle: "블라인드 대결",
     nav_battle: "블라인드 대결",
@@ -1795,8 +1795,8 @@ const I18N = {
     tier_community_pr: "커뮤니티 PR",
     tier_community_repo: "커뮤니티 Repo",
     tier_sim_baseline: "이론 시뮬레이션",
-    lb_explainer: "TOPS 홍보 수치 대신 82개 엣지 칩의 실제 생성 속도(tok/s, 15 이상이면 쾌적), 가성비(tok/s/$), Qwen3.5 네이티브 NPU 지원 여부를 한눈에 비교합니다. 막대나 셀을 클릭해 재현 명령어를 확인하세요.",
-    jump_heatmap: "🔥 82×15 히트맵",
+    lb_explainer: "TOPS 홍보 수치 대신 83개 엣지 칩의 실제 생성 속도(tok/s, 15 이상이면 쾌적), 가성비(tok/s/$), Qwen3.5 네이티브 NPU 지원 여부를 한눈에 비교합니다. 막대나 셀을 클릭해 재현 명령어를 확인하세요.",
+    jump_heatmap: "🔥 83×23 히트맵",
     jump_scatter: "📈 파레토 차트",
     jump_compare: "⚔️ 승률 & 레이더",
     jump_codesign: "🧩 설계 전 시뮬",
@@ -1808,16 +1808,16 @@ const I18N = {
     bento_expand: "크게 보기 →",
     bento_heat_title: "대표 칩 × 핵심 모델 속도 히트맵 (tok/s)",
     bento_heat_sub: "진한 테두리 + 점 = 실측 검증 · 클릭 시 최적화 사다리 표시",
-    bento_full_heat: "전체 82×15 매트릭스 →",
-    bento_q35_title: "Qwen3.5 하이브리드 NPU 지원 현황 (82개 칩)",
+    bento_full_heat: "전체 83×23 매트릭스 →",
+    bento_q35_title: "Qwen3.5 하이브리드 NPU 지원 현황 (83개 칩)",
     bento_q35_sub: "고TOPS 칩도 Qwen3.5에서 느린 이유: GatedDeltaNet NPU 지원 격차",
-    bento_all_chips: "전체 82개 →",
+    bento_all_chips: "전체 83개 →",
     q35_native: "NPU / GPU 네이티브 검증",
     q35_partial: "부분 / 제한 지원",
     q35_cpugpu: "CPU / GPU 폴백 전용",
     q35_unsup: "NPU 미지원",
     q35_nda: "NDA / 미검증",
-    q35_callout: "82개 중 {fb}개 칩은 NPU에서 Qwen3.5를 가속하지 못해 CPU/GPU로 폴백됩니다.",
+    q35_callout: "83개 중 {fb}개 칩은 NPU에서 Qwen3.5를 가속하지 못해 CPU/GPU로 폴백됩니다.",
     fluent_line: "15 tok/s 쾌적선",
     legend_hint: "· 세로 눈금 = 이론 DRAM Roofline 상한 · 행 클릭 시 재현 명령어 및 SDK 가이드 표시",
   },
