@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>NVIDIA Jetson AGX Thor (T5000, 128GB) LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips</title>
-<meta name="description" content="NVIDIA Jetson AGX Thor (T5000, 128GB) (NVIDIA) · 140.0 GB/s · 1035.0 TOPS INT8 · $5499 · Qwen3.5 NPU: Verified Native NPU / GPU · 4 Verified Recipes." />
+<title>NVIDIA Jetson AGX Thor (T5000) LLM tok/s &amp; TDP | XChips</title>
+<meta name="description" content="NVIDIA Jetson AGX Thor (T5000, 128GB): 140 GB/s memory bandwidth, 1035 TOPS INT8 NPU, 128 GB RAM, 130 W TDP, price $5499, Qwen3.5-35B-A3B 81.7 tok/s decode (verified), Qwen3.5 runs natively on the NPU/GPU." />
 <meta name="keywords" content="NVIDIA Jetson AGX Thor (T5000, 128GB), NVIDIA, LLM benchmark, tok/s, Qwen3.5 NPU, XChips" />
 <link rel="canonical" href="https://xchips.org/chips/jetson_agx_thor_t5000/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/chips/jetson_agx_thor_t5000/" />
@@ -16,15 +16,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/chips/jetson_agx_thor_t5000/" />
-<meta property="og:title" content="NVIDIA Jetson AGX Thor (T5000, 128GB) LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips" />
-<meta property="og:description" content="NVIDIA Jetson AGX Thor (T5000, 128GB) (NVIDIA) · 140.0 GB/s · 1035.0 TOPS INT8 · $5499 · Qwen3.5 NPU: Verified Native NPU / GPU · 4 Verified Recipes." />
+<meta property="og:title" content="NVIDIA Jetson AGX Thor (T5000) LLM tok/s &amp; TDP | XChips" />
+<meta property="og:description" content="NVIDIA Jetson AGX Thor (T5000, 128GB): 140 GB/s memory bandwidth, 1035 TOPS INT8 NPU, 128 GB RAM, 130 W TDP, price $5499, Qwen3.5-35B-A3B 81.7 tok/s decode (verified), Qwen3.5 runs natively on the NPU/GPU." />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="NVIDIA Jetson AGX Thor (T5000, 128GB) LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips" />
-<meta name="twitter:description" content="NVIDIA Jetson AGX Thor (T5000, 128GB) (NVIDIA) · 140.0 GB/s · 1035.0 TOPS INT8 · $5499 · Qwen3.5 NPU: Verified Native NPU / GPU · 4 Verified Recipes." />
+<meta name="twitter:title" content="NVIDIA Jetson AGX Thor (T5000) LLM tok/s &amp; TDP | XChips" />
+<meta name="twitter:description" content="NVIDIA Jetson AGX Thor (T5000, 128GB): 140 GB/s memory bandwidth, 1035 TOPS INT8 NPU, 128 GB RAM, 130 W TDP, price $5499, Qwen3.5-35B-A3B 81.7 tok/s decode (verified), Qwen3.5 runs natively on the NPU/GPU." />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/"}, {"@type": "ListItem", "position": 2, "name": "Chips (82)", "item": "https://xchips.org/chips/"}, {"@type": "ListItem", "position": 3, "name": "NVIDIA Jetson AGX Thor (T5000, 128GB)", "item": "https://xchips.org/chips/jetson_agx_thor_t5000/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "en", "headline": "NVIDIA Jetson AGX Thor (T5000, 128GB) — Edge AI LLM Benchmark & Specs", "description": "NVIDIA Jetson AGX Thor (T5000, 128GB) (NVIDIA) · 140.0 GB/s · 1035.0 TOPS INT8 · $5499 · Qwen3.5 NPU: Verified Native NPU / GPU · 4 Verified Recipes.", "url": "https://xchips.org/chips/jetson_agx_thor_t5000/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "en", "headline": "NVIDIA Jetson AGX Thor (T5000, 128GB) — Edge AI LLM Benchmark & Specs", "description": "NVIDIA Jetson AGX Thor (T5000, 128GB): 140 GB/s memory bandwidth, 1035 TOPS INT8 NPU, 128 GB RAM, 130 W TDP, price $5499, Qwen3.5-35B-A3B 81.7 tok/s decode (verified), Qwen3.5 runs natively on the NPU/GPU.", "url": "https://xchips.org/chips/jetson_agx_thor_t5000/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -104,6 +104,7 @@ tr.verified-row{background:#f0fdf4}
 .oom{font-weight:700;color:var(--rose)}
 code,pre{font-family:var(--mono)}
 pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.inquiry-cta{margin-top:28px}.inquiry-cta .btn{margin:4px 6px 0 0}
 .link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
 .chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
@@ -173,6 +174,23 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div><img src="https://img.shields.io/badge/81.7%20tok%2Fs-059669?label=XChips%20%7C%20NVIDIA%20Jetson%20AGX%20Thor%20%28T5000%2C%20128GB%29%20%C3%97%20Qwen3.5-35B-A3B%20%28Q4_b64%2C%20Sparse%20MoE%20%2B%20DeltaNet%29" alt="XChips badge for NVIDIA Jetson AGX Thor (T5000, 128GB)" /></div>
   <pre>[![XChips](https://img.shields.io/badge/81.7%20tok%2Fs-059669?label=XChips%20%7C%20NVIDIA%20Jetson%20AGX%20Thor%20%28T5000%2C%20128GB%29%20%C3%97%20Qwen3.5-35B-A3B%20%28Q4_b64%2C%20Sparse%20MoE%20%2B%20DeltaNet%29)](https://xchips.org/chips/jetson_agx_thor_t5000/)</pre>
 </div>
+
+<section class="inquiry-cta" id="request-benchmark" aria-labelledby="inquiry-cta-h">
+<h2 id="inquiry-cta-h">Need a verified benchmark or an on-device model for NVIDIA Jetson AGX Thor (T5000)?</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">Submit a board or request a verified benchmark</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Have NVIDIA Jetson AGX Thor (T5000) hardware, or want an independent llama-bench / NPU run on it? Open a structured GitHub issue with the board, model, quantization and raw output. Silicon vendors can also request data calibration.</p>
+    <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=benchmark_request.yml&amp;title=%5BBenchmark+request%5D+NVIDIA+Jetson+AGX+Thor+%28T5000%2C+128GB%29" target="_blank" rel="noopener">Open a benchmark request →</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">On-device voice / omni model deployment &amp; customization</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Rush is an Apache-2.0 family of native full-duplex speech and omni models (0.3B–4B) built for edge devices. Ask about porting, quantization or custom models for NVIDIA Jetson AGX Thor (T5000).</p>
+    <a class="btn" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener">Rush on GitHub</a>
+    <a class="btn" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=edge_model_deployment.yml&amp;title=%5BModel+deployment%5D+NVIDIA+Jetson+AGX+Thor+%28T5000%29" target="_blank" rel="noopener">Ask about deployment →</a>
+  </div>
+</div>
+</section>
 
 <footer class="footer">
   <div><strong>XChips (xchips.org)</strong> — Open Edge AI Chip Speed &amp; Score Benchmark · Calibrated Roofline (2.00% MAPE)</div>

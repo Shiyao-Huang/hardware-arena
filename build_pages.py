@@ -699,6 +699,7 @@ tr.verified-row{background:#f0fdf4}
 .oom{font-weight:700;color:var(--rose)}
 code,pre{font-family:var(--mono)}
 pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.inquiry-cta{margin-top:28px}.inquiry-cta .btn{margin:4px 6px 0 0}
 .link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
 .chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
@@ -1244,6 +1245,308 @@ def _short_model(name: str) -> str:
     return str(name or "").replace("DualFFN 0.3B + 6L Audio Encoder", "0.3B").split(" (")[0].strip()
 
 
+# ---------------------------------------------------------------------------
+# Programmatic SEO: concise <title> + positive, factual <meta description>
+# ---------------------------------------------------------------------------
+GITHUB_ISSUES_URL = GITHUB_URL + "/issues"
+RUSH_URL = "https://github.com/Shiyao-Huang/rush"
+BENCHMARK_ISSUE_TEMPLATE = "benchmark_request.yml"
+DEPLOY_ISSUE_TEMPLATE = "edge_model_deployment.yml"
+
+_SEO_DESCRIPTIVE_PAREN = re.compile(
+    r"\b(pro|pi|atlas|studio|stacked|npu|halo|extreme|khadas|raspberry|duo|mac|hat|nda)\b", re.I
+)
+
+
+def _seo_chip_name(name: str) -> str:
+    """Short chip name for <title>: keep part-number aliases (MT8390, T5000, GB10),
+    drop long board lists / descriptors in parentheses (kept in H1/body)."""
+    name = str(name or "").strip()
+    m = re.match(r"^(.*?)\s*\((.*)\)\s*$", name)
+    if not m:
+        return name
+    base, inner = m.group(1).strip(), m.group(2).strip()
+    if re.search(r"\bNDA\b", inner, re.I):
+        return base
+    keep = []
+    for part in re.split(r"\s*[/,]\s*", inner):
+        p2 = re.sub(r"\b\d+\s*GB\b", "", part, flags=re.I).strip()
+        if not p2:
+            continue
+        if " " not in p2 and re.search(r"\d", p2) and not _SEO_DESCRIPTIVE_PAREN.search(p2) and not re.fullmatch(r"\d+c", p2):
+            keep.append(p2)
+        elif re.search(r"raspberry pi|snapdragon|sunrise", p2, re.I) and len(p2) <= 24:
+            keep.append(p2)
+    return f"{base} ({' / '.join(keep)})" if keep else base
+
+
+def _seo_has_price(c) -> bool:
+    try:
+        return float(c.get("price_usd") or 0) > 0
+    except (TypeError, ValueError):
+        return False
+
+
+def _seo_price_is_est(c) -> bool:
+    return c.get("price_status", "") in ("vendor_bom_est", "channel_est")
+
+
+_SEO_CHIP_SUFFIX = {
+    "en": [" LLM tok/s, Price & TDP | XChips", " LLM tok/s, TDP & Specs | XChips", " LLM tok/s & TDP | XChips", " LLM tok/s | XChips"],
+    "zh": [" 大模型 tok/s、价格与功耗 TDP | XChips", " 大模型 tok/s、功耗 TDP 与规格 | XChips", " 大模型 tok/s 与 TDP | XChips", " tok/s | XChips"],
+    "ja": [" LLM tok/s・価格・TDP | XChips", " LLM tok/s・TDP・仕様 | XChips", " LLM tok/s・TDP | XChips", " tok/s | XChips"],
+    "ko": [" LLM tok/s, 가격 & TDP | XChips", " LLM tok/s, TDP & 스펙 | XChips", " LLM tok/s & TDP | XChips", " tok/s | XChips"],
+}
+
+
+def _seo_chip_title(c, lang: str) -> str:
+    sufs = _SEO_CHIP_SUFFIX[lang]
+    order = [0, 1, 2, 3] if _seo_has_price(c) else [1, 2, 3]
+    short = _seo_chip_name(c["name"])
+    names = [short]
+    vendor = str(c.get("vendor", "") or "")
+    if vendor and short.startswith(vendor + " "):
+        names.append(short[len(vendor):].strip())
+    for nm in names:
+        for i in order:
+            t = nm + sufs[i]
+            if len(t) <= 60:
+                return t
+    return names[-1] + sufs[order[-1]]
+
+
+_SEO_VS_SUFFIX = {
+    "en": [" LLM tok/s & Bandwidth Compared | XChips", " LLM tok/s Compared | XChips", " Compared | XChips"],
+    "zh": [" 大模型 tok/s 与内存带宽对比 | XChips", " 大模型 tok/s 对比 | XChips", " 对比 | XChips"],
+    "ja": [" LLM tok/s・メモリ帯域の比較 | XChips", " LLM tok/s 比較 | XChips", " 比較 | XChips"],
+    "ko": [" LLM tok/s & 메모리 대역폭 비교 | XChips", " LLM tok/s 비교 | XChips", " 비교 | XChips"],
+}
+
+
+def _seo_vs_title(label: str, lang: str) -> str:
+    for suf in _SEO_VS_SUFFIX[lang]:
+        t = f"{label}{suf}"
+        if len(t) <= 65:
+            return t
+    return f"{label} | XChips"
+
+
+def _seo_num(v):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if f > 0 else None
+
+
+def _seo_model_label(m) -> str:
+    return _short_model(m.get("name", "")).strip()
+
+
+def _seo_speed_fact(cid: str, models, lb_by_model):
+    """Return (model_label, tps, verified) for Qwen3.5-2B, else the best verified entry."""
+    q = None
+    if "qwen35_2b" in lb_by_model:
+        q = next((e for e in lb_by_model["qwen35_2b"]["entries"] if e["chip_id"] == cid), None)
+    qm = next((m for m in models if m["id"] == "qwen35_2b"), None)
+    if q and qm and not q["oom"] and q["verification_tier"] != "sim_baseline":
+        return _seo_model_label(qm), float(q["decode_tps"]), True
+    best = None
+    for m in models:
+        e = next((x for x in lb_by_model[m["id"]]["entries"] if x["chip_id"] == cid), None)
+        if e and not e["oom"] and e["verification_tier"] != "sim_baseline":
+            if best is None or float(e["decode_tps"]) > best[1]:
+                best = (_seo_model_label(m), float(e["decode_tps"]), True)
+    if best:
+        return best
+    if q and qm and not q["oom"] and float(q["decode_tps"]) > 0:
+        return _seo_model_label(qm), float(q["decode_tps"]), False
+    return None
+
+
+_SEO_DESC = {
+    "en": {
+        "sep": ", ", "colon": ": ", "end": ".",
+        "bw": "{v} GB/s memory bandwidth", "tops": "{v} TOPS INT8 NPU", "ram": "{v} GB RAM",
+        "tdp": "{v} W TDP", "price": "price ${v}", "price_est": "est. price ${v}",
+        "ver": "{m} {t} tok/s decode (verified)", "roof": "{m} ~{t} tok/s decode (Roofline estimate)",
+        "q35": {"verified_native": "Qwen3.5 runs natively on the NPU/GPU", "cpu_gpu_only": "Qwen3.5 runs on CPU/GPU",
+                "partial_constrained": "Qwen3.5 has partial NPU support", "unsupported": "Qwen3.5 runs via CPU fallback"},
+        "vs_bw": "memory bandwidth {a} vs {b} GB/s", "vs_price": "price {a} vs {b}",
+        "vs_tdp": "TDP {a} vs {b} W", "vs_speed": "Qwen3.5-2B decode {a} vs {b}",
+        "vs_verdict": "decode-speed tally across {n} models: {la} {wa} · {lb} {wb}",
+    },
+    "zh": {
+        "sep": "，", "colon": "：", "end": "。",
+        "bw": "{v} GB/s 内存带宽", "tops": "{v} TOPS INT8 NPU 算力", "ram": "{v} GB 内存",
+        "tdp": "{v} W 功耗 TDP", "price": "参考价 ${v}", "price_est": "估算价 ${v}",
+        "ver": "{m} 实测解码 {t} tok/s", "roof": "{m} Roofline 估算解码约 {t} tok/s",
+        "q35": {"verified_native": "Qwen3.5 已验证可原生运行于 NPU/GPU", "cpu_gpu_only": "Qwen3.5 在 CPU/GPU 上运行",
+                "partial_constrained": "Qwen3.5 部分支持 NPU", "unsupported": "Qwen3.5 回退到 CPU 运行"},
+        "vs_bw": "内存带宽 {a} vs {b} GB/s", "vs_price": "参考价 {a} vs {b}",
+        "vs_tdp": "功耗 TDP {a} vs {b} W", "vs_speed": "Qwen3.5-2B 解码 {a} vs {b}",
+        "vs_verdict": "{n} 款模型解码速度对比：{la} 胜 {wa} · {lb} 胜 {wb}",
+    },
+    "ja": {
+        "sep": "、", "colon": "：", "end": "。",
+        "bw": "メモリ帯域 {v} GB/s", "tops": "NPU {v} TOPS INT8", "ram": "メモリ {v} GB",
+        "tdp": "TDP {v} W", "price": "価格 ${v}", "price_est": "推定価格 ${v}",
+        "ver": "{m} 実測デコード {t} tok/s", "roof": "{m} デコード約 {t} tok/s（Roofline 推定）",
+        "q35": {"verified_native": "Qwen3.5 は NPU/GPU でネイティブ動作を検証済み", "cpu_gpu_only": "Qwen3.5 は CPU/GPU で動作",
+                "partial_constrained": "Qwen3.5 の NPU 対応は一部", "unsupported": "Qwen3.5 は CPU フォールバックで動作"},
+        "vs_bw": "メモリ帯域 {a} vs {b} GB/s", "vs_price": "価格 {a} vs {b}",
+        "vs_tdp": "TDP {a} vs {b} W", "vs_speed": "Qwen3.5-2B デコード {a} vs {b}",
+        "vs_verdict": "{n} モデルのデコード速度比較：{la} {wa} 勝 · {lb} {wb} 勝",
+    },
+    "ko": {
+        "sep": ", ", "colon": ": ", "end": ".",
+        "bw": "{v} GB/s 메모리 대역폭", "tops": "{v} TOPS INT8 NPU", "ram": "{v} GB 메모리",
+        "tdp": "{v} W TDP", "price": "가격 ${v}", "price_est": "추정 가격 ${v}",
+        "ver": "{m} 실측 디코드 {t} tok/s", "roof": "{m} 디코드 약 {t} tok/s (Roofline 추정)",
+        "q35": {"verified_native": "Qwen3.5 NPU/GPU 네이티브 실행 검증됨", "cpu_gpu_only": "Qwen3.5는 CPU/GPU에서 실행",
+                "partial_constrained": "Qwen3.5 NPU 부분 지원", "unsupported": "Qwen3.5는 CPU 폴백으로 실행"},
+        "vs_bw": "메모리 대역폭 {a} vs {b} GB/s", "vs_price": "가격 {a} vs {b}",
+        "vs_tdp": "TDP {a} vs {b} W", "vs_speed": "Qwen3.5-2B 디코드 {a} vs {b}",
+        "vs_verdict": "{n}개 모델 디코드 속도 비교: {la} {wa}승 · {lb} {wb}승",
+    },
+}
+
+
+def _seo_price_txt(c, lang: str, with_label: bool = True) -> str:
+    v = f"{float(c['price_usd']):g}"
+    if not with_label:
+        return f"${v}"
+    key = "price_est" if _seo_price_is_est(c) else "price"
+    return _SEO_DESC[lang][key].format(v=v)
+
+
+def _seo_chip_desc(c, lang: str, q35: str, models, lb_by_model) -> str:
+    d = _SEO_DESC[lang]
+    facts = []
+    bw = _seo_num(c.get("mem_bw_eff_gbs"))
+    if bw:
+        facts.append(d["bw"].format(v=f"{bw:g}"))
+    tops = _seo_num(c.get("npu_tops_int8"))
+    if tops:
+        facts.append(d["tops"].format(v=f"{tops:g}"))
+    ram = _seo_num(c.get("ram_gb_default"))
+    if ram:
+        facts.append(d["ram"].format(v=f"{ram:g}"))
+    tdp = _seo_num(c.get("tdp_w"))
+    if tdp:
+        facts.append(d["tdp"].format(v=f"{tdp:g}"))
+    if _seo_has_price(c):
+        facts.append(_seo_price_txt(c, lang))
+    sp = _seo_speed_fact(c["id"], models, lb_by_model)
+    if sp:
+        facts.append(d["ver" if sp[2] else "roof"].format(m=sp[0], t=_fmt_tps(sp[1])))
+    q = d["q35"].get(q35 or "")
+    if q:
+        facts.append(q)
+    disp = re.sub(r"\s*\([^)]*\bNDA\b[^)]*\)", "", c["name"]).strip()
+    return f"{disp}{d['colon']}{d['sep'].join(facts)}{d['end']}"
+
+
+def _seo_entry(cid, mid, lb_by_model):
+    if mid not in lb_by_model:
+        return None
+    return next((e for e in lb_by_model[mid]["entries"] if e["chip_id"] == cid), None)
+
+
+def _seo_vs_desc(ca, cb, label_a, label_b, lang, models, lb_by_model, wins_a, wins_b) -> str:
+    d = _SEO_DESC[lang]
+    facts = []
+    bwa, bwb = _seo_num(ca.get("mem_bw_eff_gbs")), _seo_num(cb.get("mem_bw_eff_gbs"))
+    if bwa and bwb:
+        facts.append(d["vs_bw"].format(a=f"{bwa:g}", b=f"{bwb:g}"))
+    if _seo_has_price(ca) and _seo_has_price(cb):
+        facts.append(d["vs_price"].format(a=_seo_price_txt(ca, lang, False), b=_seo_price_txt(cb, lang, False)))
+    ta, tb = _seo_num(ca.get("tdp_w")), _seo_num(cb.get("tdp_w"))
+    if ta and tb:
+        facts.append(d["vs_tdp"].format(a=f"{ta:g}", b=f"{tb:g}"))
+    ea, eb = _seo_entry(ca["id"], "qwen35_2b", lb_by_model), _seo_entry(cb["id"], "qwen35_2b", lb_by_model)
+    if ea and eb:
+        sa = "OOM" if ea["oom"] else f"{_fmt_tps(ea['decode_tps'])} tok/s"
+        sb = "OOM" if eb["oom"] else f"{_fmt_tps(eb['decode_tps'])} tok/s"
+        facts.append(d["vs_speed"].format(a=sa, b=sb))
+    facts.append(d["vs_verdict"].format(n=len(models), la=label_a, lb=label_b, wa=wins_a, wb=wins_b))
+    label_a = re.sub(r"\s*\([^)]*\bNDA\b[^)]*\)", "", label_a).strip()
+    label_b = re.sub(r"\s*\([^)]*\bNDA\b[^)]*\)", "", label_b).strip()
+    return f"{label_a} vs {label_b}{d['colon']}{d['sep'].join(facts)}{d['end']}"
+
+
+_SEO_CTA = {
+    "en": {
+        "h2": "Need a verified benchmark or an on-device model for {name}?",
+        "bench_h3": "Submit a board or request a verified benchmark",
+        "bench_p": "Have {name} hardware, or want an independent llama-bench / NPU run on it? Open a structured GitHub issue with the board, model, quantization and raw output. Silicon vendors can also request data calibration.",
+        "bench_btn": "Open a benchmark request",
+        "rush_h3": "On-device voice / omni model deployment & customization",
+        "rush_p": "Rush is an Apache-2.0 family of native full-duplex speech and omni models (0.3B–4B) built for edge devices. Ask about porting, quantization or custom models for {name}.",
+        "rush_btn": "Rush on GitHub",
+        "rush_btn2": "Ask about deployment",
+    },
+    "zh": {
+        "h2": "需要 {name} 的实测数据或端侧模型落地？",
+        "bench_h3": "提交开发板 / 申请定向实测",
+        "bench_p": "手上有 {name} 硬件，或希望获得独立的 llama-bench / NPU 实测？在 GitHub Issue 中填写板卡、模型、量化方式和原始输出即可。芯片厂商也可以申请数据校准。",
+        "bench_btn": "提交实测需求",
+        "rush_h3": "端侧语音 / 全模态模型部署与定制",
+        "rush_p": "Rush 是 Apache-2.0 开源的原生全双工语音 / 全模态模型系列（0.3B–4B），面向端侧设备。可咨询在 {name} 上的移植、量化或模型定制。",
+        "rush_btn": "查看 Rush（GitHub）",
+        "rush_btn2": "咨询部署与定制",
+    },
+    "ja": {
+        "h2": "{name} の実測ベンチマークやオンデバイスモデルが必要ですか？",
+        "bench_h3": "ボードの提出・検証済みベンチマークの依頼",
+        "bench_p": "{name} のハードウェアをお持ちの方、または独立した llama-bench / NPU 計測をご希望の方は、ボード・モデル・量子化・生の出力を GitHub Issue にご記入ください。半導体ベンダーのデータ校正依頼も受け付けています。",
+        "bench_btn": "ベンチマークを依頼する",
+        "rush_h3": "オンデバイス音声 / Omni モデルの導入・カスタマイズ",
+        "rush_p": "Rush はエッジデバイス向けの Apache-2.0 ネイティブ全二重音声 / Omni モデルシリーズ（0.3B〜4B）です。{name} への移植・量子化・モデルカスタマイズについてご相談ください。",
+        "rush_btn": "Rush を GitHub で見る",
+        "rush_btn2": "導入について相談する",
+    },
+    "ko": {
+        "h2": "{name}의 검증된 벤치마크나 온디바이스 모델이 필요하신가요?",
+        "bench_h3": "보드 제출 / 검증된 벤치마크 요청",
+        "bench_p": "{name} 하드웨어를 보유하고 있거나 독립적인 llama-bench / NPU 측정을 원하시면 보드, 모델, 양자화, 원시 출력을 GitHub Issue에 적어 주세요. 반도체 벤더의 데이터 보정 요청도 받습니다.",
+        "bench_btn": "벤치마크 요청하기",
+        "rush_h3": "온디바이스 음성 / Omni 모델 배포 및 커스터마이징",
+        "rush_p": "Rush는 엣지 디바이스를 위한 Apache-2.0 네이티브 풀듀플렉스 음성 / Omni 모델 제품군(0.3B–4B)입니다. {name} 포팅, 양자화, 모델 커스터마이징을 문의하세요.",
+        "rush_btn": "GitHub에서 Rush 보기",
+        "rush_btn2": "배포 문의하기",
+    },
+}
+
+
+def _seo_issue_url(template: str, title: str) -> str:
+    return f"{GITHUB_ISSUES_URL}/new?" + urllib.parse.urlencode({"template": template, "title": title})
+
+
+def _seo_cta_block(lang: str, subject: str, bench_subject: str = "") -> str:
+    t = _SEO_CTA[lang]
+    bench_url = _seo_issue_url(BENCHMARK_ISSUE_TEMPLATE, f"[Benchmark request] {bench_subject or subject}")
+    deploy_url = _seo_issue_url(DEPLOY_ISSUE_TEMPLATE, f"[Model deployment] {subject}")
+    return f"""
+<section class="inquiry-cta" id="request-benchmark" aria-labelledby="inquiry-cta-h">
+<h2 id="inquiry-cta-h">{_esc(t["h2"].format(name=subject))}</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">{_esc(t["bench_h3"])}</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">{_esc(t["bench_p"].format(name=subject))}</p>
+    <a class="btn btn-dark" href="{_esc(bench_url)}" target="_blank" rel="noopener">{_esc(t["bench_btn"])} →</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">{_esc(t["rush_h3"])}</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">{_esc(t["rush_p"].format(name=subject))}</p>
+    <a class="btn" href="{_esc(RUSH_URL)}" target="_blank" rel="noopener">{_esc(t["rush_btn"])}</a>
+    <a class="btn" href="{_esc(deploy_url)}" target="_blank" rel="noopener">{_esc(t["rush_btn2"])} →</a>
+  </div>
+</div>
+</section>
+"""
+
+
 def _svg_chip_profile_bars(cid: str, models, lb_by_model, lang: str) -> str:
     rows = []
     for m in models:
@@ -1534,11 +1837,7 @@ def _build_chip_pages(lang: str, base_dir: pathlib.Path, chips, models, subs, lb
 
         ram_opts = ", ".join(f"{r}GB" for r in (c.get("ram_gb_options") or [c.get("ram_gb_default")]))
         q35_lbl = Q35_LABELS[lang].get(q35, q35)
-        meta_desc = (
-            f"{c['name']} ({c.get('vendor', '')}) · {c.get('mem_bw_eff_gbs')} GB/s · "
-            f"{c.get('npu_tops_int8', 0)} TOPS INT8 · {_fmt_price(c.get('price_usd'), lang)} · "
-            f"Qwen3.5 NPU: {q35_lbl} · {u['verified_n'].format(n=len(c_subs))}."
-        )
+        meta_desc = _seo_chip_desc(c, lang, q35, models, lb_by_model)
         ver_pill = f'<span class="pill pill-green">{_esc(u["verified_n"].format(n=len(c_subs)))}</span>' if c_subs else f'<span class="pill pill-gray">{_esc(u["roofline_proj"])}</span>'
 
         body = f"""
@@ -1588,7 +1887,7 @@ def _build_chip_pages(lang: str, base_dir: pathlib.Path, chips, models, subs, lb
   <div><img src="{_esc(badge_img)}" alt="XChips badge for {_esc(c['name'])}" /></div>
   <pre>{_esc(badge_md)}</pre>
 </div>
-"""
+""" + _seo_cta_block(lang, _seo_chip_name(c["name"]), c["name"])
         jsonld = [
             {
                 "@context": "https://schema.org",
@@ -1612,7 +1911,7 @@ def _build_chip_pages(lang: str, base_dir: pathlib.Path, chips, models, subs, lb
         (c_dir / "index.html").write_text(
             _render_shell(
                 lang=lang,
-                title=u["chip_title"].format(name=c["name"]),
+                title=_seo_chip_title(c, lang),
                 description=meta_desc,
                 rel_path=f"/chips/{cid}/",
                 active_nav="chips",
@@ -1860,10 +2159,7 @@ def _build_vs_pages(lang: str, base_dir: pathlib.Path, chips, models, lb_by_mode
             )
 
         lead_txt = u["vs_lead"].format(a=ca["name"], b=cb["name"], wa=wins_a, wb=wins_b, ties=ties)
-        meta_desc = (
-            f"{ca['name']} vs {cb['name']} · {ca.get('mem_bw_eff_gbs')} vs {cb.get('mem_bw_eff_gbs')} GB/s · "
-            f"{_fmt_price(ca.get('price_usd'), lang)} vs {_fmt_price(cb.get('price_usd'), lang)} · {lead_txt}"
-        )
+        meta_desc = _seo_vs_desc(ca, cb, _seo_chip_name(ca["name"]), _seo_chip_name(cb["name"]), lang, models, lb_by_model, wins_a, wins_b)
         vs_body = f"""
 <div class="crumb"><a href="{_lp(lang, '/')}">XChips</a> / <a href="{_lp(lang, '/vs/')}">{_esc(u["nav_vs"])}</a> / <span>{_esc(label)}</span></div>
 <h1>{_esc(u["vs_h1"].format(a=ca["name"], b=cb["name"]))}</h1>
@@ -1905,7 +2201,7 @@ def _build_vs_pages(lang: str, base_dir: pathlib.Path, chips, models, lb_by_mode
     <tbody>{"".join(m_rows)}</tbody>
   </table>
 </div>
-"""
+""" + _seo_cta_block(lang, label)
         jsonld = [
             {
                 "@context": "https://schema.org",
@@ -1929,7 +2225,7 @@ def _build_vs_pages(lang: str, base_dir: pathlib.Path, chips, models, lb_by_mode
         (pair_dir / "index.html").write_text(
             _render_shell(
                 lang=lang,
-                title=u["vs_title"].format(label=label),
+                title=_seo_vs_title(label, lang),
                 description=meta_desc,
                 rel_path=f"/vs/{slug}/",
                 active_nav="vs",

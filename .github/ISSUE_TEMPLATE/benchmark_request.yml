@@ -1,0 +1,49 @@
+name: Benchmark request / board submission
+description: Submit llama-bench / NPU results from your board, request a verified benchmark for a chip, or ask for vendor data calibration.
+title: "[Benchmark request] "
+body:
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Request type
+      options:
+        - I ran a benchmark on my board and want to submit it
+        - I want XChips to run / verify a benchmark on a chip
+        - I am a silicon vendor and want to calibrate or correct data
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board / chip
+      description: Board or mini-PC model, SoC, RAM size and memory type.
+      placeholder: e.g. Orange Pi AI Studio 48GB (Ascend 310P)
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: OS, runtime and version
+      placeholder: e.g. Ubuntu 24.04, llama.cpp b6xxx / CANN 8.x / rkllm 1.x
+  - type: input
+    id: model
+    attributes:
+      label: Model and quantization
+      placeholder: e.g. Qwen3.5-2B Q4_K_M, pure AR vs MTP/speculative
+  - type: textarea
+    id: output
+    attributes:
+      label: Raw benchmark output
+      description: Paste llama-bench / NPU CLI output (prefill and decode tok/s, memory, power if available), or describe the benchmark you would like.
+      render: shell
+  - type: input
+    id: links
+    attributes:
+      label: Links (optional)
+      description: Code, model repo, official benchmark or docs URL.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      description: Power mode, cooling, context length, or anything else we should know. Please do not post confidential (NDA) data in a public issue.

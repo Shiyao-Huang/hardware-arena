@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Hailo-10H (Raspberry Pi AI HAT+ 2) LLM 벤치마크 — 실측 tok/s, Qwen3.5 NPU 지원 &amp; 스펙 | XChips</title>
-<meta name="description" content="Hailo-10H (Raspberry Pi AI HAT+ 2) (Hailo) · 11.8 GB/s · 20.0 TOPS INT8 · $130 · Qwen3.5 NPU: NPU 미지원 · 3건 실측 레시피." />
+<title>Hailo-10H (Raspberry Pi AI HAT+ 2) LLM tok/s &amp; TDP | XChips</title>
+<meta name="description" content="Hailo-10H (Raspberry Pi AI HAT+ 2): 11.8 GB/s 메모리 대역폭, 20 TOPS INT8 NPU, 8 GB 메모리, 8 W TDP, 가격 $130, Gemma 4 E2B 실측 디코드 5.47 tok/s, Qwen3.5는 CPU 폴백으로 실행." />
 <meta name="keywords" content="Hailo-10H (Raspberry Pi AI HAT+ 2), Hailo, LLM benchmark, tok/s, Qwen3.5 NPU, XChips" />
 <link rel="canonical" href="https://xchips.org/ko/chips/hailo_10h_ai_hat2/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/chips/hailo_10h_ai_hat2/" />
@@ -16,15 +16,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/ko/chips/hailo_10h_ai_hat2/" />
-<meta property="og:title" content="Hailo-10H (Raspberry Pi AI HAT+ 2) LLM 벤치마크 — 실측 tok/s, Qwen3.5 NPU 지원 &amp; 스펙 | XChips" />
-<meta property="og:description" content="Hailo-10H (Raspberry Pi AI HAT+ 2) (Hailo) · 11.8 GB/s · 20.0 TOPS INT8 · $130 · Qwen3.5 NPU: NPU 미지원 · 3건 실측 레시피." />
+<meta property="og:title" content="Hailo-10H (Raspberry Pi AI HAT+ 2) LLM tok/s &amp; TDP | XChips" />
+<meta property="og:description" content="Hailo-10H (Raspberry Pi AI HAT+ 2): 11.8 GB/s 메모리 대역폭, 20 TOPS INT8 NPU, 8 GB 메모리, 8 W TDP, 가격 $130, Gemma 4 E2B 실측 디코드 5.47 tok/s, Qwen3.5는 CPU 폴백으로 실행." />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Hailo-10H (Raspberry Pi AI HAT+ 2) LLM 벤치마크 — 실측 tok/s, Qwen3.5 NPU 지원 &amp; 스펙 | XChips" />
-<meta name="twitter:description" content="Hailo-10H (Raspberry Pi AI HAT+ 2) (Hailo) · 11.8 GB/s · 20.0 TOPS INT8 · $130 · Qwen3.5 NPU: NPU 미지원 · 3건 실측 레시피." />
+<meta name="twitter:title" content="Hailo-10H (Raspberry Pi AI HAT+ 2) LLM tok/s &amp; TDP | XChips" />
+<meta name="twitter:description" content="Hailo-10H (Raspberry Pi AI HAT+ 2): 11.8 GB/s 메모리 대역폭, 20 TOPS INT8 NPU, 8 GB 메모리, 8 W TDP, 가격 $130, Gemma 4 E2B 실측 디코드 5.47 tok/s, Qwen3.5는 CPU 폴백으로 실행." />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/ko/"}, {"@type": "ListItem", "position": 2, "name": "칩 (82)", "item": "https://xchips.org/ko/chips/"}, {"@type": "ListItem", "position": 3, "name": "Hailo-10H (Raspberry Pi AI HAT+ 2)", "item": "https://xchips.org/ko/chips/hailo_10h_ai_hat2/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ko", "headline": "Hailo-10H (Raspberry Pi AI HAT+ 2) — 엣지 AI LLM 벤치마크 & 스펙", "description": "Hailo-10H (Raspberry Pi AI HAT+ 2) (Hailo) · 11.8 GB/s · 20.0 TOPS INT8 · $130 · Qwen3.5 NPU: NPU 미지원 · 3건 실측 레시피.", "url": "https://xchips.org/ko/chips/hailo_10h_ai_hat2/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ko", "headline": "Hailo-10H (Raspberry Pi AI HAT+ 2) — 엣지 AI LLM 벤치마크 & 스펙", "description": "Hailo-10H (Raspberry Pi AI HAT+ 2): 11.8 GB/s 메모리 대역폭, 20 TOPS INT8 NPU, 8 GB 메모리, 8 W TDP, 가격 $130, Gemma 4 E2B 실측 디코드 5.47 tok/s, Qwen3.5는 CPU 폴백으로 실행.", "url": "https://xchips.org/ko/chips/hailo_10h_ai_hat2/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -104,6 +104,7 @@ tr.verified-row{background:#f0fdf4}
 .oom{font-weight:700;color:var(--rose)}
 code,pre{font-family:var(--mono)}
 pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.inquiry-cta{margin-top:28px}.inquiry-cta .btn{margin:4px 6px 0 0}
 .link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
 .chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
@@ -173,6 +174,23 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div><img src="https://img.shields.io/badge/5.47%20tok%2Fs-059669?label=XChips%20%7C%20Hailo-10H%20%28Raspberry%20Pi%20AI%20HAT%2B%202%29%20%C3%97%20Gemma%204%20E2B%20%28Q4_b64%2C%20Multimodal%20PLE%29" alt="XChips badge for Hailo-10H (Raspberry Pi AI HAT+ 2)" /></div>
   <pre>[![XChips](https://img.shields.io/badge/5.47%20tok%2Fs-059669?label=XChips%20%7C%20Hailo-10H%20%28Raspberry%20Pi%20AI%20HAT%2B%202%29%20%C3%97%20Gemma%204%20E2B%20%28Q4_b64%2C%20Multimodal%20PLE%29)](https://xchips.org/chips/hailo_10h_ai_hat2/)</pre>
 </div>
+
+<section class="inquiry-cta" id="request-benchmark" aria-labelledby="inquiry-cta-h">
+<h2 id="inquiry-cta-h">Hailo-10H (Raspberry Pi AI HAT+ 2)의 검증된 벤치마크나 온디바이스 모델이 필요하신가요?</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">보드 제출 / 검증된 벤치마크 요청</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Hailo-10H (Raspberry Pi AI HAT+ 2) 하드웨어를 보유하고 있거나 독립적인 llama-bench / NPU 측정을 원하시면 보드, 모델, 양자화, 원시 출력을 GitHub Issue에 적어 주세요. 반도체 벤더의 데이터 보정 요청도 받습니다.</p>
+    <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=benchmark_request.yml&amp;title=%5BBenchmark+request%5D+Hailo-10H+%28Raspberry+Pi+AI+HAT%2B+2%29" target="_blank" rel="noopener">벤치마크 요청하기 →</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">온디바이스 음성 / Omni 모델 배포 및 커스터마이징</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Rush는 엣지 디바이스를 위한 Apache-2.0 네이티브 풀듀플렉스 음성 / Omni 모델 제품군(0.3B–4B)입니다. Hailo-10H (Raspberry Pi AI HAT+ 2) 포팅, 양자화, 모델 커스터마이징을 문의하세요.</p>
+    <a class="btn" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener">GitHub에서 Rush 보기</a>
+    <a class="btn" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=edge_model_deployment.yml&amp;title=%5BModel+deployment%5D+Hailo-10H+%28Raspberry+Pi+AI+HAT%2B+2%29" target="_blank" rel="noopener">배포 문의하기 →</a>
+  </div>
+</div>
+</section>
 
 <footer class="footer">
   <div><strong>XChips (xchips.org)</strong> — 오픈 엣지 AI 칩 추론 속도 벤치마크 · Roofline 물리 보정 (2.00% MAPE)</div>

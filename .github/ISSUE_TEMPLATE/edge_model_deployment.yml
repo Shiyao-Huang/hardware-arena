@@ -1,0 +1,40 @@
+name: On-device model deployment / customization
+description: Ask about deploying or customizing on-device voice / omni models (e.g. the Apache-2.0 Rush full-duplex models) on a specific edge chip.
+title: "[Model deployment] "
+body:
+  - type: input
+    id: target_chip
+    attributes:
+      label: Target chip / board
+      placeholder: e.g. RK3588, Jetson Orin NX 16GB, MediaTek Genio Pro 5100
+    validations:
+      required: true
+  - type: dropdown
+    id: use_case
+    attributes:
+      label: Use case
+      options:
+        - Voice assistant / full-duplex speech
+        - Omni (audio + vision + text)
+        - Text LLM
+        - Vision-language
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model (optional)
+      description: e.g. Rush-0.3B, Rush-Omni-2B, Qwen3.5-4B, or a custom model.
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Requirements
+      description: Target latency / tok/s, memory budget, languages, quantization, runtime constraints, timeline.
+    validations:
+      required: true
+  - type: textarea
+    id: contact
+    attributes:
+      label: Notes (optional)
+      description: Anything else. Please do not post confidential information in a public issue.

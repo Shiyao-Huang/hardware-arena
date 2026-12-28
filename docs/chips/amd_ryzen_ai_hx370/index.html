@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AMD Ryzen AI 9 HX 370 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips</title>
-<meta name="description" content="AMD Ryzen AI 9 HX 370 (AMD) · 82.0 GB/s · 50.0 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Verified Native NPU / GPU · 0 Verified Recipes." />
+<title>AMD Ryzen AI 9 HX 370 LLM tok/s, TDP &amp; Specs | XChips</title>
+<meta name="description" content="AMD Ryzen AI 9 HX 370: 82 GB/s memory bandwidth, 50 TOPS INT8 NPU, 32 GB RAM, 28 W TDP, Qwen3.5-2B ~87.2 tok/s decode (Roofline estimate), Qwen3.5 runs natively on the NPU/GPU." />
 <meta name="keywords" content="AMD Ryzen AI 9 HX 370, AMD, LLM benchmark, tok/s, Qwen3.5 NPU, XChips" />
 <link rel="canonical" href="https://xchips.org/chips/amd_ryzen_ai_hx370/" />
 <link rel="alternate" hreflang="en" href="https://xchips.org/chips/amd_ryzen_ai_hx370/" />
@@ -16,15 +16,15 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="XChips" />
 <meta property="og:url" content="https://xchips.org/chips/amd_ryzen_ai_hx370/" />
-<meta property="og:title" content="AMD Ryzen AI 9 HX 370 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips" />
-<meta property="og:description" content="AMD Ryzen AI 9 HX 370 (AMD) · 82.0 GB/s · 50.0 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Verified Native NPU / GPU · 0 Verified Recipes." />
+<meta property="og:title" content="AMD Ryzen AI 9 HX 370 LLM tok/s, TDP &amp; Specs | XChips" />
+<meta property="og:description" content="AMD Ryzen AI 9 HX 370: 82 GB/s memory bandwidth, 50 TOPS INT8 NPU, 32 GB RAM, 28 W TDP, Qwen3.5-2B ~87.2 tok/s decode (Roofline estimate), Qwen3.5 runs natively on the NPU/GPU." />
 <meta property="og:image" content="https://xchips.org/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="AMD Ryzen AI 9 HX 370 LLM Benchmark — Decode tok/s, Qwen3.5 NPU &amp; Specs | XChips" />
-<meta name="twitter:description" content="AMD Ryzen AI 9 HX 370 (AMD) · 82.0 GB/s · 50.0 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Verified Native NPU / GPU · 0 Verified Recipes." />
+<meta name="twitter:title" content="AMD Ryzen AI 9 HX 370 LLM tok/s, TDP &amp; Specs | XChips" />
+<meta name="twitter:description" content="AMD Ryzen AI 9 HX 370: 82 GB/s memory bandwidth, 50 TOPS INT8 NPU, 32 GB RAM, 28 W TDP, Qwen3.5-2B ~87.2 tok/s decode (Roofline estimate), Qwen3.5 runs natively on the NPU/GPU." />
 <meta name="twitter:image" content="https://xchips.org/og-card.png" />
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "XChips", "item": "https://xchips.org/"}, {"@type": "ListItem", "position": 2, "name": "Chips (82)", "item": "https://xchips.org/chips/"}, {"@type": "ListItem", "position": 3, "name": "AMD Ryzen AI 9 HX 370", "item": "https://xchips.org/chips/amd_ryzen_ai_hx370/"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "en", "headline": "AMD Ryzen AI 9 HX 370 — Edge AI LLM Benchmark & Specs", "description": "AMD Ryzen AI 9 HX 370 (AMD) · 82.0 GB/s · 50.0 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Verified Native NPU / GPU · 0 Verified Recipes.", "url": "https://xchips.org/chips/amd_ryzen_ai_hx370/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "en", "headline": "AMD Ryzen AI 9 HX 370 — Edge AI LLM Benchmark & Specs", "description": "AMD Ryzen AI 9 HX 370: 82 GB/s memory bandwidth, 50 TOPS INT8 NPU, 32 GB RAM, 28 W TDP, Qwen3.5-2B ~87.2 tok/s decode (Roofline estimate), Qwen3.5 runs natively on the NPU/GPU.", "url": "https://xchips.org/chips/amd_ryzen_ai_hx370/", "publisher": {"@type": "Organization", "name": "XChips", "url": "https://xchips.org/"}}</script>
 <!-- Google tag (gtag.js) -->
 <script>
   (function () {
@@ -104,6 +104,7 @@ tr.verified-row{background:#f0fdf4}
 .oom{font-weight:700;color:var(--rose)}
 code,pre{font-family:var(--mono)}
 pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+.inquiry-cta{margin-top:28px}.inquiry-cta .btn{margin:4px 6px 0 0}
 .link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip-link{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--subtle);color:var(--ink);font-size:12.5px;font-weight:600}
 .chip-link:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
@@ -129,7 +130,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
 
 <div class="crumb"><a href="/">XChips</a> / <a href="/chips/">Chips (82)</a> / <span>AMD Ryzen AI 9 HX 370</span></div>
 <h1>AMD Ryzen AI 9 HX 370 — Edge AI LLM Benchmark &amp; Specs</h1>
-<p class="lead">AMD Ryzen AI 9 HX 370 (AMD) · 82.0 GB/s · 50.0 TOPS INT8 · Undisclosed · Qwen3.5 NPU: Verified Native NPU / GPU · 0 Verified Recipes.</p>
+<p class="lead">AMD Ryzen AI 9 HX 370: 82 GB/s memory bandwidth, 50 TOPS INT8 NPU, 32 GB RAM, 28 W TDP, Qwen3.5-2B ~87.2 tok/s decode (Roofline estimate), Qwen3.5 runs natively on the NPU/GPU.</p>
 <div class="hero-actions">
   <a class="btn btn-dark" href="/?chip=amd_ryzen_ai_hx370">Open AMD Ryzen AI 9 HX 370 in Live App →</a>
   <span class="pill pill-green">Verified Native NPU / GPU</span>
@@ -173,6 +174,23 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overfl
   <div><img src="https://img.shields.io/badge/96.0%20tok%2Fs%20%28Sim%29-6b7280?label=XChips%20%7C%20AMD%20Ryzen%20AI%209%20HX%20370%20%C3%97%20Qwen2.5-1.5B" alt="XChips badge for AMD Ryzen AI 9 HX 370" /></div>
   <pre>[![XChips](https://img.shields.io/badge/96.0%20tok%2Fs%20%28Sim%29-6b7280?label=XChips%20%7C%20AMD%20Ryzen%20AI%209%20HX%20370%20%C3%97%20Qwen2.5-1.5B)](https://xchips.org/chips/amd_ryzen_ai_hx370/)</pre>
 </div>
+
+<section class="inquiry-cta" id="request-benchmark" aria-labelledby="inquiry-cta-h">
+<h2 id="inquiry-cta-h">Need a verified benchmark or an on-device model for AMD Ryzen AI 9 HX 370?</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">Submit a board or request a verified benchmark</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Have AMD Ryzen AI 9 HX 370 hardware, or want an independent llama-bench / NPU run on it? Open a structured GitHub issue with the board, model, quantization and raw output. Silicon vendors can also request data calibration.</p>
+    <a class="btn btn-dark" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=benchmark_request.yml&amp;title=%5BBenchmark+request%5D+AMD+Ryzen+AI+9+HX+370" target="_blank" rel="noopener">Open a benchmark request →</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">On-device voice / omni model deployment &amp; customization</h3>
+    <p style="font-size:13.5px;color:var(--ink2);">Rush is an Apache-2.0 family of native full-duplex speech and omni models (0.3B–4B) built for edge devices. Ask about porting, quantization or custom models for AMD Ryzen AI 9 HX 370.</p>
+    <a class="btn" href="https://github.com/Shiyao-Huang/rush" target="_blank" rel="noopener">Rush on GitHub</a>
+    <a class="btn" href="https://github.com/Shiyao-Huang/hardware-arena/issues/new?template=edge_model_deployment.yml&amp;title=%5BModel+deployment%5D+AMD+Ryzen+AI+9+HX+370" target="_blank" rel="noopener">Ask about deployment →</a>
+  </div>
+</div>
+</section>
 
 <footer class="footer">
   <div><strong>XChips (xchips.org)</strong> — Open Edge AI Chip Speed &amp; Score Benchmark · Calibrated Roofline (2.00% MAPE)</div>
